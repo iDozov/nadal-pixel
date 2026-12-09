@@ -95,13 +95,13 @@ async function iniciarDb(){
     const db = fb || await window.claude.use('db');
     if (!db){ st.dbEstado = 'non'; pintar(); return; }
     st.db = db;
-    const tm = setTimeout(() => { if (st.dbEstado === 'cargando'){ st.dbEstado = 'lento'; pintar(); } }, 10000);
+    const tm = setTimeout(() => { if (st.dbEstado === 'cargando'){ st.dbEstado = 'lento'; pintar(); if (db.proba) db.proba().then(r => { if (st.dbEstado === 'lento' && r !== 'ok'){ st.dbDetalle = r; pintar(); } }); } }, 10000);
     db.collection('marcador').onSnapshot(s => {
       const m = {}; s.docs.forEach(d => { if (byId[d.id]) m[d.id] = d.data(); });
       st.marcador = m;
       if (!s.metadata.fromCache){ clearTimeout(tm); st.dbEstado = 'ok'; }
       pintar();
-    }, e => { clearTimeout(tm); st.dbEstado = 'erro'; pintar(); });
+    }, e => { clearTimeout(tm); st.dbEstado = 'erro'; st.dbDetalle = (e?.code || '') + ' ' + (e?.message || ''); pintar(); });
   } catch(e){ st.dbEstado = 'non'; pintar(); }
 }
 const notaDb = () => ({
@@ -110,7 +110,7 @@ const notaDb = () => ({
   lento: 'O marcador familiar está tardando; os teus puntos gárdanse neste dispositivo.',
   non: 'O marcador familiar non está dispoñible nesta vista: os puntos gárdanse só neste dispositivo.',
   erro: 'Non se puido ler o marcador familiar; os puntos gárdanse neste dispositivo.',
-}[st.dbEstado] || '');
+}[st.dbEstado] || '') + (st.dbDetalle && st.dbEstado !== 'ok' ? ' [Detalle: ' + st.dbDetalle + ']' : '');
 
 /* ---------- Escoller xogador ---------- */
 function escoller(despois){

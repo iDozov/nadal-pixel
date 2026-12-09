@@ -16,7 +16,13 @@ window.NP_FB = (async () => {
   });
   const fs = F.getFirestore(app);
   const erro = e => { const x = new Error(e?.message || 'erro'); x.code = e?.code === 'permission-denied' ? 'invalid_argument' : (e?.code || 'erro'); return x; };
+  /* diagnóstico: unha lectura directa ao servidor para coñecer o erro exacto se o marcador non responde */
+  const proba = () => Promise.race([
+    F.getDocsFromServer(F.collection(fs, 'marcador')).then(() => 'ok', e => (e?.code || 'erro') + ': ' + (e?.message || '')),
+    new Promise(r => setTimeout(() => r('sen resposta do servidor en 15 s'), 15000))
+  ]);
   return {
+    proba,
     collection: nome => ({
       onSnapshot: (cb, cbErro) => F.onSnapshot(F.collection(fs, nome),
         s => cb({docs: s.docs.map(d => ({id: d.id, data: () => d.data()})), metadata: {fromCache: s.metadata.fromCache}}),
