@@ -1,0 +1,17 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Marcador familiar de Nadal Pixel: todos len; só se gardan puntos dos 9 xogadores; nada se borra.
+    match /marcador/{xogador} {
+      allow read: if true;
+      allow create, update: if xogador in ['veronica', 'alfonso', 'guillermo', 'sofia', 'iris', 'isa', 'isidro', 'adrian', 'aurea']
+        && request.resource.data.keys().hasOnly(['fases'])
+        && request.resource.data.fases is map
+        && request.resource.data.fases.keys().hasOnly(['f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7', 'f8', 'f9', 'f10', 'f11', 'f12']);
+      allow delete: if false;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
