@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nadal Pixel</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#4a2c20">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nadal Pixel">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="artifact-thumbnail" href="thumb.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
@@ -351,6 +359,8 @@ body.xogando .hud{padding-right:96px}
 .modal{position:fixed;inset:0;background:rgba(20,10,8,.7);display:grid;place-items:center;padding:14px;z-index:10}
 .caixa{padding:20px;max-width:600px;width:100%;max-height:92vh;overflow:auto}
 .caixa h2{font-size:19px}
+.inst{display:flex;gap:14px;align-items:center;margin-bottom:10px}.inst img{width:72px;height:72px;border:3px solid var(--lin);border-radius:16px;image-rendering:pixelated;flex:none}
+.caixa ol.pasos{margin:0 0 14px;padding-left:1.4em}.caixa ol.pasos li{margin:4px 0}
 .caixa p{margin:4px 0 12px}
 .xog{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px;margin-bottom:16px}
 .xog button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 4px;cursor:pointer;min-height:44px;font-weight:700;font-size:17px;

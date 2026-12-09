@@ -1,0 +1,16 @@
+{
+  "name": "Nadal Pixel",
+  "short_name": "Nadal Pixel",
+  "description": "O xogo de Nadal da familia: 12 probas para chegar a tempo á cea.",
+  "lang": "gl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#5aa84a",
+  "theme_color": "#4a2c20",
+  "icons": [
+    {"src": "icona-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icona-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icona-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

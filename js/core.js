@@ -112,6 +112,33 @@ const notaDb = () => ({
   erro: 'Non se puido ler o marcador familiar; os puntos gárdanse neste dispositivo.',
 }[st.dbEstado] || '') + (st.dbDetalle && st.dbEstado !== 'ok' ? ' [Detalle: ' + st.dbDetalle + ']' : '');
 
+/* ---------- Engadir o xogo á pantalla de inicio (só na versión pública) ---------- */
+const publico = /\.github\.io$/.test(location.hostname);
+const xaInstalado = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const podeInstalar = () => publico && !xaInstalado();
+let avisoInstalar = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); avisoInstalar = e; });
+addEventListener('appinstalled', () => { avisoInstalar = null; if (st.vista === '') pintar(); });
+if (publico && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+async function instalar(){
+  if (avisoInstalar){ const e = avisoInstalar; avisoInstalar = null; e.prompt(); try { await e.userChoice; } catch(_){} return; }
+  const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), android = /Android/.test(ua);
+  const pasos = ios
+    ? ['Toca o botón <b>Compartir</b> (o cadro coa frecha cara arriba), abaixo ou arriba da pantalla.', 'Baixa na lista e toca <b>Engadir á pantalla de inicio</b> (en castelán, <i>Añadir a pantalla de inicio</i>).', 'Toca <b>Engadir</b>, arriba á dereita.']
+    : android
+    ? ['Toca o menú <b>⋮</b> do navegador, arriba á dereita.', 'Toca <b>Engadir á pantalla de inicio</b> ou <b>Instalar aplicación</b> (en castelán, <i>Añadir a pantalla de inicio</i>).', 'Confirma con <b>Engadir</b> ou <b>Instalar</b>.']
+    : ['Na barra de enderezos, preme a icona de <b>instalar</b> (unha pantalla cunha frecha), á dereita.', 'Se non a ves, abre o menú do navegador e busca <b>Instalar Nadal Pixel</b> ou <b>Engadir ao escritorio</b>.'];
+  const d = document.createElement('div'); d.className = 'modal';
+  d.innerHTML = `<div class="panel caixa" role="dialog" aria-modal="true" aria-labelledby="it"><h2 id="it" class="tabua">Nadal Pixel na pantalla de inicio</h2>
+    <div class="inst"><img src="icona-192.png" alt=""><p>Así terás o xogo coma unha app, coa súa icona, e abrirase sen a barra do navegador.</p></div>
+    <ol class="pasos">${pasos.map(p => `<li>${p}</li>`).join('')}</ol>
+    <button class="boton" id="ipech">Entendido</button></div>`;
+  document.body.appendChild(d);
+  const pechar = () => d.remove();
+  d.querySelector('#ipech').onclick = pechar; d.onclick = e => { if (e.target === d) pechar(); };
+  d.querySelector('#ipech').focus();
+}
+
 /* ---------- Escoller xogador ---------- */
 function escoller(despois){
   const d = document.createElement('div'); d.className = 'modal';
@@ -163,9 +190,10 @@ function verInicio(){
         <span class="est">${miña ? `Superada · ${miña.p} pts` : f.listo ? (c ? `${c} na familia superárona` : 'Por estrear') : 'En obras'}</span></a></li>`;
     }).join('')}</ol>
     <p class="nota">Se tes un QR, dalle lectura co móbil e levarate á túa fase. Se superas a túa fase coa túa personaxe, desbloqueas a sorpresa final!</p>
-    <a class="boton" href="#marcador">Ver o marcador familiar</a>
+    <div class="botons"><a class="boton" href="#marcador">Ver o marcador familiar</a>${podeInstalar() ? '<button class="boton sec" id="instalar">Engadir á pantalla de inicio</button>' : ''}</div>
   </main>`;
   $('#cambiar').onclick = () => escoller();
+  if ($('#instalar')) $('#instalar').onclick = instalar;
   NPE.montar($('#escena'));
   saudos();
 }
