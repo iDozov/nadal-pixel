@@ -49,11 +49,12 @@ NP.xogos2d[2] = function(cont, api){
   if (window.__debug) window.__f2 = {S, leo, ate, alf};
 
   let avisoT = 0;
-  const VISITAS = [{m: FIN - 10, id: 'bisavo', quen: 'Bisavó Guillermo', di: 'Viña levar os peques ao cole…|pero hoxe xa estás ti, Alfonso!'}, {m: FIN - 5, id: 'aurea', quen: 'Avoa Áurea', di: 'Tráiovos a roupa para a cea de hoxe…|Aínda non saístes para a gardería?!'}];
+  const VISITAS = [{m: FIN - 10, id: 'bisavo', quen: 'Bisavó Guillermo', di: 'Veño levar os peques, coma sempre…|Ah, que hoxe os levas ti, Alfonso!'}, {m: FIN - 5, id: 'aurea', quen: 'Avoa Áurea', di: 'Tráiovos a roupa para a cea de hoxe…|Aínda non saístes para a gardería?!'}];
   function aviso(t, cls = '', dur = 2){ const a = $h('h-aviso'); a.textContent = t; a.className = 'aviso on ' + cls; avisoT = dur; }
 
   /* ---- encaixar ---- */
   const pant = cont.querySelector('.pantalla'), lenzo = cont.querySelector('.lenzo');
+  pant.style.background = 'radial-gradient(ellipse at 50% 55%, #6a4630 0%, #3a2430 70%, #24182a 100%)';   /* arredor do cuarto, penumbra cálida en vez de céspede */
   const encaixar = () => {
     if (!document.body.classList.contains('xogando')){ lenzo.style.width = lenzo.style.height = ''; return; }
     const w = pant.clientWidth, h = pant.clientHeight; if (!w || !h) return;
@@ -274,6 +275,11 @@ NP.xogos2d[2] = function(cont, api){
       q([[5, 240], [15, 244], [15, 254], [5, 250]], '#5cc28a'); R(8, 228 + (t * 9 % 14 | 0), 4, 5, '#e8303a');
       g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(17, 222, 30, 34); }
     D(fiestraS(), 14, 18);
+    { const am = Math.min(1, Math.max(0, S.min / 30)), q = 1 - am;   /* amence pola ventá: ás 8:00 aínda é cedo en decembro, o ceo vai aclarando e as luces de enfronte apáganse */
+      g.fillStyle = `rgba(255,${150 + am * 60 | 0},${120 + am * 60 | 0},${.38 * q + .06})`; g.fillRect(18, 22, 62, 22);
+      g.fillStyle = `rgba(40,50,110,${.22 * q})`; g.fillRect(18, 22, 62, 8);
+      [[21, 30], [28, 38], [21, 38], [61, 28], [69, 36], [69, 28]].forEach(([x, y], i) => { if (q > i * .17){ g.fillStyle = `rgba(255,214,110,${.9 * Math.min(1, (q - i * .17) * 3)})`; g.fillRect(x, y, 4, 4); } });
+      for (let i = 0; i < 9; i++){ const on = ((t * 2 | 0) + i) % 3; g.fillStyle = on ? ['#ff4a3a', '#ffd34d', '#5fd8ff'][i % 3] : 'rgba(80,80,80,.6)'; g.fillRect(16 + i * 8, 19 + (i % 2), 2, 2); } }
     /* antes de petar, vese pola ventá quen vén camiño da porta */
     for (const v of VISITAS){
       const p = (S.min - (v.m - 1.6)) / 1.5; if (p <= 0 || p >= 1) continue;
@@ -434,6 +440,16 @@ NP.xogos2d[2] = function(cont, api){
     if (S.irisT > 0) globo(59, ate.est === 'queda' && ate.sitio === 'iris' ? 292 : 312, S.irisDi || 'Alfonso! A miniña!');
     if (S.tocT > 0) globo(PT.porta.x, 84, ['TOC, TOC! ' + S.tocQuen + ':', ...('«' + S.tocDi + '»').split('|')], {cor1: '#8f2a20', fondo: '#fff8dc'});
     if (leo.est === 'salta') globo(leo.x, leo.y - 44, 'Boing!');
+    { const RX0 = 20, RY0 = 60, RW = 70, RDX = 60, RDY = 230;
+    /* po que flota na luz da mañá e un raio de sol suave desde a ventá */
+    { const hs = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+      g.save(); g.globalCompositeOperation = 'lighter';
+      const rb = g.createLinearGradient(RX0, RY0, RX0 + RDX, RY0 + RDY); rb.addColorStop(0, `rgba(255,236,190,${.1 + .03 * Math.sin(t * .7)})`); rb.addColorStop(1, 'rgba(255,236,190,0)'); g.fillStyle = rb;
+      g.beginPath(); g.moveTo(RX0, RY0); g.lineTo(RX0 + RW, RY0); g.lineTo(RX0 + RW + RDX, RY0 + RDY); g.lineTo(RX0 + RDX - RW * .3, RY0 + RDY); g.closePath(); g.fill();
+      for (let i = 0; i < 34; i++){ const ph = (t * (.02 + hs(i) * .03) + hs(i + 7)) % 1, x = RX0 + hs(i + 3) * (RW + RDX) + Math.sin(t * .8 + i) * 4, y = RY0 + ph * RDY, a = Math.sin(ph * Math.PI) * (.35 + .35 * Math.sin(t * 2 + i));
+        g.fillStyle = `rgba(255,240,200,${a})`; g.fillRect(x, y, 1.2, 1.2); }
+      g.restore(); }
+    }
     pintaGlobos();
     if (alf.obxectivo && ['andar', 'deixar', 'colocar'].includes(alf.obxectivo.tipo)){ const o = alf.obxectivo; R(o.x - 3, o.y - 1, 7, 2, 'rgba(255,255,255,.7)'); }
   }

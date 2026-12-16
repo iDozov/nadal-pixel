@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nadal Pixel</title>
+<meta name="claude:search" content="Xogo familiar de Nadal en pixel art, en galego, con doce fases que se abren por código QR e un calendario na portada. Ten unha introdución animada ao estilo das aperturas de anime de acción, con música chiptune. Xógase no móbil sen instalar nada.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
@@ -221,7 +222,7 @@ body.xogando .hud{padding-right:96px}
 .mando5{gap:12px;align-items:center}
 
 #b-lan{background:#e8d8ff}
-#b-ber.agora{background:#ff5a4a;color:#fff;animation:late5 .35s ease-in-out infinite alternate}#b-ber.agora span{font-size:0}#b-ber.agora span::after{content:'BERRA!';font-size:14px}
+#b-lan.agora{box-shadow:0 0 0 4px #5af08a,0 0 18px #5af08a;animation:late5 .35s ease-in-out infinite alternate}#b-ber.agora{background:#ff5a4a;color:#fff;animation:late5 .35s ease-in-out infinite alternate}#b-ber.agora span{font-size:0}#b-ber.agora span::after{content:'BERRA!';font-size:14px}
 @keyframes late5{from{transform:scale(1);box-shadow:0 4px 0 var(--lin),0 0 0 0 #ffd23a}to{transform:scale(1.1);box-shadow:0 4px 0 var(--lin),0 0 0 6px #ffd23a}}
 .fala5.policia::after{content:'';position:absolute;left:50%;top:-10px;margin-left:-6px;border:6px solid transparent;border-bottom:6px solid var(--lin)}#b-lan.espera{opacity:.55}
 .hud5b{grid-template-columns:2fr auto auto;gap:12px}.hud5b .xeo .barra{display:block;width:100%;height:16px;border-radius:4px}.hud5b .sus5{color:#e0443a;letter-spacing:1px}.hud5b .mal5{color:#e0443a}
@@ -289,6 +290,12 @@ body.xogando .hud{padding-right:96px}
 .tb i{display:block;height:100%;width:0;background:#3fae4a;transition:width .15s}
 .hud b.xusto{color:#b07a10}
 
+/* Fase 1: unha soa cruceta */
+.mandos2.cruz1{display:flex;justify-content:center;align-items:center;gap:18px;padding:12px}
+.cruz1 .dpad{width:150px;height:150px}.cruz1 .dpad i.u,.cruz1 .dpad i.d{left:51px;width:48px;height:54px}.cruz1 .dpad i.l,.cruz1 .dpad i.r{top:51px;width:54px;height:48px}.cruz1 .dpad .c{left:51px;top:51px;width:48px;height:48px}
+.cruz-axuda{display:grid;gap:4px;margin:0;max-width:120px;font:700 13px/1.35 'Atkinson Hyperlegible',system-ui,sans-serif;color:var(--ink)}.cruz-axuda b{font-family:'Baloo 2',system-ui;font-size:15px}
+@media (orientation:landscape) and (max-height:600px){body.xogando .cruz1 .dpad{grid-area:ped;align-self:end;justify-self:center;margin:0 0 14px}}
+@media (max-height:640px){body.xogando .cruz1 .dpad{width:124px;height:124px}body.xogando .cruz1 .dpad i.u,body.xogando .cruz1 .dpad i.d{left:41px;width:42px;height:44px}body.xogando .cruz1 .dpad i.l,body.xogando .cruz1 .dpad i.r{top:41px;width:44px;height:42px}body.xogando .cruz1 .dpad .c{left:41px;top:41px;width:42px;height:42px}}
 /* mandos a dous dedos */
 .mandos2{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px;background:var(--mad2);border-top:3px solid var(--lin);touch-action:none;user-select:none;-webkit-user-select:none}
 .pad{position:relative;display:grid;border:3px solid var(--lin);border-radius:12px;overflow:hidden;min-height:132px;touch-action:none;box-shadow:0 4px 0 var(--lin);cursor:pointer}
@@ -486,6 +493,17 @@ body.xogando .final-esc{height:100%;min-height:0;flex:1}
 }
 
 .lim9{display:flex;gap:3px;justify-content:center}.lim9 i{width:16px;height:14px;border-radius:50%;background:#5a4a3a;border:2px solid var(--lin);opacity:.5}.lim9 i.ok{background:radial-gradient(circle at 35% 35%,#fff27a,#f2d02a 60%,#c8a018);opacity:1}
+
+/* introdución animada */
+.intro-ov{position:fixed;inset:0;z-index:100;background:#000;display:flex;align-items:center;justify-content:center}
+.intro-ov canvas{display:block;image-rendering:auto}
+.intro-ov button{font-family:'Baloo 2',system-ui,sans-serif;font-weight:800;cursor:pointer}
+.intro-saltar,.intro-son{position:absolute;top:max(10px,env(safe-area-inset-top));border:2px solid rgba(255,255,255,.55);background:rgba(0,0,0,.45);color:#fff;border-radius:999px;padding:4px 14px;font-size:16px}
+.intro-saltar{right:max(10px,env(safe-area-inset-right))}
+.intro-son{left:max(10px,env(safe-area-inset-left));width:44px;padding:4px 0}
+.intro-tocar{position:absolute;font-size:24px}
+.intro-fin{position:absolute;bottom:max(18px,6vh);display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.intro-fin[hidden],.intro-tocar[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -511,6 +529,8 @@ body.xogando .final-esc{height:100%;min-height:0;flex:1}
 <script src="js/fase11.js"></script>
 <script src="js/fase12.js"></script>
 <script src="js/finais.js"></script>
+<script src="js/busto3d.js"></script>
+<script src="js/intro.js"></script>
 <script>{ NP.iniciar(); }</script>
 </body>
 </html>

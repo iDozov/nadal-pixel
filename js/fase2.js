@@ -57,7 +57,7 @@ NP.xogos[2] = function(cont, api){
   if (window.__debug) window.__f2 = {cam: () => [CX, zona], S, leo, ate, alf, scr: (x, y, z = 0) => [SX(x, y), SY(x, y, z)]};
 
   let avisoT = 0;
-  const VISITAS = [{m: FIN - 10, id: 'bisavo', quen: 'Bisavó Guillermo', di: 'Viña levar os peques ao cole…|pero hoxe xa estás ti, Alfonso!'}, {m: FIN - 5, id: 'aurea', quen: 'Avoa Áurea', di: 'Tráiovos a roupa para a cea de hoxe…|Aínda non saístes para a gardería?!'}];
+  const VISITAS = [{m: FIN - 10, id: 'bisavo', quen: 'Bisavó Guillermo', di: 'Veño levar os peques, coma sempre…|Ah, que hoxe os levas ti, Alfonso!'}, {m: FIN - 5, id: 'aurea', quen: 'Avoa Áurea', di: 'Tráiovos a roupa para a cea de hoxe…|Aínda non saístes para a gardería?!'}];
   function aviso(t, cls = '', dur = 2){ const a = $h('h-aviso'); a.textContent = t; a.className = 'aviso on ' + cls; avisoT = dur; }
 
   /* ---- encaixar ---- */
@@ -308,7 +308,9 @@ NP.xogos[2] = function(cont, api){
     }
     CY = Math.round(((H - altoC(PR)) / 2 + 84 * PR.zh * K + 14) * ES) / ES;
     pantalla(); g.imageSmoothingEnabled = false;
-    R(0, 0, VW, H, '#5a3a26');
+    { const gb = g.createLinearGradient(0, 0, 0, H); gb.addColorStop(0, '#2a1e30'); gb.addColorStop(.55, '#4a2e2a'); gb.addColorStop(1, '#5a3a26'); g.fillStyle = gb; g.fillRect(0, 0, VW, H);   /* fondo: penumbra cálida con escintilas de Nadal */
+      for (let i = 0; i < 40; i++){ const x = (Math.sin(i * 91.7) * .5 + .5) * VW, y = (Math.sin(i * 47.3 + 2) * .5 + .5) * H, a = .15 + .25 * Math.max(0, Math.sin(t * (1 + i % 3 * .4) + i)); g.fillStyle = `rgba(255,220,160,${a})`; g.fillRect(x, y, 1.4, 1.4); }
+      const gl = g.createRadialGradient(VW / 2, H * .55, 10, VW / 2, H * .55, Math.max(VW, H) * .6); gl.addColorStop(0, 'rgba(255,200,140,.18)'); gl.addColorStop(1, 'rgba(255,200,140,0)'); g.fillStyle = gl; g.fillRect(0, 0, VW, H); }
     /* chan de parqué, alfombra e o que está tirado no chan */
     planoChan();
     R(0, 84, W, H0 - 84, '#e2b882');
@@ -352,6 +354,11 @@ NP.xogos[2] = function(cont, api){
     { const cb = Math.sin(t * 1.2) * .6; for (const [x0, d] of [[6, 1], [84, -1]]){ R(x0, 14, 10, 58, '#e8925a'); R(x0 + (d > 0 ? 7 : 0) + cb, 14, 3, 58, '#d07a44'); for (let y = 16; y < 70; y += 6) R(x0 + 3 + cb * .5, y, 1, 4, '#f0aa78'); R(x0 - 1, 12, 12, 2, '#8a5a32'); } R(4, 11, 94, 1.5, '#6a4a2a'); }
     R(101, 50, 22, 18, LIN); R(102, 51, 20, 16, '#ffffff'); R(104, 61, 16, 5, '#7ad868'); R(106, 54, 5, 5, '#f6c21c'); R(113, 55, 6, 6, '#e8303a'); R(114, 53, 4, 2, '#e8303a');
     D(fiestraS(), 14, 18);
+    { const am = Math.min(1, Math.max(0, S.min / 30)), q = 1 - am;   /* amence pola ventá: ás 8:00 aínda é cedo en decembro, o ceo vai aclarando e as luces de enfronte apáganse */
+      g.fillStyle = `rgba(255,${150 + am * 60 | 0},${120 + am * 60 | 0},${.38 * q + .06})`; g.fillRect(18, 22, 62, 22);
+      g.fillStyle = `rgba(40,50,110,${.22 * q})`; g.fillRect(18, 22, 62, 8);
+      [[21, 30], [28, 38], [21, 38], [61, 28], [69, 36], [69, 28]].forEach(([x, y], i) => { if (q > i * .17){ g.fillStyle = `rgba(255,214,110,${.9 * Math.min(1, (q - i * .17) * 3)})`; g.fillRect(x, y, 4, 4); } });
+      for (let i = 0; i < 9; i++){ const on = ((t * 2 | 0) + i) % 3; g.fillStyle = on ? ['#ff4a3a', '#ffd34d', '#5fd8ff'][i % 3] : 'rgba(80,80,80,.6)'; g.fillRect(16 + i * 8, 19 + (i % 2), 2, 2); } }
     for (const v of VISITAS){
       const p = (S.min - (v.m - 1.6)) / 1.5; if (p <= 0 || p >= 1) continue;
       const xc = 10 + p * 84, sp = P(v.id, (t * 5 | 0) % 2 ? 1 : 2);
@@ -534,6 +541,16 @@ NP.xogos[2] = function(cont, api){
     });
     capas.sort((a, b) => a.k - b.k).forEach(c => c.f());
     { pantalla(); const vi = g.createRadialGradient(VW / 2, H / 2, Math.min(VW, H) * .3, VW / 2, H / 2, Math.max(VW, H) * .75); vi.addColorStop(0, 'rgba(255,230,180,0)'); vi.addColorStop(1, 'rgba(40,20,10,.25)'); g.fillStyle = vi; g.fillRect(0, 0, VW, H); }
+    { const RX0 = SX(20, 84), RY0 = SY(20, 84, 40), RW = 50 * K, RDX = 110 * K, RDY = 150 * K;
+    /* po que flota na luz da mañá e un raio de sol suave desde a ventá */
+    { const hs = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+      g.save(); g.globalCompositeOperation = 'lighter';
+      const rb = g.createLinearGradient(RX0, RY0, RX0 + RDX, RY0 + RDY); rb.addColorStop(0, `rgba(255,236,190,${.1 + .03 * Math.sin(t * .7)})`); rb.addColorStop(1, 'rgba(255,236,190,0)'); g.fillStyle = rb;
+      g.beginPath(); g.moveTo(RX0, RY0); g.lineTo(RX0 + RW, RY0); g.lineTo(RX0 + RW + RDX, RY0 + RDY); g.lineTo(RX0 + RDX - RW * .3, RY0 + RDY); g.closePath(); g.fill();
+      for (let i = 0; i < 34; i++){ const ph = (t * (.02 + hs(i) * .03) + hs(i + 7)) % 1, x = RX0 + hs(i + 3) * (RW + RDX) + Math.sin(t * .8 + i) * 4, y = RY0 + ph * RDY, a = Math.sin(ph * Math.PI) * (.35 + .35 * Math.sin(t * 2 + i));
+        g.fillStyle = `rgba(255,240,200,${a})`; g.fillRect(x, y, 1.2, 1.2); }
+      g.restore(); }
+    }
     /* barras de progreso e globos */
     if (leo.est === 'mesa' && leo.prog < 100){ const [sx, sy] = en(PT.mesaLeo.x, PT.mesaLeo.y, 46); barra(sx, sy, leo.prog, '#f2c14e'); }
     if (ate.est === 'camb' && ate.prog < 100){ const [sx, sy] = en(PT.camb.x, 188, 80); barra(sx, sy, ate.prog, dist(alf, PT.cambAlf) < 30 ? '#3fae4a' : '#c8c8c8'); }
@@ -784,7 +801,7 @@ NP.xogos[2] = function(cont, api){
   raf = requestAnimationFrame(loop);
   return {stop: limpar};
 };
-NP.xogos[2].axuda = 'Hai que saír ás <b>8:30</b>. A casa vese en perspectiva e a cámara segue a Alfonso; se un neno queda fóra da vista, aparece a súa cara no bordo. Toca onde queres que vaia Alfonso. Toca un neno para collelo (podes levar os dous no colo á vez) e toca o seu sitio para deixalo: <b>Leo almorza na mesa</b> el só, pero <b>Atenea só se viste no cambiador se Alfonso está ao seu carón</b>. Atenea gatea por toda a casa: tira a árbore, sobe ao estante e caen libros, e lévalle os coches a Leo. Toca o que estea tirado para recollelo. Leo escapa aos coches ou a saltar no sofá. Cando estea todo listo, toca a porta.';
+NP.xogos[2].axuda = 'Alfonso adoita marchar cedo a traballar e os peques lévaos o bisavó, pero hoxe tócalle a el. Hai que saír ás <b>8:30</b>. A casa vese en perspectiva e a cámara segue a Alfonso; se un neno queda fóra da vista, aparece a súa cara no bordo. Toca onde queres que vaia Alfonso. Toca un neno para collelo (podes levar os dous no colo á vez) e toca o seu sitio para deixalo: <b>Leo almorza na mesa</b> el só, pero <b>Atenea só se viste no cambiador se Alfonso está ao seu carón</b>. Atenea gatea por toda a casa: tira a árbore, sobe ao estante e caen libros, e lévalle os coches a Leo. Toca o que estea tirado para recollelo. Leo escapa aos coches ou a saltar no sofá. Cando estea todo listo, toca a porta.';
 }
 
 NP.xogos[2].niveis = {facil: 'Empezas ás 8:00, os nenos están máis tranquilos e Alfonso anda máis lixeiro', normal: 'Empezas ás 8:04: Leo escápase e Atenea anda inquieta a miúdo', dificil: 'Empezas ás 8:08, os nenos non paran quietos, Leo molesta antes a Iris e Alfonso vai máis canso'};

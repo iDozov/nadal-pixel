@@ -30,7 +30,7 @@ NP.xogos[6] = function(cont, api){
   let VW = 300, H = 440, K = .64;
   cont.innerHTML = `
     <div class="hud hud3 hud6">
-      <div><small>Hora</small><b id="h-tempo">—</b></div>
+      <div><small>Tempo</small><b id="h-tempo">—</b></div>
       <div class="obx" id="h-lista" aria-label="O que vai na maleta"></div>
     </div>
     <div class="faixa2 f2iso"><div class="aviso" id="h-aviso" aria-live="polite"></div></div>
@@ -317,10 +317,15 @@ NP.xogos[6] = function(cont, api){
   function debuxar(t){
     camara(t);
     pantalla(); g.imageSmoothingEnabled = false;
-    R(0, 0, VW, H, '#3a2a22');
+    { const gb = g.createLinearGradient(0, 0, 0, H); gb.addColorStop(0, '#2a1e30'); gb.addColorStop(.6, '#3e2a2a'); gb.addColorStop(1, '#4a3226'); g.fillStyle = gb; g.fillRect(0, 0, VW, H);   /* arredor do cuarto: penumbra cálida con escintilas de Nadal */
+      for (let i = 0; i < 46; i++){ const x = (Math.sin(i * 91.7) * .5 + .5) * VW, y = (Math.sin(i * 47.3 + 2) * .5 + .5) * H, a = .12 + .25 * Math.max(0, Math.sin(t * (1 + i % 3 * .4) + i)); g.fillStyle = `rgba(255,220,160,${a})`; g.fillRect(x, y, 1.3, 1.3); } }
     /* ---------- paredes ---------- */
     planoEsq(); R(0, 0, RY, PA, '#efe8ea'); for (let x = 0; x < RY; x += 7) R(x, 0, 1, PA, 'rgba(0,0,0,.015)'); R(0, PA - 4, RY, 4, '#e8dcc8'); R(0, PA - 4, RY, 1, '#fff8ec');
     planoFondo(); R(0, 0, RX, PA, '#f6f0f0'); for (let x = 0; x < RX; x += 7) R(x, 0, 1, PA, 'rgba(0,0,0,.015)'); R(0, PA - 4, RX, 4, '#e8dcc8'); R(0, PA - 4, RX, 1, '#fff8ec');
+    /* grilanda de luces de cores ao longo do teito das dúas paredes */
+    for (const pl of [0, 1]){ pl ? planoEsq() : planoFondo(); const L2 = pl ? RY : RX; g.strokeStyle = '#2a6a3a'; g.lineWidth = .8; g.beginPath(); for (let x = 0; x <= L2; x += 2) g.lineTo(x, 5 + Math.abs(Math.sin(x / 16)) * 4); g.stroke();
+      for (let x = 8, i = 0; x < L2; x += 16, i++){ const y = 5 + Math.abs(Math.sin(x / 16)) * 4 + 1.5, on = ((t * 2.5 | 0) + i + pl) % 3; g.fillStyle = on ? ['#ff4a3a', '#ffd34d', '#5fd8ff', '#ff7ad0', '#7ae08a'][i % 5] : '#7a7a80'; g.beginPath(); g.ellipse(x, y, 1.3, 1.8, 0, 0, 7); g.fill(); if (on){ g.fillStyle = 'rgba(255,240,190,.25)'; g.beginPath(); g.arc(x, y, 4, 0, 7); g.fill(); } } }
+    planoFondo();
     /* carril do teito cos dous focos negros, e o enchufe e o interruptor */
     R(150, 1, 46, 3, '#c8a070'); R(150, 3, 46, 1, '#2a2a30'); for (const x of [160, 182]){ R(x, 4, 1, 4, '#2a2a30'); R(x - 3, 8, 7, 6, '#2a2a30'); R(x - 2, 9, 2, 3, '#4a4a54'); R(x - 2, 14, 5, 1, '#5a5a64'); }
     R(156, 44, 5, 6, '#ffffff'); R(157, 45, 3, 4, '#e8e8e8'); R(158, 46, 1, 2, '#c8c8c8'); R(73, 40, 6, 6, '#ffffff'); R(74, 41, 4, 4, '#ececec'); R(75, 42, 2, 2, '#d8d8d8');
@@ -350,7 +355,7 @@ NP.xogos[6] = function(cont, api){
     /* o mapa do mundo de crebacabezas no chan, preto da ventá */
     { const x0 = 40, y0 = 186, w = 28, h = 11; R(x0 - .6, y0 - .6, w + 1.2, h + 1.2, '#2a4a8a'); R(x0, y0, w, h, '#5aa8e8'); for (const [x, y, ww, hh, c] of [[3, 2, 6, 4, '#e0302a'], [11, 1, 5, 6, '#ffd23a'], [18, 2, 7, 5, '#3a8a4a'], [21, 7, 4, 3, '#e8802a'], [8, 7, 3, 3, '#8a4ac8']]) R(x0 + x, y0 + y, ww, hh, c); }
     /* raio de sol da ventá */
-    g.fillStyle = 'rgba(255,250,220,.16)'; g.beginPath(); g.moveTo(60, RY); g.lineTo(150, RY); g.lineTo(190, 120); g.lineTo(100, 120); g.fill();
+    { const a = .14 + .04 * Math.sin(t * .7); const bg2 = g.createLinearGradient(0, 120, 0, RY); bg2.addColorStop(0, `rgba(255,236,190,${a * .4})`); bg2.addColorStop(1, `rgba(255,250,220,${a})`); g.fillStyle = bg2; g.beginPath(); g.moveTo(60, RY); g.lineTo(150, RY); g.lineTo(190, 120); g.lineTo(100, 120); g.fill(); }
     { const rx = 62, ry = 64, rw = 116, rh = 90; for (let x = rx; x < rx + rw; x += 2){ R(x, ry - 2, 1, 2, '#e8e8e4'); R(x, ry + rh, 1, 2, '#e8e8e4'); }
       R(rx, ry, rw, rh, '#aab6c4'); R(rx + 2, ry + 2, rw - 4, rh - 4, '#c4ceda'); const cx2 = rx + rw / 2, cy2 = ry + rh / 2;
       for (let a = 0; a < 6.28; a += .12){ const l = 12 + (Math.sin(a * 7) + 1) * 3, x1 = cx2 + Math.cos(a) * 25, y1 = cy2 + Math.sin(a) * 23; g.strokeStyle = (a * 10 | 0) % 2 ? '#3a4a5a' : '#5a6a7a'; g.lineWidth = .8; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x1 + Math.cos(a) * l, y1 + Math.sin(a) * l * .9); g.stroke(); }
@@ -485,6 +490,11 @@ NP.xogos[6] = function(cont, api){
       g.fillStyle = '#8ad8e8'; g.beginPath(); g.ellipse(sx, sy, rx, ry, 0, 0, 7); g.fill(); g.strokeStyle = '#6ab8d0'; g.lineWidth = .6; for (const k of [-.6, -.2, .2, .6]){ g.beginPath(); g.ellipse(sx, sy + k * ry, rx * Math.sqrt(1 - k * k), ry * .12, 0, 0, 7); g.stroke(); }
       g.fillStyle = 'rgba(255,255,255,.45)'; g.beginPath(); g.ellipse(sx - rx * .35, sy - ry * .35, rx * .3, ry * .3, 0, 0, 7); g.fill(); R(sx - 2, sy - ry - 1, 4, 2, '#e8e8e8'); R(sx - 2, sy + ry - 1, 4, 2, '#e8e8e8');
       /* as chaves de adorno que colgan */ for (const [dx, l] of [[rx * .7, 10], [rx * .9, 16]]){ const kx = sx + dx + Math.sin(t * 1.3 + l) * 1, ky = sy - ry * .2 + l; R(sx + dx, sy - ry * .2, .6, l - 2, '#c8c8c8'); g.strokeStyle = '#c9a24a'; g.lineWidth = 1; g.beginPath(); g.arc(kx, ky, 1.6, 0, 7); g.stroke(); R(kx - .4, ky + 1.5, 1, 4, '#c9a24a'); R(kx + .4, ky + 4, 1.4, .8, '#c9a24a'); } }
+    /* po que flota na luz e unha viñeta suave nos bordos */
+    { const hs = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }; g.save(); g.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 36; i++){ const ph = (t * (.012 + hs(i) * .02) + hs(i + 9)) % 1, x0 = SX(40 + hs(i + 3) * 140, 60 + hs(i + 5) * 150), y0 = SY(40 + hs(i + 3) * 140, 60 + hs(i + 5) * 150, 10 + ph * 70), a = Math.sin(ph * Math.PI) * (.3 + .3 * Math.sin(t * 2 + i));
+        g.fillStyle = `rgba(255,240,200,${a})`; g.fillRect(x0 + Math.sin(t * .6 + i) * 4, y0, 1.1, 1.1); } g.restore();
+      const vg = g.createRadialGradient(VW / 2, H * .55, Math.min(VW, H) * .35, VW / 2, H * .55, Math.max(VW, H) * .75); vg.addColorStop(0, 'rgba(30,15,20,0)'); vg.addColorStop(1, 'rgba(30,15,20,.3)'); g.fillStyle = vg; g.fillRect(0, 0, VW, H); }
     /* alvo marcado */
     if (S.alvo && S.alvo.tipo === 'chan'){ const sx = SX(S.alvo.x, S.alvo.y), sy = SY(S.alvo.x, S.alvo.y); g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 1.5; g.beginPath(); g.ellipse(sx, sy, 7, 3, 0, 0, 7); g.stroke(); }
     /* Isidro na porta ao final */

@@ -122,8 +122,8 @@ const T = {
              top:'#ffffff', vestido:true, longo:true, patron:'encaixe', patCor:'#7ac8f0', manga:'curta', zap:'#e8b860', colo:'v'},
   isa:      {skin:'#f6d1b2', hair:'#5a3322', hl:'#8f5f44', ollo:'#5a3420', pelo:'longoRaia', labios:'#b8343c', muller:true,
              top:'#a8a45c', manga:'longa', baixo:'#28242a', zap:'#5a3a22', colo:'barco'},
-  isidro:   {skin:'#f3c8a4', hair:'#2e2018', hl:'#5e4838', ollo:'#4a3020', pelo:'revolto', lentes:{c:'#2a1e18', f:'rect'}, barba:'#4e4038', barbaGris:'#a8a098', brinco:'#e0e0e0',
-             top:'#2e2c34', gola:'#4a4752', manga:'curta', baixo:'#3f6ad0', zap:'#ffffff', colo:'camisa'},
+  isidro:   {skin:'#f3c8a4', hair:'#3a2a20', hl:'#6a5240', ollo:'#4a3020', pelo:'revolto', lentes:{c:'#1c1c1e', f:'rect'}, barba:'#4e4038', barbaGris:'#b0a8a0', barbaLeve:true, lado:'#7a6458', brinco:'#d8d8dc', pendentes:'colgantes',
+             top:'#b28a98', patron:'xaspeado', xersei:['#b27a8c', '#c99aa6', '#7f94b8', '#93bcb0', '#a85a6c', '#c7b39a', '#8a6a9a'], manga:'longa', baixo:'#3f6ad0', zap:'#ffffff', colo:'redondo'},
   adrian:   {skin:'#f2c4a0', hair:'#1e1410', hl:'#4e4038', ollo:'#3a2418', pelo:'tupe',
              top:'#3a62e0', manga:'longa', colo:'traxe', camisa:'#ffffff', baixo:'#2f52c0', zap:'#1c2a5a'},
   aurea:    {skin:'#f3caa8', hair:'#c49a5e', hl:'#eed6a6', ollo:'#5a4028', pelo:'loura', lentes:{c:'#c48aa6', f:'redonda'}, muller:true,
@@ -134,10 +134,11 @@ const T = {
   bisavo:   {skin:'#efc4a4', hair:'#e8e6e2', lado:'#f4f2ee', ollo:'#4a3a2c', pelo:'gris', lentes:{c:'#5a4a3e', f:'rect'}, rugas:true,
              top:'#8a7a68', manga:'longa', colo:'traxe', camisa:'#e8e2d4', baixo:'#5a5650', zap:'#2a2420'},
   /* secundarios (fase 5): as veciñas Moncha e Patrucha e o garda da patrulla */
-  moncha:   {skin:'#f0c6a2', hair:'#c8c4c0', hl:'#ecebe8', ollo:'#4a3020', pelo:'rizo', lentes:{c:'#6a4a8a', f:'redonda'}, rugas:true, muller:true,
-             top:'#3f9a7a', manga:'longa', baixo:'#4a4a58', zap:'#3a2a22', colo:'v', colar:'#f4eee2'},
-  patrucha: {skin:'#f2c8a8', hair:'#b0442e', hl:'#d8724e', ollo:'#4a3020', pelo:'loura', aros:'#f2c14e', rugas:true, muller:true, labios:'#c23a44',
+  /* (aspectos intercambiados a petición de Isidro: Moncha, a que conduce, leva agora o pelo vermello e a blusa morada; Patrucha, os rizos grises e as lentes) */
+  moncha:   {skin:'#f2c8a8', hair:'#b0442e', hl:'#d8724e', ollo:'#4a3020', pelo:'loura', aros:'#f2c14e', rugas:true, muller:true, labios:'#c23a44',
              top:'#8a4ac8', patron:'motas', patCor:'#e8c8ff', manga:'longa', baixo:'#2a2630', zap:'#5a3a22', colo:'barco'},
+  patrucha: {skin:'#f0c6a2', hair:'#c8c4c0', hl:'#ecebe8', ollo:'#4a3020', pelo:'rizo', lentes:{c:'#6a4a8a', f:'redonda'}, rugas:true, muller:true,
+             top:'#3f9a7a', manga:'longa', baixo:'#4a4a58', zap:'#3a2a22', colo:'v', colar:'#f4eee2'},
   policia:  {skin:'#eebf9c', hair:'#2b2320', lado:'#4a403a', ollo:'#3a2a20', pelo:'degradado',
              top:'#1e2e5a', manga:'longa', colo:'camisa', baixo:'#1e2e5a', zap:'#1a1a1e'},
 };
@@ -188,6 +189,9 @@ function corpo(g, t, paso, expr, fr = 0, pose){
   if (t.patron === 'motas') for (let y = yT + 2; y < yL + (t.extraTop || 0) - 1; y++) for (let x = 9; x < 23; x++) if ((x * 5 + y * 3) % 9 === 0) P(x, y, t.patCor);
   if (t.patron === 'encaixe') for (let x = 9; x < 23; x += 3){ P(x, yL, t.patCor); P(x + 1, yL - 3, t.patCor); P(x, yT + 5, t.patCor); }
   if (t.patron === 'raias'){ R(10, yT + 2, 12, 1, t.patCor); }
+  if (t.patron === 'xaspeado'){ const pal = t.xersei.map(c => mix(c, C, .25)); for (let y = yT + 1, k = 0; y < yL + (t.extraTop || 0) - 1; y += 2, k++) R(9, y, 14, 2, pal[k % pal.length]);
+    for (let y = yT + 1; y < yL - 1; y++) for (let x = 9; x < 23; x++) if ((x * 7 + y * 11) % 5 === 0) P(x, y, pal[(x + y * 3) % pal.length]);
+    R(10, yT + 1, 1, tl.th - 4, cla(C, .1)); R(21, yT + 2, 1, tl.th - 4, esc(C, .14)); }
   if (t.patron === 'sakura') for (const [x, y] of [[10, 12], [20, 14], [13, 17], [18, 19], [8, 20], [22, 21], [15, 22], [11, 15]]){ const yy = yT + y - 4; if (yy < yZ){ P(x, yy, t.patCor); P(x + 1, yy, t.patCor); P(x, yy + 1, t.patCor); P(x + 1, yy - 1 + 1, '#ffffff'); } }
   if (t.letra){ const L = t.letraT === 'S' ? ['01111', '10000', '01110', '00001', '11110'] : ['01110', '10001', '11111', '10001', '10001']; L.forEach((r, j) => [...r].forEach((b, i) => { if (b === '1') P(14 + i, yT + 2 + j, t.letra); })); }
   switch (t.colo){
@@ -247,13 +251,13 @@ function corpo(g, t, paso, expr, fr = 0, pose){
   /* barba */
   const my = y0 + 21;
   if (t.barba){
-    const sb = mix(S, t.barba, .66), sb2 = mix(S, t.barba, .85);
+    const sb = mix(S, t.barba, t.barbaLeve ? .58 : .66), sb2 = t.barbaLeve ? sb : mix(S, t.barba, .85);   // barba leve: todo do mesmo ton
     M((x, y) => cab(x, y) && !(y >= my - 1 && y <= my + 1 && x >= 13 && x <= 18) && ((y >= ey + 4 && (x <= 8 || x >= 23)) || (y >= ey + 6 && (x <= 10 || x >= 21)) || y >= my + 1 || (y === my - 1 && x >= 12 && x <= 19)), sb, 16, my, 30, 30);
     for (let x = 9; x <= 22; x++) if (x % 2) P(x, my + 2, sb2);
-    for (const [x, y] of [[8, my - 1], [23, my], [11, my + 1], [20, my + 2], [16, my + 2]]) P(x, y, t.barbaGris);
+    for (const [x, y] of t.barbaLeve ? [[8, my + 1], [23, my + 1], [12, my + 2], [19, my + 2], [15, my - 2]] : [[8, my - 1], [23, my], [11, my + 1], [20, my + 2], [16, my + 2]]) P(x, y, mix(sb, t.barbaGris, t.barbaLeve ? .5 : 1));
   }
   /* bigote */
-  if (t.barba){ const bi = t.barba, bi2 = mix(S, t.barba, .78); R(14, my - 2, 4, 1, bi2); R(13, my - 1, 6, 1, bi); P(12, my - 1, bi2); P(19, my - 1, bi2); }
+  if (t.barba){ const bi = t.barbaLeve ? mix(S, t.barba, .58) : t.barba, bi2 = t.barbaLeve ? bi : mix(S, t.barba, .78); R(14, my - 2, 4, 1, bi2); R(13, my - 1, 6, 1, bi); P(12, my - 1, bi2); P(19, my - 1, bi2); }
   /* boca ben marcada */
   if (neno){ R(14, my, 4, 1, '#6a2026'); R(14, my + 1, 4, 1, '#6a2026'); R(15, my + 1, 2, 1, '#f08a90'); P(13, my - 1, '#6a2026'); P(18, my - 1, '#6a2026'); }
   else if (t.aparato){ R(14, my, 4, 2, '#6a2026'); R(14, my, 4, 1, '#d8dee6'); P(15, my, '#8a96a8'); P(17, my, '#8a96a8'); P(13, my - 1, '#6a2026'); P(18, my - 1, '#6a2026'); }
@@ -294,9 +298,9 @@ function corpo(g, t, paso, expr, fr = 0, pose){
     case 'melena': lado(24, 5); capa(12.2, 10.8, 12, x => 11 - (x - 5) * .25 + zz(x, 1, 0)); B(3, y0 + 21, 5, 3, H, 1); B(24, y0 + 21, 5, 3, esc(H, .08), 1); brillo(3); break;
     case 'loura': lado(21, 5); capa(12.8, 11.2, 11.5, x => 10 - (x - 5) * .2 + zz(x, 1, 0, 4)); B(2, y0 + 18, 6, 3, H, 1); B(24, y0 + 18, 6, 3, esc(H, .08), 1); brillo(2, 8, 20); brillo(3, 10, 18); break;
     case 'recollido': lado(15, 2); capa(11.4, 10.4, 12.5, x => 7.5 + (Math.abs(x - 16) > 6 ? 2 : 0)); E(16, y0 + 2, 4.2, 3, H); brillo(4); break;
-    case 'revolto': lado(13, 2);
-      for (const [x, y] of [[7, 3], [11, 1], [16, 0.5], [21, 1], [25, 3]]) E(x, y0 + y + 1.5, 2.6, 2.4, H);
-      capa(12.6, 11.2, 12, x => 9 + zz(x, 2, x % 3 === 1 ? 0 : 1)); brillo(3); break;
+    case 'revolto': lado(14, 2, t.lado || mix(H, S, .4));   // laterais en degradado
+      capa(11.6, 10.4, 12.5, x => 7.5 + (x < 10 ? .5 : 0)); E(17.5, y0 + 4, 8.6, 2.8, H); E(22, y0 + 2.6, 2.6, 1.4, H);   // peiteado cara arriba e á dereita, cun mechonciño
+      for (const [x, y] of [[11, 6], [14, 5], [17, 4], [20, 4]]){ P(x, y0 + y, Hl); P(x + 1, y0 + y - 1, Hl); } break;
     case 'degradado': lado(15, 2, t.lado); capa(11.2, 10.2, 12.5, x => 7 + (x > 20 ? 1 : 0)); brillo(3, 10, 20); break;
     case 'tupe': lado(14, 2); capa(11.4, 10.4, 12.5, x => 7); E(15, y0 + 4, 8.5, 3.2, H); brillo(2, 10, 20); break;
     case 'gris': lado(16, 3, t.lado); capa(11.8, 10.6, 12, x => 7.5 + zz(x, 1, 0)); brillo(3); break;
@@ -325,7 +329,8 @@ function corpo(g, t, paso, expr, fr = 0, pose){
   }
   /* pendentes */
   if (t.aros){ for (const x of [5, 26]){ P(x, y0 + 18, t.aros); P(x - 1, y0 + 19, t.aros); P(x + 1, y0 + 19, t.aros); P(x, y0 + 20, t.aros); } }
-  if (t.brinco){ P(5, y0 + 18, t.brinco); P(5, y0 + 19, '#ffffff'); }
+  if (t.pendentes === 'colgantes'){ const ag = t.brinco || '#d8d8dc', ag2 = esc(ag, .3); P(5, y0 + 18, ag); P(5, y0 + 19, ag2); P(5, y0 + 20, ag); P(26, y0 + 18, ag); P(26, y0 + 19, ag2); P(26, y0 + 20, ag); P(26, y0 + 21, ag2); }   // aros con colgantes: infinito e pluma
+  else if (t.brinco){ for (const x of [5, 26]){ P(x, y0 + 18, t.brinco); P(x, y0 + 19, '#ffffff'); } }   // dous brincos, un en cada orella
   if (pose === 'bolsoArriba' && t.bolso){
     const bo = t.bolso, yT = y0 + 24;
     g.clearRect(1 + 4, 1 + yT + 1, 5, yL - yT + 2);   // retira o brazo baixado
@@ -528,6 +533,7 @@ function perfilCorpo(g, t, o){
   if (t.kimono){ R(11.6, yL - 3, 9.5, 2.5, t.cinto || esc(C, .2)); for (let y = 0; y < 8; y++) R(18 - y * .5, yT + y, 1.5, .6, '#ffffff'); }
   if (t.patron === 'motas') for (let y = yT + 2; y < yL - 1; y++) for (let x = 12; x < 21; x++) if ((x * 5 + y * 3) % 9 === 0) P(x, y, t.patCor);
   if (t.patron === 'raias'){ for (let y = yT + 2; y < yL - 1; y += 3) R(12, y, 8.5, .7, t.patCor); }
+  if (t.patron === 'xaspeado'){ const pal = t.xersei.map(c => mix(c, C, .25)); for (let y = yT + 1, k = 0; y < yL - 1; y += 2, k++) R(atras(y) + .4, y, frente(y) - atras(y) - .4, 2, pal[k % pal.length]); }
   if (t.letra) R(16.5, yT + 3, 2.5, 3, t.letra);
   switch (t.colo){
     case 'traxe': MB((x, y) => y >= yT && y < yT + 6.5 && x >= frente(y) - 2.6 + (y - yT) * .15 && x <= frente(y) - .1, t.camisa, 15, yT, 24, yT + 7, 0, 0, 1, 1, true); R(frente(yT + 3) - 3, yT + 1, .6, 6, cla(C, .25)); p(frente(yT + 8) - 1, yT + 8, cla(C, .4)); p(frente(yT + 10) - 1, yT + 10, cla(C, .4)); break;
@@ -565,8 +571,8 @@ function perfilCorpo(g, t, o){
   p(24.4, y0 + 22.2, cla(S, .14));
   R(20, ey + 3.5, 2.4, .8, mix(S, '#ff7a8a', risa ? .4 : .26));
   if (t.rugas){ p(20.2, ey + 1.5, mix(S, SW, .45)); p(23.5, ey + 2.8, mix(S, SW, .45)); }
-  if (t.barba){ const sb = mix(S, t.barba, .72); MB((x, y) => cabeza(x, y) && y >= y0 + 17 && x >= 16.5 && !(y < my + .8 && x > 23.6) && (y > y0 + 18.5 || x < 20), sb, 15, y0 + 16, 28, y0 + 25, 21, y0 + 21, 5, 4);
-    R(23.8, my - 1, 2, .7, t.barba); for (let x = 18; x <= 24; x += 1.5) p(x, y0 + 22.5, mix(S, t.barba, .9)); }
+  if (t.barba){ const sb = mix(S, t.barba, t.barbaLeve ? .6 : .72); MB((x, y) => cabeza(x, y) && y >= y0 + 17 && x >= 16.5 && !(y < my + .8 && x > 23.6) && (y > y0 + 18.5 || x < 20), sb, 15, y0 + 16, 28, y0 + 25, 21, y0 + 21, 5, 4);
+    R(23.8, my - 1, 2, .7, t.barbaLeve ? sb : t.barba); if (!t.barbaLeve) for (let x = 18; x <= 24; x += 1.5) p(x, y0 + 22.5, mix(S, t.barba, .9)); }
   /* lentes de perfil */
   if (t.lentes){ const c = t.lentes.c; R(21, ey - 1, 3.6, .6, c); R(21, ey + 3, 3.6, .5, mix(c, S, .5)); R(24.2, ey - 1, .6, 4.5, c); R(15.8, ey - .3, 5.3, .6, c); p(23.4, ey, 'rgba(255,255,255,.7)'); }
   if (t.aros && !longo){ p(15.3, y0 + 18.3, t.aros); p(15.3, y0 + 18.8, t.aros); }
@@ -582,8 +588,8 @@ function perfilCorpo(g, t, o){
   if (hy) MB(cabelo, H, 3, y0 + 1, 27, y0 + 24, 13, y0 + 6, 12, 12);
   if (t.pelo === 'rizo' || t.pelo === 'rizosNeno') for (const [x, y] of [[8, 5], [12, 2.5], [17, 2], [21.5, 4], [6, 11], [6.5, 17], [10, 20]]) E(x, y0 + y, 2.4, 2.2, H);
   if (t.pelo === 'tupe') E(21.5, y0 + 4.2, 4.6, 2.5, H);
-  if (t.pelo === 'revolto') for (const [x, y] of [[10, 2.5], [14, 1.6], [18, 2], [21.5, 3.8]]) E(x, y0 + y, 1.8, 1.5, H);
-  if (t.pelo === 'degradado' || t.pelo === 'gris') MB((x, y) => cabelo(x, y) && y > y0 + 9 && x > 9 && x < 17.5, t.lado || cla(H, .2), 9, y0 + 9, 18, y0 + 21, 13, y0 + 15, 4, 6, true);
+  if (t.pelo === 'revolto'){ E(19, y0 + 4.2, 5.4, 2.2, H); E(22.5, y0 + 3.2, 1.8, 1.1, H); }
+  if (t.pelo === 'degradado' || t.pelo === 'gris' || t.pelo === 'revolto') MB((x, y) => cabelo(x, y) && y > y0 + 9 && x > 9 && x < 17.5, t.lado || cla(H, .2), 9, y0 + 9, 18, y0 + 21, 13, y0 + 15, 4, 6, true);
   if (t.pelo === 'loura') for (const [x, y] of [[6, 19], [9, 21.5], [12, 21]]) E(x, y0 + y, 2.4, 2, H);
   if (t.pelo === 'bebe'){ for (const [x, y] of [[15, 3], [19, 4], [11, 5]]) E(x, y0 + y, 1.6, 1.2, H); }
   /* mechas e brillo */

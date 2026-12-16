@@ -190,10 +190,11 @@ NP.xogos2d[3] = function(cont, api){
   hud();
 
   /* ---- mandos: cruceta, deslizar o dedo e teclas ---- */
-  /* mando: mentres se preme, Atenea vai cara alí; ao soltar, para na seguinte casa. Se se pide a dirección contraria, dá a volta no momento */
+  /* mando: Atenea vai cara a onde se pide e non para ata topar cunha parede. Se se pide a dirección contraria, dá a volta no momento */
   const quere = (d, d2 = null) => { if (S.fin) return; ate.quere = d; ate.quere2 = d2;
     if (d && ate.obx && ate.dir && d === OPOSTO[ate.dir]){ const o = ate.obx; ate.obx = {c: ate.c, r: ate.r}; ate.c = o.c; ate.r = o.r; ate.dir = d; if (d === 'l' || d === 'd') ate.ollar = -1; else ate.ollar = 1; } };
-  const parar = () => { ate.quere = null; ate.quere2 = null; ate.dir = null; };
+  /* coma o comecocos: ao soltar, Atenea segue gateando na mesma dirección ata dar cunha parede; a última dirección pedida queda gardada e xira en canto hai oco */
+  const parar = () => { ate.quere2 = null; };
   /* mando dun só dedo: un pomo que se arrastra; vale a dirección dominante */
   const panca = cont.querySelector('.panca'), pomo = cont.querySelector('.pomo');
   let pId = null;
@@ -336,11 +337,12 @@ NP.xogos2d[3] = function(cont, api){
   }
   ate.chega = e => {
     const k = e.c + ',' + e.r;
-    if (S.galletas.delete(k)){ S.pts += 5; S.comidas++; }
+    if (S.galletas.delete(k)){ S.pts += 5; S.comidas++; (S.fx = S.fx || []).push({k: 'g', x: ate.x, y: ate.y, t0: performance.now() / 1000}); }
+    { (S.fx = S.fx || []).push({k: 'p', x: ate.x, y: ate.y, dx: Math.random() - .5, t0: performance.now() / 1000}); }
     const bi = S.biberons.findIndex(b => b.c === e.c && b.r === e.r);
-    if (bi >= 0){ S.biberons.splice(bi, 1); S.superT = N.super; S.combo = 0; S.pts += 20; aviso('Biberón máxico: SUPERATENEA! Os outros bebés fuxen!', 'ben', 2.4); bebes.forEach(b => { if (quieto(b)) b.est = 'anda'; }); }
+    if (bi >= 0){ (S.fx = S.fx || []).push({k: 'b', x: ate.x, y: ate.y, t0: performance.now() / 1000}); S.biberons.splice(bi, 1); S.superT = N.super; S.combo = 0; S.pts += 20; aviso('Biberón máxico: SUPERATENEA! Os outros bebés fuxen!', 'ben', 2.4); bebes.forEach(b => { if (quieto(b)) b.est = 'anda'; }); }
     for (const [k2, o] of Object.entries(COUSAS)) if (!S.cousas[k2] && o.c === e.c && o.r === e.r){
-      S.cousas[k2] = true; S.pts += 100; aviso(`Atenea colleu ${o.nome}!`, 'ben'); globoH('ate', {ancla: () => ({x: ate.x, y: ate.y - 12}), imgs: [urlsCara('atenea', 'risa'), url1(k2 === 'P' ? peluche() : k2 === 'M' ? merenda() : roupa())], obx: [1], txt: k2 === 'P' ? 'O meu osiño!' : k2 === 'M' ? 'Ñam, a merenda!' : 'A roupiña!', dur: 1.9, esquina: true});
+      S.cousas[k2] = true; (S.fx = S.fx || []).push({k: 'c', x: ate.x, y: ate.y, t0: performance.now() / 1000}); S.pts += 100; aviso(`Atenea colleu ${o.nome}!`, 'ben'); globoH('ate', {ancla: () => ({x: ate.x, y: ate.y - 12}), imgs: [urlsCara('atenea', 'risa'), url1(k2 === 'P' ? peluche() : k2 === 'M' ? merenda() : roupa())], obx: [1], txt: k2 === 'P' ? 'O meu osiño!' : k2 === 'M' ? 'Ñam, a merenda!' : 'A roupiña!', dur: 1.9, esquina: true});
       if (S.cousas.P && S.cousas.M && S.cousas.R){ S.todo = true; setTimeout(() => aviso('Xa ten todo! Vai á porta do xardín!', 'ben', 3), 900); }
     }
     if (S.todo && MAPA[e.r][e.c] === 'X' && !S.saida){ S.saida = 2.6; globoH('que', {ancla: () => ({x: W / 2, y: H / 2}), imgs: [urlsCara('atenea', 'risa'), url1(peluche()), url1(merenda()), url1(roupa())], obx: [1, 2, 3], txt: 'QUE!', grande: true, cls: 'm1', dur: 2.6}); }
@@ -648,6 +650,20 @@ NP.xogos2d[3] = function(cont, api){
       const sp = NPR.sprite('iris', 0), k = .62, x = cx(7), y = cy(RR - 1) + 8;
       g.drawImage(sp, Math.round(x - sp.width * k / 2), Math.round(y - sp.height * k), Math.round(sp.width * k), Math.round(sp.height * k));
     }
+    /* efectos: sol da tarde de decembro entrando en raios, po na luz, rastro do gateo e chispas ao comer */
+    { const T0 = t, SC = (x, y) => [x, y];
+      g.save(); g.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 3; i++){ const a = .07 + .03 * Math.sin(t * .6 + i * 2), x0 = -40 + i * 95; const gr = g.createLinearGradient(x0, 0, x0 + 120, H); gr.addColorStop(0, `rgba(255,214,150,${a})`); gr.addColorStop(1, 'rgba(255,214,150,0)'); g.fillStyle = gr; g.beginPath(); g.moveTo(x0, 0); g.lineTo(x0 + 34, 0); g.lineTo(x0 + 150, H); g.lineTo(x0 + 96, H); g.closePath(); g.fill(); }
+      const hs = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+      for (let i = 0; i < 30; i++){ const ph = (t * (.015 + hs(i) * .025) + hs(i + 9)) % 1, x = (hs(i + 3) * W + Math.sin(t * .7 + i) * 6 + ph * 40) % W, y = ph * H, a = Math.sin(ph * Math.PI) * (.3 + .3 * Math.sin(t * 2 + i)); g.fillStyle = `rgba(255,240,200,${a})`; g.fillRect(x, y, 1.2, 1.2); }
+      g.restore();
+      if (S.fx) S.fx = S.fx.filter(f => T0 - f.t0 < (f.k === 'p' ? .7 : .9));
+      for (const f of S.fx || []){ const [x, y] = SC(f.x, f.y), e = (T0 - f.t0) / (f.k === 'p' ? .7 : .9);
+        if (f.k === 'p'){ g.fillStyle = `rgba(200,170,130,${.45 * (1 - e)})`; g.beginPath(); g.ellipse(x + f.dx * e * 4, y + 3 - e * 3, 1.5 + e * 2.5, 1 + e * 1.2, 0, 0, 7); g.fill(); continue; }
+        const n = f.k === 'g' ? 6 : 12, rr = (f.k === 'g' ? 7 : 14) * (.3 + e), cor = f.k === 'g' ? '255,210,120' : f.k === 'b' ? '255,120,160' : '255,240,140';
+        for (let i = 0; i < n; i++){ const a = i / n * 6.283 + f.t0; g.fillStyle = `rgba(${cor},${1 - e})`; g.fillRect(x + Math.cos(a) * rr - 1, y - 6 + Math.sin(a) * rr * .7 - 1, 2, 2); }
+        if (f.k === 'g'){ g.fillStyle = `rgba(255,255,255,${1 - e})`; g.font = 'bold 7px sans-serif'; g.textAlign = 'center'; g.fillText('+5', x, y - 12 - e * 8); } }
+    }
     /* barra do superpoder */
     if (S.superT > 0){ R(W / 2 - 41, OY + 12, 82, 5, '#4a2c20'); R(W / 2 - 40, OY + 13, 80 * S.superT / N.super, 3, '#e8303a'); }
   }
@@ -680,6 +696,6 @@ NP.xogos2d[3] = function(cont, api){
   raf = requestAnimationFrame(loop);
   return {stop: limpar};
 };
-NP.xogos2d[3].axuda = 'Move a Atenea cun só dedo: <b>arrastra o pomo do mando</b> cara a onde queiras ir (tamén podes deslizar o dedo sobre o labirinto ou usar as frechas). Recolle <b>o peluche, a merenda e a roupa</b> (están nas esquinas) e despois vai á <b>porta do xardín</b>. Se un bebé te pilla, Atenea chora e perde un chupete. Os <b>biberóns máxicos</b> converten a Atenea en <b>Superatenea</b> uns segundos: os outros bebés fuxen e, se os tocas, quedan durmidos. As galletiñas dan puntos. Ollo: os bebés tamén descansan, trocan os chupetes, bailan ou saen a cambiar o pañal… pero quietos tamén te pillan! Ata tres veces por partida alguén tira un moble: treme todo e vén a mestra a deitar a todo o mundo (tamén a Atenea, un intre). Os mobles cambian de cor con cada cousa que recolles.';
+NP.xogos2d[3].axuda = 'Move a Atenea cun só dedo: <b>arrastra o pomo do mando</b> cara a onde queiras ir: coma no comecocos, Atenea segue gateando sen parar ata dar cunha parede, e se pides un xiro antes de tempo, faino en canto hai oco (tamén podes deslizar o dedo sobre o labirinto ou usar as frechas). Recolle <b>o peluche, a merenda e a roupa</b> (están nas esquinas) e despois vai á <b>porta do xardín</b>. Se un bebé te pilla, Atenea chora e perde un chupete. Os <b>biberóns máxicos</b> converten a Atenea en <b>Superatenea</b> uns segundos: os outros bebés fuxen e, se os tocas, quedan durmidos. As galletiñas dan puntos. Ollo: os bebés tamén descansan, trocan os chupetes, bailan ou saen a cambiar o pañal… pero quietos tamén te pillan! Ata tres veces por partida alguén tira un moble: treme todo e vén a mestra a deitar a todo o mundo (tamén a Atenea, un intre). Os mobles cambian de cor con cada cousa que recolles.';
 NP.xogos2d[3].niveis = {facil: 'Dous bebés lentos, 4 chupetes e superpoder longo', normal: 'Tres bebés que te buscan a miúdo e 3 chupetes', dificil: 'Catro bebés rápidos que te perseguen, superpoder curto e só 3 biberóns'};
 }

@@ -40,6 +40,8 @@ const LIXO = ['jjjkkç', 'ççççñ', 'aaaaaa', 'bbbbb', 'ñññkk', 'tttttt'];
 
 NP.xogos[7] = function(cont, api){
   const N = NIV7[api.nivel] || NIV7.normal;
+  /* modo «Sen tempo»: sen batería; as fichas van caendo desde arriba e pérdese cando xa non caben */
+  const ST = api.modo === 'sentempo', MELLOR_ST = 'np-f7-sentempo-' + api.nivel;
   let VW = 300, H = 520;
   cont.innerHTML = `
     <div class="hud hud3 hud7">
@@ -137,7 +139,7 @@ NP.xogos[7] = function(cont, api){
   };
   const NOMES = Object.keys(ICONAS);
   const icos = NOMES.slice().sort(() => Math.random() - .5).slice(0, N.tipos);   /* cada partida leva unha mestura distinta */   /* cada partida leva unha mestura distinta */
-  const corT = t => (ICONAS[icos[t]] || {}).cor || '#ffe680';
+  const corT = t => t === 8 ? '#ffd23a' : (ICONAS[icos[t]] || {}).cor || '#ffe680';
   const ESP = {
     bomba: () => mk(14, 14, R2 => { /* bocadillo */ R2(1, 3, 12, 3, '#e8b060'); R2(2, 2, 10, 1, '#f4cc80'); R2(1, 6, 12, 2, '#5cc04a'); R2(2, 7, 2, 1, '#3a9a3a'); R2(8, 7, 2, 1, '#3a9a3a');
       R2(1, 8, 12, 2, '#e8503a'); R2(4, 8, 2, 1, '#ff8a6a'); R2(1, 10, 12, 3, '#d89a50'); R2(2, 12, 10, 1, '#b07a3a'); R2(3, 3, 1, 1, '#fff0c0'); R2(7, 4, 1, 1, '#fff0c0'); R2(10, 3, 1, 1, '#fff0c0'); }),
@@ -155,11 +157,26 @@ NP.xogos[7] = function(cont, api){
       q.drawImage(ic, 8, 6, 72, 72); }
     else { q.drawImage(ic, 0, 0, 88, 88); }
     return c; }; }   /* escalado de pixel art en dous pasos: bordos máis limpos sen perder o estilo */
-  const pezaS = (t, fr = 0) => t === 6 ? spr('bomba', suave(ESP.bomba)) : t === 7 ? spr('enviar', suave(ESP.enviar)) : t === -1 ? spr('galleta', suave(ESP.galleta)) : spr(icos[t] + fr, suave(() => ICONAS[icos[t]].d(fr)));
+  /* comodín arco da vella (só en «Batería infinita»): vale por calquera cor */
+  const comodinS = () => spr('comodin', () => { const c = document.createElement('canvas'); c.width = c.height = 88; const q = c.getContext('2d');
+    q.fillStyle = 'rgba(70,45,20,.35)'; q.beginPath(); q.roundRect(5, 9, 78, 76, 18); q.fill();
+    const gr = q.createConicGradient ? q.createConicGradient(0, 44, 42) : null; if (gr){ ['#ff4a4a', '#ffb02a', '#ffe23a', '#5ad86a', '#3aa8ff', '#a86aff', '#ff4a4a'].forEach((k, i) => gr.addColorStop(i / 6, k)); q.fillStyle = gr; } else q.fillStyle = '#ffb02a';
+    q.beginPath(); q.roundRect(4, 4, 80, 76, 18); q.fill(); q.strokeStyle = 'rgba(255,255,255,.8)'; q.lineWidth = 4; q.stroke();
+    q.fillStyle = '#ffffff'; q.beginPath(); for (let k = 0; k < 10; k++){ const r = k % 2 ? 13 : 30, a = k * Math.PI / 5 - Math.PI / 2; q.lineTo(44 + Math.cos(a) * r, 42 + Math.sin(a) * r); } q.closePath(); q.fill();
+    q.fillStyle = '#ffd23a'; q.beginPath(); for (let k = 0; k < 10; k++){ const r = k % 2 ? 8 : 20, a = k * Math.PI / 5 - Math.PI / 2; q.lineTo(44 + Math.cos(a) * r, 42 + Math.sin(a) * r); } q.closePath(); q.fill();
+    q.fillStyle = 'rgba(255,255,255,.35)'; q.beginPath(); q.roundRect(12, 9, 64, 14, 7); q.fill(); return c; });
+  /* agasallo (só en «Batería infinita»): se chega á fila de abaixo, ábrese e dá un comodín */
+  const agasalloS = () => spr('agasallo', () => { const c = document.createElement('canvas'); c.width = c.height = 88; const q = c.getContext('2d');
+    q.fillStyle = 'rgba(70,45,20,.35)'; q.beginPath(); q.roundRect(10, 22, 70, 62, 10); q.fill();
+    const gr = q.createLinearGradient(0, 20, 0, 80); gr.addColorStop(0, '#ff5a5a'); gr.addColorStop(1, '#b8202a'); q.fillStyle = gr; q.beginPath(); q.roundRect(10, 26, 68, 54, 8); q.fill();
+    q.fillStyle = '#d8303a'; q.beginPath(); q.roundRect(6, 20, 76, 16, 6); q.fill(); q.fillStyle = '#ffd23a'; q.fillRect(38, 20, 12, 60); q.fillRect(6, 25, 76, 7);
+    q.fillStyle = '#ffd23a'; q.beginPath(); q.ellipse(32, 14, 12, 8, -.5, 0, 7); q.ellipse(56, 14, 12, 8, .5, 0, 7); q.fill(); q.fillStyle = '#e8a020'; q.beginPath(); q.arc(44, 18, 5, 0, 7); q.fill();
+    q.fillStyle = 'rgba(255,255,255,.35)'; q.fillRect(14, 40, 20, 4); return c; });
+  const pezaS = (t, fr = 0) => t === -2 ? agasalloS() : t === 8 ? comodinS() : t === 6 ? spr('bomba', suave(ESP.bomba)) : t === 7 ? spr('enviar', suave(ESP.enviar)) : t === -1 ? spr('galleta', suave(ESP.galleta)) : spr(icos[t] + fr, suave(() => ICONAS[icos[t]].d(fr)));
 
   /* ================= estado ================= */
   const S = {t: 0, fase: 'libre', tf: 0, bat: N.bat, pts: 0, fi: 0, pos: 0, lixo: '', enviadas: [], chat: [], respQ: [], vale: false, conta: N.cada, calma: 0, combo: 0, sel: null, troca: null, idle: 0, pista: null,
-    anim: null, voos: [], parts: [], flot: [], fin: false, prox: null, notif: null, msxC: 3, lidos: 0, msxOrde: [], especiais: 0, galletas: 0, trasnadas: 0, frenadas: 0, sacude: 0};
+    anim: null, voos: [], parts: [], flot: [], fin: false, caT: 3.5, caidas: 0, roldas: 0, perigo: false, com: {abanear: 1, aviao: 0, arbore: 0, merenda: 0}, aviaoT: 0, racha: 0, festaT: 0, nivelST: 1, proxC: null, prox: null, notif: null, msxC: 3, lidos: 0, msxOrde: [], especiais: 0, galletas: 0, trasnadas: 0, frenadas: 0, sacude: 0};
   const frases = FRASES[api.nivel] || FRASES.normal;
   let grade = [];
   const nova = (t) => ({t, sp: null, cub: 0, cera: false, x: 0, y: 0, morre: 0, nace: 0});
@@ -169,13 +186,29 @@ NP.xogos[7] = function(cont, api){
     for (let r = 0; r < FILAS; r++){ grade.push([]); for (let c = 0; c < COLS; c++){
       let t, n = 0; do { t = rnd(N.tipos); n++; } while (n < 30 && ((c > 1 && grade[r][c - 1].t === t && grade[r][c - 2].t === t) || (r > 1 && grade[r - 1][c].t === t && grade[r - 2][c].t === t)));
       const p = nova(t); p.x = c; p.y = r - FILAS - 1 - (FILAS - r) * .4; grade[r].push(p); } }
+    if (ST){ for (let r = 0; r < FILAS - 5; r++) for (let c = 0; c < COLS; c++) grade[r][c] = null; return; }   /* sen tempo: comeza só coas catro filas de abaixo */
     if (!busca()) baralla();
   }
   const en = (r, c) => r >= 0 && r < FILAS && c >= 0 && c < COLS;
   const movible = p => p && !p.cub && !p.cera && !p.morre;
 
   /* ---- combinacións ---- */
-  function tiras(){
+  /* «Batería infinita»: ademais de filas e columnas valen as diagonais de tres («Escaleira!») e os cadrados de 2×2 («Aperta!»), e o comodín arco da vella vale por calquera cor */
+  const tiras = () => ST ? tirasST() : tirasC();
+  const wild = p => p && p.t === 8 && !p.cub && !p.morre;
+  function tirasST(){
+    const L2 = [], ok = (r, c) => en(r, c) && (wild(grade[r][c]) || xusto(grade[r][c]));
+    for (const [dr, dc, d] of [[0, 1, 'h'], [1, 0, 'v'], [1, 1, 'd'], [1, -1, 'd']]) for (let r = 0; r < FILAS; r++) for (let c = 0; c < COLS; c++){
+      if (!ok(r, c)) continue; let tg = null, k = 0; const cel = [];
+      while (ok(r + dr * k, c + dc * k)){ const p = grade[r + dr * k][c + dc * k]; if (!wild(p)){ if (tg === null) tg = p.t; else if (p.t !== tg) break; } cel.push([r + dr * k, c + dc * k]); k++; }
+      if (cel.length < 3 || tg === null) continue;
+      const pr = r - dr, pc = c - dc; if (ok(pr, pc) && (wild(grade[pr][pc]) || grade[pr][pc].t === tg)) continue;   /* só desde o comezo da tira */
+      L2.push({d, t: tg, cel}); }
+    for (let r = 0; r < FILAS - 1; r++) for (let c = 0; c < COLS - 1; c++){ const q = [[r, c], [r, c + 1], [r + 1, c], [r + 1, c + 1]]; if (!q.every(([a, b]) => ok(a, b))) continue;
+      const ts = q.map(([a, b]) => grade[a][b]).filter(p => !wild(p)).map(p => p.t); if (!ts.length || ts.some(x => x !== ts[0])) continue; L2.push({d: 'q', t: ts[0], cel: q}); }
+    return L2;
+  }
+  function tirasC(){
     const L = [];
     for (let r = 0; r < FILAS; r++) for (let c = 0; c < COLS;){ const p = grade[r][c]; let k = c + 1; if (xusto(p)) while (k < COLS && xusto(grade[r][k]) && grade[r][k].t === p.t) k++; if (xusto(p) && k - c >= 3) L.push({d: 'h', t: p.t, cel: Array.from({length: k - c}, (_, i) => [r, c + i])}); c = k; }
     for (let c = 0; c < COLS; c++) for (let r = 0; r < FILAS;){ const p = grade[r][c]; let k = r + 1; if (xusto(p)) while (k < FILAS && xusto(grade[k][c]) && grade[k][c].t === p.t) k++; if (xusto(p) && k - r >= 3) L.push({d: 'v', t: p.t, cel: Array.from({length: k - r}, (_, i) => [r + i, c])}); r = k; }
@@ -186,7 +219,7 @@ NP.xogos[7] = function(cont, api){
     for (let r = 0; r < FILAS; r++) for (let c = 0; c < COLS; c++) for (const [dr, dc] of [[0, 1], [1, 0]]){
       const r2 = r + dr, c2 = c + dc; if (!en(r2, c2)) continue; const a = grade[r][c], b = grade[r2][c2];
       if (!movible(a) || !movible(b)) continue;
-      if (a.t >= 6 || b.t >= 6) return [[r, c], [r2, c2]];
+      if ((a.t >= 6 && a.t !== 8) || (b.t >= 6 && b.t !== 8)) return [[r, c], [r2, c2]];
       grade[r][c] = b; grade[r2][c2] = a; const ok = tiras().length > 0; grade[r][c] = a; grade[r2][c2] = b;
       if (ok) return [[r, c], [r2, c2]];
     }
@@ -205,6 +238,8 @@ NP.xogos[7] = function(cont, api){
     if (S.fase !== 'libre' || S.fin) return;
     if (S.notif && (a[0] < 3 || b[0] < 3)){ aviso('Primeiro pecha o WhatsApp (tócao)', '', 1.6); return; }
     const pa = grade[a[0]][a[1]], pb = grade[b[0]][b[1]];
+    /* «Batería infinita»: unha ficha pódese mover a un oco baleiro ao seu carón (e cae) */
+    if (ST && (!pa) !== (!pb)){ const p = pa || pb; if (!movible(p)) return; grade[a[0]][a[1]] = pb; grade[b[0]][b[1]] = pa; S.troca = {a, b, oco: true}; S.fase = 'troca'; S.tf = .14; S.sel = null; S.idle = 0; S.pista = null; return; }
     if (!pa || !pb) return;
     for (const p of [pa, pb]){ if (p.cub){ aviso('Esa peza está cuberta de iogur: fai unha combinación ao seu carón', 'mal', 2.2); S.sacude = .3; return; }
       if (p.cera){ aviso('Esa peza está riscada coas ceras de Leo: non se move, pero si se pode combinar', 'mal', 2.4); S.sacude = .3; return; } }
@@ -212,15 +247,17 @@ NP.xogos[7] = function(cont, api){
     S.troca = {a, b}; S.fase = 'troca'; S.tf = .17; S.sel = null; S.idle = 0; S.pista = null;
   }
   function trocaFeita(){
+    if (S.troca.oco){ S.troca = null; S.combo = 0; caer(); return; }
     const {a, b} = S.troca, pa = grade[b[0]][b[1]], pb = grade[a[0]][a[1]];   // pa estaba en a e agora en b
     let limpa = null;
-    if (pa.t >= 6 || pb.t >= 6) limpa = combinaEspecial(pa, b, pb, a);
+    if ((pa.t >= 6 && pa.t !== 8) || (pb.t >= 6 && pb.t !== 8)) limpa = combinaEspecial(pa, b, pb, a);
     else {
       const L = tiras();
-      if (!L.length){ grade[a[0]][a[1]] = pa; grade[b[0]][b[1]] = pb; S.fase = 'volta'; S.tf = .17; S.troca = null; return; }
+      if (!L.length){ grade[a[0]][a[1]] = pa; grade[b[0]][b[1]] = pb; S.fase = 'volta'; S.tf = .17; S.troca = null; if (ST && S.racha) { S.racha = 0; } return; }
       limpa = resolve(L, [a, b]);
     }
-    S.bat--; S.combo = 0; S.troca = null;
+    if (!ST) S.bat--; S.combo = 0; S.troca = null;
+    if (ST && S.festaT <= 0){ S.racha++; if (S.racha >= 6) festa(); else if (S.racha >= 3) S.flot.push({x: L.bx + L.cs * COLS - 24, y: L.by + 14, txt: `Racha ${S.racha}/6`, t: .9, t0: .9, cor: '#ff9a3a'}); }
     aplicaLimpa(limpa);
   }
   /* troca cun especial sen cor (bocadillo ou enviar) */
@@ -247,11 +284,15 @@ NP.xogos[7] = function(cont, api){
       if (!o || grade[o[0]][o[1]].sp) o = cel.find(([r, c]) => !grade[r][c].sp && !novas.some(n => n.r === r && n.c === c)) || null;
       if (!o) return; novas.push({r: o[0], c: o[1], t, sp});
     };
-    const conta = new Map(); for (const tr of L) for (const [r, c] of tr.cel){ const k = r * COLS + c; conta.set(k, (conta.get(k) || 0) + 1); set.set(k, [r, c]); }
+    const conta = new Map(); for (const tr of L) for (const [r, c] of tr.cel){ const k = r * COLS + c; if (tr.d === 'h' || tr.d === 'v') conta.set(k, (conta.get(k) || 0) + 1); set.set(k, [r, c]); }
     const feitas = new Set();
     for (const tr of L) if (tr.cel.length >= 5){ ponE(tr.cel, 7, 'enviar'); feitas.add(tr); }
     for (const [k, n] of conta) if (n > 1){ const r = Math.floor(k / COLS), c = k % COLS; if (!novas.some(q => q.r === r && q.c === c) && !grade[r][c].sp){ novas.push({r, c, t: 6, sp: 'bomba'}); for (const tr of L) if (tr.cel.some(([a, b]) => a === r && b === c)) feitas.add(tr); } }
-    for (const tr of L) if (!feitas.has(tr) && tr.cel.length === 4) ponE(tr.cel, tr.t, tr.d);
+    for (const tr of L) if (!feitas.has(tr) && tr.cel.length === 4 && (tr.d === 'h' || tr.d === 'v')) ponE(tr.cel, tr.t, tr.d);
+    if (ST) for (const tr of L) if (tr.d === 'q' || tr.d === 'd'){ const [r, c] = tr.cel[1], [fx, fy] = celXY(r, c); S.pts += tr.d === 'q' ? 40 : 25;
+      S.flot.push({x: fx + L.cs / 2, y: fy, txt: tr.d === 'q' ? 'Aperta! 🤗' : 'Escaleira!', t: 1, t0: 1, big: true, cor: tr.d === 'q' ? '#ff7ab0' : '#ffd23a'});
+      for (const [a, b] of tr.cel) chispas(a, b, tr.d === 'q' ? '#ff7ab0' : '#ffd23a', 6);
+      if (tr.d === 'q') for (let i = 0; i < 5; i++) S.parts.push({x: c + .5 + (Math.random() - .5), y: r + 1, vx: (Math.random() - .5) * 2, vy: -3 - Math.random() * 2, t: 1, t0: 1, cor: '#ff5a8a', cora: true}); }
     for (const q of novas){ set.delete(q.r * COLS + q.c); const p = grade[q.r][q.c]; p.t = q.t; p.sp = q.sp; p.nace = .35; p.cera = false; S.especiais++;
       fala('iris', q.sp === 'enviar' ? 'Iso! Botón de enviar!' : q.sp === 'bomba' ? 'Un bocadillo para a merenda!' : 'Shhh!', 1.2); }
     if (S.combo >= 1 && !novas.length && L.length) fala('iris', ['Ben!', 'Moi ben!', 'Iso vai!', 'Que rapidez!'][Math.min(3, S.combo - 1)], .9);
@@ -275,6 +316,8 @@ NP.xogos[7] = function(cont, api){
       if (p.cub){ p.cub = 0; letras += 2; chispas(r, c, '#ffffff', 6); continue; }
       if (p.cera){ letras += 2; }
       if (p.t === -1){ letras += 2; S.galletas++; }
+      if (ST && p.t === -2) abreAgasallo(r, c);
+      if (ST && S.festaT > 0) S.pts += 10;
       p.morre = .2; letras++; n++;
       /* o que está ao carón: o iogur sae */
       for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]){ const q = en(r + dr, c + dc) && grade[r + dr][c + dc]; if (q && q.cub && !set.has((r + dr) * COLS + c + dc)){ q.cub = 0; letras += 2; chispas(r + dr, c + dc, '#ffffff', 5); } }
@@ -292,12 +335,15 @@ NP.xogos[7] = function(cont, api){
     for (let c = 0; c < COLS; c++){
       let w = FILAS - 1;
       for (let r = FILAS - 1; r >= 0; r--) if (grade[r][c]){ const p = grade[r][c]; grade[r][c] = null; grade[w][c] = p; w--; }
-      for (let r = w, k = 0; r >= 0; r--, k++){ const p = nova(rnd(N.tipos)); p.x = c; p.y = -1 - k - .3; grade[r][c] = p; }
+      if (!ST) for (let r = w, k = 0; r >= 0; r--, k++){ const p = nova(rnd(N.tipos)); p.x = c; p.y = -1 - k - .3; grade[r][c] = p; }
     }
     S.fase = 'cae';
   }
   const quieto = () => { for (let r = 0; r < FILAS; r++) for (let c = 0; c < COLS; c++){ const p = grade[r][c]; if (p && (Math.abs(p.y - r) > .02 || Math.abs(p.x - c) > .02)) return false; } return true; };
   function asentado(){
+    /* «Batería infinita»: os agasallos que chegan abaixo ábrense */
+    if (ST){ const ab = []; for (let c = 0; c < COLS; c++){ const p = grade[FILAS - 1][c]; if (p && p.t === -2 && !p.morre) ab.push(c); }
+      if (ab.length){ for (const c of ab){ grade[FILAS - 1][c].morre = .25; abreAgasallo(FILAS - 1, c); } S.fase = 'limpa'; S.tf = .3; return; } }
     /* as galletas que chegan abaixo: Atenea cómeas */
     const abaixo = []; for (let c = 0; c < COLS; c++){ const p = grade[FILAS - 1][c]; if (p && p.t === -1) abaixo.push([FILAS - 1, c]); }
     if (abaixo.length){ for (const [r, c] of abaixo){ grade[r][c].morre = .2; S.galletas++; chispas(r, c, '#e8b878', 8); } escribe(abaixo.length * 3); S.pts += 40 * abaixo.length; fala('atenea', 'Ñam!', 1); S.fase = 'limpa'; S.tf = .22; return; }
@@ -313,15 +359,75 @@ NP.xogos[7] = function(cont, api){
     r.push(frases.some(f => /marisco/.test(f)) ? 'Marisco de calidade, coma sempre en Cambados 🦀' : '😍😍😍'); return r; };
   function finXogada(){
     S.combo = 0;
-    if (S.fi >= frases.length){ S.fase = 'fin'; setTimeout(() => rematar(true), 3600); return; }
-    if (S.bat <= 0){ S.fase = 'fin'; aviso('O móbil quedou sen batería!', 'mal', 3); fala('iris', 'Nooon! Apagouse!', 2); setTimeout(() => rematar(false), 1500); return; }
-    if (S.bat === Math.ceil(N.bat * .2)){ aviso('Batería baixa! Quedan ' + S.bat + ' xogadas', 'mal', 2.4); }
+    if (!ST && S.fi >= frases.length){ S.fase = 'fin'; setTimeout(() => rematar(true), 3600); return; }
+    if (!ST && S.bat <= 0){ S.fase = 'fin'; aviso('O móbil quedou sen batería!', 'mal', 3); fala('iris', 'Nooon! Apagouse!', 2); setTimeout(() => rematar(false), 1500); return; }
+    if (!ST && S.bat === Math.ceil(N.bat * .2)){ aviso('Batería baixa! Quedan ' + S.bat + ' xogadas', 'mal', 2.4); }
     const xog = S.ultimaFoiXogada; S.ultimaFoiXogada = false;
     if (xog){ if (S.calma > 0){ S.calma--; if (!S.calma) fala('iris', 'Rematou a merenda… ollo!', 1.4); } else S.conta--; }
     if (xog && !S.notif && --S.msxC <= 0){ S.msxC = N.msx + rnd(2); chegaMsx(); }
     if (S.conta <= 0 && !S.calma){ S.conta = N.cada; trasnada(); return; }
-    if (!busca()){ aviso('Non quedan xogadas: Iris abanea o móbil', '', 2); baralla(); }
+    if (!ST && !busca()){ aviso('Non quedan xogadas: Iris abanea o móbil', '', 2); baralla(); }
+    if (ST){ const cheas = grade.flat().filter(Boolean).length;
+      if (cheas >= FILAS * COLS && !busca()){ perder(); return; }
+      const p2 = cheas >= FILAS * COLS * .82; if (p2 && !S.perigo){ aviso('Perigo! O móbil está case cheo de fichas', 'mal', 2.2); fala('iris', 'Ai, que non me cabe!', 1.4); } S.perigo = p2; }
     S.fase = 'libre';
+  }
+
+  /* ---- modo sen tempo: caen fichas novas desde arriba; se o taboleiro se enche, acabouse ---- */
+  const intervalo = () => Math.max(1.1, 3.2 * Math.pow(.97, S.caidas)) * (api.nivel === 'facil' ? 1.3 : api.nivel === 'dificil' ? .85 : 1);
+  function soltar(){
+    S.caidas++; const n = Math.min(5, 2 + (S.caidas > 8) + (S.caidas > 20) + (S.caidas > 40));
+    S.caT = intervalo();
+    /* caen nas columnas que aínda teñen sitio (máis nas máis baleiras); só se perde cando o taboleiro enteiro está cheo */
+    const ocos = c => grade.filter(L2 => !L2[c]).length, libres2 = Array.from({length: COLS}, (_, c) => c).filter(c => !grade[0][c]);
+    if (!libres2.length){ perder(); return; }
+    let cols = (S.proxC || []).filter(c => libres2.includes(c)); if (cols.length < Math.min(n, libres2.length)) cols = libres2.map(c => [c, Math.random() * (1 + ocos(c))]).sort((a, b) => b[1] - a[1]).slice(0, n).map(q => q[0]);
+    S.proxC = null;
+    for (const c of cols){
+      let w = FILAS - 1; while (w >= 0 && grade[w][c]) w--;
+      const p = nova(rnd(N.tipos)), u = Math.random(); p.x = c; p.y = -1.3; grade[w][c] = p;
+      /* co tempo tamén caen comodíns e especiais */
+      if (S.caidas > 8 && u < .05) p.t = -2;
+      else if (S.caidas > 4 && u < .12) p.t = 8;
+      else if (S.caidas > 10 && u < .13) p.sp = Math.random() < .5 ? 'h' : 'v';
+      else if (S.caidas > 18 && u < .16){ p.t = 6; p.sp = 'bomba'; }
+    }
+    S.pista = null; S.sel = null; S.fase = 'cae';
+    if (S.caidas % 12 === 0) gana('abanear'); if (S.caidas % 20 === 0) gana('aviao');
+    /* cada 15 tandas, novo nivel: cae todo máis rápido pero gañas un comodín ao chou */
+    const nv = 1 + Math.floor(S.caidas / 15); if (nv > S.nivelST){ S.nivelST = nv; S.nivelT = 1.6; aviso(`Nivel ${nv}! Agora caen máis rápido`, 'mal', 2); setTimeout(() => { if (!S.fin) gana(['arbore', 'merenda', 'abanear', 'aviao'][nv % 4]); }, 2000); }
+  }
+  /* prevé onde vai caer a seguinte tanda, para debuxar as fichas pantasma */
+  function prever(){ const n = Math.min(5, 2 + (S.caidas + 1 > 8) + (S.caidas + 1 > 20) + (S.caidas + 1 > 40)), ocos = c => grade.filter(L2 => !L2[c]).length;
+    S.proxC = Array.from({length: COLS}, (_, c) => c).filter(c => !grade[0][c]).map(c => [c, Math.random() * (1 + ocos(c))]).sort((a, b) => b[1] - a[1]).slice(0, n).map(q => q[0]); }
+  function festa(){ S.festaT = 10; S.racha = 0; aviso('🎉 FESTA DE NADAL! Puntos dobres e as fichas caen máis amodo', 'ben', 2.4); fala('iris', 'Festa!', 1.2); setTimeout(() => fala('leo', 'Bieeen!', 1), 300); S.sacude = .3;
+    S.flot.push({x: L.bx + L.cs * COLS / 2, y: L.by + L.cs * FILAS * .4, txt: 'FESTA!', t: 1.4, t0: 1.4, big: true, cor: '#ff7ad0'}); }
+  function abreAgasallo(r, c){ const k = ['arbore', 'merenda', 'abanear', 'aviao'][Math.random() * 4 | 0], [fx, fy] = celXY(r, c);
+    for (let i = 0; i < 16; i++){ const a = i / 16 * 6.283; S.parts.push({x: c + .5, y: r + .5, vx: Math.cos(a) * 4, vy: Math.sin(a) * 4 - 2, t: 1, t0: 1, cor: ['#ffd23a', '#ff5a5a', '#ffffff'][i % 3]}); }
+    S.flot.push({x: fx + L.cs / 2, y: fy, txt: '🎁 ' + COM[k].ic, t: 1.3, t0: 1.3, big: true, cor: '#ffd23a'}); S.pts += 60; fala('leo', 'Un agasallo!', 1.2); setTimeout(() => gana(k), 300); }
+  /* comodíns que se gañan ao avanzar: abanear o móbil (nivela as columnas) e o modo avión (non entra nada uns segundos) */
+  const COM = {abanear: {ic: '📳', nome: 'Abanear', max: 3}, aviao: {ic: '✈️', nome: 'Modo avión', max: 2}, arbore: {ic: '🎄', nome: 'Árbore', max: 2}, merenda: {ic: '🍪', nome: 'Merenda de Leo', max: 2}};
+  function gana(k){ if (S.com[k] >= COM[k].max) return; S.com[k]++; aviso(`Novo comodín: ${COM[k].ic} ${COM[k].nome}! Tócao arriba no móbil cando o precises`, 'ben', 2.4);
+    const b = (L.comBtn || []).find(q => q.k === k); S.flot.push({x: b ? b.x : L.bx + 20, y: b ? b.y + 14 : L.by - 20, txt: '+1 ' + COM[k].ic, t: 1.2, t0: 1.2, big: true, cor: '#7af0a0'}); }
+  function usaCom(k){
+    if (!S.com[k] || S.fase !== 'libre' || S.fin) return; S.com[k]--;
+    if (k === 'abanear'){ /* Iris abanea o móbil: as fichas das columnas altas saltan ás máis baixas */
+      for (let n = 0; n < 80; n++){ const hs2 = Array.from({length: COLS}, (_, c) => grade.filter(L2 => L2[c]).length); let A = 0, B = 0; for (let c = 1; c < COLS; c++){ if (hs2[c] > hs2[A]) A = c; if (hs2[c] < hs2[B]) B = c; }
+        if (hs2[A] - hs2[B] <= 1) break; const ra = FILAS - hs2[A], p = grade[ra][A]; if (!movible(p)) break; grade[ra][A] = null; grade[FILAS - 1 - hs2[B]][B] = p; p.vy = -6; }
+      S.sacude = .8; fala('iris', 'Abanea, abanea!', 1.4); setTimeout(() => fala('leo', 'Terremotooo!', 1.2), 400); S.pista = null; S.sel = null; S.fase = 'cae'; }
+    else if (k === 'aviao'){ S.aviaoT = 12; fala('iris', 'Modo avión: que non entre nada!', 1.6); aviso('✈️ Modo avión: 12 segundos sen caer fichas', 'ben', 2); }
+    else if (k === 'arbore'){ /* a árbore de Nadal leva todas as fichas da cor que máis hai, cun raio de luces */
+      const cont = {}; for (const L2 of grade) for (const p of L2) if (xusto(p)) cont[p.t] = (cont[p.t] || 0) + 1; const tt2 = +Object.keys(cont).sort((a, b) => cont[b] - cont[a])[0]; if (isNaN(tt2)){ S.com[k]++; return; }
+      const set = new Map(); grade.forEach((L2, r) => L2.forEach((p, c) => { if (p && p.t === tt2 && !p.cub) set.set(r * COLS + c, [r, c]); })); fala('iris', 'Árbore máxica!', 1.4); aviso('🎄 A árbore leva todas as fichas desa cor', 'ben', 1.8);
+      raio([FILAS - 1, COLS / 2 | 0]); S.pista = null; S.sel = null; aplicaLimpa(set); }
+    else { /* Leo merenda: come a fila de abaixo enteira, migalla a migalla */
+      const set = new Map(); for (let c = 0; c < COLS; c++) if (grade[FILAS - 1][c]) set.set((FILAS - 1) * COLS + c, [FILAS - 1, c]); fala('leo', 'Ñam, ñam, ñam!', 1.4); aviso('🍪 Leo merenda a fila de abaixo', 'ben', 1.8);
+      for (let c = 0; c < COLS; c++) for (let i = 0; i < 3; i++) S.parts.push({x: c + .5, y: FILAS - .4, vx: (Math.random() - .5) * 3, vy: -2 - Math.random() * 3, t: .9, t0: .9, cor: ['#c88a4a', '#e8b878', '#8a5a2a'][i]});
+      S.pista = null; S.sel = null; aplicaLimpa(set); }
+  }
+  function perder(){
+    S.fase = 'fin'; S.cheo = -2; S.sacude = .6; aviso('O móbil encheuse de fichas! Xa non cabe ningunha máis', 'mal', 3); fala('iris', 'Non me cabe nada máis!', 2); setTimeout(() => fala('leo', 'Ala, mamá!', 1.4), 600);
+    setTimeout(() => rematar(false), 2200);
   }
 
   /* ---- WhatsApps doutras persoas ---- */
@@ -331,9 +437,10 @@ NP.xogos[7] = function(cont, api){
     S.notif = {id, m, t: 0, dur: 8, bloq: m.ef === 'bloq' ? 2.6 : .5}; S.lidos++; S.sacude = .35;
     setTimeout(() => fala('iris', m.iris, 2), 700);
     if (m.ef === 'trasnada' && !S.calma) S.conta = Math.min(S.conta, 1);
-    if (m.ef === 'bat'){ const q = api.nivel === 'facil' ? 1 : 2; S.bat = Math.max(1, S.bat - q); hud(); }
+    if (m.ef === 'bat' && ST){ S.caT = Math.min(S.caT, .4); setTimeout(() => { if (!S.fin) aviso('Iris mándalle un audio a Áurea… e mentres, caen máis fichas!', 'mal', 2.4); }, 400); }
+    else if (m.ef === 'bat'){ const q = api.nivel === 'facil' ? 1 : 2; S.bat = Math.max(1, S.bat - q); hud(); }
     if (m.ef === 'lixo'){ S.lixo += ' vale bicos'; S.vale = true; hud(); }
-    if (m.efTxt) setTimeout(() => { if (!S.fin) aviso(m.efTxt, m.ef === 'bloq' ? '' : 'mal', 2.4); }, 400);
+    if (m.efTxt && !(ST && m.ef === 'bat')) setTimeout(() => { if (!S.fin) aviso(m.efTxt, m.ef === 'bloq' ? '' : 'mal', 2.4); }, 400);
   }
   const NOT = {};
   const notifRect = () => { const n = S.notif; if (!n) return null; const a = Math.min(1, n.t / .25, Math.max(0, (n.dur - n.t) / .25)), h = L.cs * 2.6; return {x: L.bx - 2, y: L.by + 2 - (1 - a) * (h + 10), w: L.cs * COLS + 4, h}; };
@@ -348,7 +455,8 @@ NP.xogos[7] = function(cont, api){
         { const r = RESPOSTA_A.find(([re]) => re.test(f)); if (r && S.fi < frases.length) S.respQ.push({t: 1.6, txt: r[1], quen: SOCIAS[(S.fi * 3) % SOCIAS.length]}); }
         if (S.fi >= frases.length){ const ps = posdata(); if (ps) S.chat.push({txt: ps}); finais().forEach((txt, i) => S.respQ.push({t: 1.2 + i * .7, txt, quen: SOCIAS[(i + 1) % SOCIAS.length]})); }
         if (S.fi < frases.length) { aviso('Mensaxe enviada ✓✓ Imos coa seguinte!', 'ben', 1.8); fala('iris', ['Unha menos!', 'Enviada!', 'Seguimos!', 'Xa queda menos!'][rnd(4)], 1.2); }
-        else { aviso('Mensaxe completa enviada a AGUADE ✓✓', 'ben', 3); fala('iris', 'Feito! E sen que me pintasen a cara!', 2.2); } }
+        else { aviso('Mensaxe completa enviada a AGUADE ✓✓', 'ben', 3); fala('iris', 'Feito! E sen que me pintasen a cara!', 2.2); }
+        if (ST && S.fi >= frases.length){ S.fi = 0; S.roldas++; S.pts += 300; gana('abanear'); if (S.roldas % 2 === 0) gana('aviao'); setTimeout(() => { if (!S.fin){ aviso(`Felicitación completa (${S.roldas})! Agora outra para as socias novas…`, 'ben', 2.6); fala('iris', 'E agora a das socias novas!', 1.6); } }, 2600); } }
     }
     hud();
   }
@@ -390,8 +498,9 @@ NP.xogos[7] = function(cont, api){
   let avisoT = 0;
   function aviso(t, cls = '', dur = 2.2){ const a = $h('h-aviso'); a.textContent = t; a.className = 'aviso on ' + cls; avisoT = dur; }
   function hud(){
-    $h('h-frase').textContent = Math.min(S.fi + 1, frases.length) + '/' + frases.length;
-    const pc = Math.max(0, Math.ceil(S.bat / N.bat * 100)), b = $h('h-bat'); b.textContent = pc + '%'; b.className = pc <= 20 ? 'pasado' : pc <= 40 ? 'xusto' : '';
+    if (ST){ $h('h-frase').textContent = S.enviadas.length; const b = $h('h-bat'); b.textContent = '∞ · N' + S.nivelST; b.className = ''; }
+    else { $h('h-frase').textContent = Math.min(S.fi + 1, frases.length) + '/' + frases.length;
+    const pc = Math.max(0, Math.ceil(S.bat / N.bat * 100)), b = $h('h-bat'); b.textContent = pc + '%'; b.className = pc <= 20 ? 'pasado' : pc <= 40 ? 'xusto' : ''; }
     $h('h-pts').textContent = Math.round(S.pts);
   }
 
@@ -425,6 +534,7 @@ NP.xogos[7] = function(cont, api){
   const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * VW, (e.clientY - r.top) / r.height * H]; };
   cv.addEventListener('pointerdown', e => { e.preventDefault(); const [x, y] = pos(e);
     const nr = notifRect(); if (nr && x >= nr.x && x <= nr.x + nr.w && y >= nr.y && y <= nr.y + nr.h){ if (S.notif.t >= S.notif.bloq) pechaNotif(); else aviso('O xefe quere resposta! Agarda un pouco…', '', 1.4); tocou = null; return; }
+    if (ST) for (const b of L.comBtn || []) if (Math.hypot(x - b.x, y - b.y) < b.r + 3){ if (S.com[b.k]) usaCom(b.k); else aviso(`Aínda non tes ${COM[b.k].nome}: gáñase ao avanzar`, '', 1.6); tocou = null; return; }
     const cel = aCela(x, y); if (!cel) { S.sel = null; return; }
     if (S.sel && Math.abs(S.sel[0] - cel[0]) + Math.abs(S.sel[1] - cel[1]) === 1){ pedeTroca(S.sel, cel); tocou = null; return; }
     S.sel = cel; tocou = {cel, x, y}; try { cv.setPointerCapture(e.pointerId); } catch(_){} });
@@ -452,7 +562,7 @@ NP.xogos[7] = function(cont, api){
     /* voos das trasnadas */
     for (const v of S.voos){ v.t += dt; if (v.t >= v.dur && !v.feito){ v.feito = true; v.fin(); } }
     S.voos = S.voos.filter(v => !v.feito);
-    for (const q of S.parts){ q.t -= dt; if (q.anel) continue; q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 9 * dt; }
+    for (const q of S.parts){ q.t -= dt; if (q.anel) continue; q.x += q.vx * dt; q.y += q.vy * dt; q.vy += (q.cora ? -1 : 9) * dt; }
     S.parts = S.parts.filter(q => q.t > 0);
     for (const f of S.flot) f.t -= dt; S.flot = S.flot.filter(f => f.t > 0);
     for (const q of raias) q.t -= dt; for (let i = raias.length - 1; i >= 0; i--) if (raias[i].t <= 0) raias.splice(i, 1);
@@ -460,6 +570,10 @@ NP.xogos[7] = function(cont, api){
     for (const q of S.respQ){ q.t -= dt; if (q.t <= 0 && !q.feito){ q.feito = true; S.chat.push({txt: q.txt, quen: q.quen, en: true}); S.envT = 1.2; } } S.respQ = S.respQ.filter(q => !q.feito);
     if (S.sacude > 0) S.sacude -= dt; if (S.envT > 0) S.envT -= dt;
     if (S.fase === 'libre'){ S.idle += dt; if (S.idle > 6 && !S.pista) S.pista = busca(); }
+    if (ST && S.festaT > 0){ S.festaT -= dt; if (Math.random() < .5) S.parts.push({x: Math.random() * COLS, y: -.3, vx: (Math.random() - .5) * 1.5, vy: 1 + Math.random() * 2, t: 1.6, t0: 1.6, cor: ['#ff4a4a', '#ffd23a', '#5ad86a', '#3aa8ff', '#ff7ad0'][Math.random() * 5 | 0], confe: true}); if (S.festaT <= 0){ S.racha = 0; aviso('Rematou a festa! Volve facer racha para outra', '', 1.8); } }
+    if (ST && S.aviaoT > 0) S.aviaoT -= dt;
+    else if (ST && S.fase === 'libre' && !S.fin){ if (!S.proxC) prever(); S.caT -= dt * (S.festaT > 0 ? .5 : 1); if (S.caT <= 0) soltar(); }
+    if (ST && S.nivelT > 0) S.nivelT -= dt;
     if (avisoT > 0){ avisoT -= dt; if (avisoT <= 0) $h('h-aviso').classList.remove('on'); }
     for (const el of Object.values(FALA)) if (el._t > -1){ el._t -= dt; if (el._t <= 0) el.classList.remove('on'); }
   }
@@ -635,9 +749,9 @@ NP.xogos[7] = function(cont, api){
     /* chat: as dúas últimas enviadas e o que se está escribindo */
     const ch = L.chat; R(ch.x - 6, ch.y - 2, ch.w + 12, ch.h + 4, '#e4dccc');
     for (let yy = ch.y, j = 0; yy < ch.y + ch.h; yy += 12, j++) for (let xx = ch.x + (j % 2) * 8, i = 0; xx < ch.x + ch.w; xx += 16, i++){
-      const k = (i * 7 + j * 3) % 5, c3 = '#d6cebe';
-      if (k === 0){ R(xx, yy + 1, 3, 2, c3); R(xx + 1, yy, 1, 4, c3); } else if (k === 1){ R(xx, yy, 1, 1, c3); R(xx + 2, yy, 1, 1, c3); R(xx, yy + 1, 3, 1, c3); R(xx + 1, yy + 2, 1, 1, c3); }
-      else if (k === 2) R(xx + 1, yy + 1, 2, 2, c3); else if (k === 3){ R(xx, yy + 2, 4, 1, c3); R(xx + 1, yy + 1, 2, 1, c3); } }
+      const k = (i * 7 + j * 3) % 5, c3 = '#d6cebe';   /* fondo do chat con motivos de Nadal: estreliñas, arbores, bolas e caramelos */
+      if (k === 0){ R(xx, yy + 1, 3, 1, c3); R(xx + 1, yy, 1, 3, c3); } else if (k === 1){ R(xx + 1, yy, 1, 1, c3); R(xx, yy + 1, 3, 1, c3); R(xx - .5, yy + 2, 4, 1, c3); R(xx + 1, yy + 3, 1, 1, c3); }
+      else if (k === 2){ R(xx + 1, yy, 1, 1, c3); R(xx, yy + 1, 3, 2, c3); } else if (k === 3){ R(xx, yy, 2, 1, c3); R(xx + 2, yy + 1, 1, 3, c3); } }
     const fs = Math.max(8, Math.min(10, L.cs * .26));
     g.font = `700 ${fs}px "Atkinson Hyperlegible", system-ui, sans-serif`; g.textBaseline = 'top';
     const lh = fs + 2;
@@ -665,13 +779,41 @@ NP.xogos[7] = function(cont, api){
       g.globalAlpha = 1; by -= sube;
     }
     if (!S.enviadas.length && by > ch.y + 10){ g.fillStyle = '#8a7a68'; g.font = '700 8px "Atkinson Hyperlegible", system-ui, sans-serif'; g.textAlign = 'center'; g.fillText(`Faltan ${frases.length} mensaxes por enviar`, ch.x + ch.w / 2, ch.y + 4); g.textAlign = 'left'; }
+    /* botóns dos comodíns (só en «Batería infinita»), no alto do chat */
+    if (ST){ L.comBtn = []; let bx4 = px + pw * .44; for (const k of ['abanear', 'aviao', 'arbore', 'merenda']){ const n = S.com[k], r4 = 9, by4 = py + 18, on = n > 0, pul = on && S.fase === 'libre' ? 1 + .06 * Math.sin(t * 5) : 1;
+        L.comBtn.push({k, x: bx4, y: by4, r: r4}); g.fillStyle = 'rgba(0,0,0,.18)'; g.beginPath(); g.arc(bx4, by4 + 1.5, r4 * pul, 0, 7); g.fill();
+        g.fillStyle = on ? ({abanear: '#ffd23a', aviao: '#7ac8ff', arbore: '#7ad88a', merenda: '#f0b878'})[k] : '#cfc6b6'; g.beginPath(); g.arc(bx4, by4, r4 * pul, 0, 7); g.fill(); g.strokeStyle = on ? '#ffffff' : '#b8ae9c'; g.lineWidth = 1.5; g.stroke();
+        g.globalAlpha = on ? 1 : .45; g.font = `${Math.round(11 * pul)}px system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(COM[k].ic, bx4, by4 + .5); g.globalAlpha = 1;
+        g.fillStyle = on ? '#e8303a' : '#9a907e'; g.beginPath(); g.arc(bx4 + 8, by4 - 7, 4.6, 0, 7); g.fill(); g.fillStyle = '#ffffff'; g.font = '900 7px system-ui'; g.fillText(n, bx4 + 8, by4 - 6.6); g.textBaseline = 'top'; g.textAlign = 'left'; bx4 += 24; } }
     /* taboleiro */
     const cs = L.cs, bw2 = cs * COLS, bh2 = cs * FILAS;
     RR(L.bx - 4, L.by - 4, bw2 + 8, bh2 + 8, 9, '#8a6a4a'); RR(L.bx - 3, L.by - 3, bw2 + 6, bh2 + 6, 8, '#c8a87a');
     { const fg = g.createLinearGradient(0, L.by, 0, L.by + bh2); fg.addColorStop(0, '#fbf5e8'); fg.addColorStop(1, '#efe2c8'); g.fillStyle = fg; g.fillRect(L.bx, L.by, bw2, bh2); }
     for (let r = 0; r < FILAS; r++) for (let c = 0; c < COLS; c++){ const xx = L.bx + c * cs, yy = L.by + r * cs;
-      R(xx + 1, yy + 1, cs - 2, cs - 2, (r + c) % 2 ? 'rgba(200,170,120,.18)' : 'rgba(255,255,255,.35)');
-      R(xx + 1, yy + cs - 2, cs - 2, 1, 'rgba(160,120,70,.18)'); R(xx + cs - 2, yy + 1, 1, cs - 2, 'rgba(160,120,70,.12)'); }
+      /* casiñas redondeadas con relevo: luz arriba, sombra abaixo */
+      RR(xx + 1.5, yy + 1.5, cs - 3, cs - 3, cs * .18, (r + c) % 2 ? 'rgba(214,186,140,.34)' : 'rgba(255,255,255,.55)');
+      RR(xx + 1.5, yy + cs - 3.5, cs - 3, 2, 1, 'rgba(150,110,60,.18)'); RR(xx + 3, yy + 2, cs - 6, 1.4, 1, 'rgba(255,255,255,.6)'); }
+    /* grilanda de Nadal no marco do taboleiro, con luces que pestanexan */
+    { g.strokeStyle = '#2a6a3a'; g.lineWidth = 2.2; g.beginPath(); for (let x = L.bx - 4; x <= L.bx + bw2 + 4; x += 3) g.lineTo(x, L.by - 4 + Math.abs(Math.sin((x - L.bx) / (cs * .9))) * 3); g.stroke();
+      for (let x = L.bx + cs * .45, i = 0; x < L.bx + bw2; x += cs * .9, i++){ const y = L.by - 2 + Math.abs(Math.sin((x - L.bx) / (cs * .9))) * 3, on = ((t * 2.4 | 0) + i) % 3; g.fillStyle = on ? ['#ff4a3a', '#ffd34d', '#5fd8ff', '#ff7ad0', '#7ae08a'][i % 5] : '#8a8a90'; g.beginPath(); g.ellipse(x, y, 1.6, 2.2, 0, 0, 7); g.fill(); if (on){ g.fillStyle = 'rgba(255,240,190,.35)'; g.beginPath(); g.arc(x, y, 4.5, 0, 7); g.fill(); } }
+      for (const sx4 of [L.bx - 5, L.bx + bw2 + 5]){ g.fillStyle = '#e8303a'; g.beginPath(); g.arc(sx4, L.by - 3, 3, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.6)'; g.fillRect(sx4 - 1.5, L.by - 5, 1.4, 1.4); } }
+    /* sen tempo: as columnas case cheas avisan en vermello e unha barriña indica cando cae a seguinte tanda */
+    if (ST){ for (let c = 0; c < COLS; c++){ const h2 = grade.filter(L2 => L2[c]).length; if (h2 >= FILAS || S.cheo === -2){ const a = (S.cheo === -2 ? .4 : .2) + .15 * Math.sin(t * 8); g.fillStyle = `rgba(255,60,60,${a})`; g.beginPath(); g.roundRect(L.bx + c * cs + 1, L.by + 1, cs - 2, cs * 1.4, 4); g.fill(); } }
+      const tot = S.caidas ? intervalo() : 3.5, q = S.aviaoT > 0 ? S.aviaoT / 12 : Math.max(0, Math.min(1, S.caT / tot));
+      RR(L.bx + 2, L.by + 1.5, bw2 - 4, 3, 1.5, 'rgba(90,60,30,.25)'); RR(L.bx + 2, L.by + 1.5, Math.max(3, (bw2 - 4) * q), 3, 1.5, S.aviaoT > 0 ? '#5ab0ff' : q < .3 ? '#ff6a4a' : '#5ac86a');
+      if (S.aviaoT > 0){ const ax = L.bx + ((t * .35) % 1) * (bw2 + 40) - 20, ay = L.by + bh2 * .18 + Math.sin(t * 3) * 4; g.globalAlpha = .85; g.font = '16px system-ui'; g.textAlign = 'center'; g.fillText('✈️', ax, ay); g.fillStyle = 'rgba(255,255,255,.6)'; for (let k = 1; k < 6; k++) g.fillRect(ax - 10 - k * 6, ay + 6, 3, 1.2); g.globalAlpha = 1; g.textAlign = 'left'; }
+      /* fichas pantasma onde vai caer a seguinte tanda */
+      if (S.proxC && q < .6 && !(S.aviaoT > 0)) for (const c of S.proxC){ const hh = grade.filter(L2 => L2[c]).length; if (hh >= FILAS) continue; const r = FILAS - 1 - hh, a = (.6 - q) / .6 * (.45 + .25 * Math.sin(t * 9));
+        g.globalAlpha = a; g.strokeStyle = '#ffffff'; g.lineWidth = 1.4; g.setLineDash([3, 2]); g.beginPath(); g.roundRect(L.bx + c * cs + 3, L.by + r * cs + 3, cs - 6, cs - 6, 6); g.stroke(); g.setLineDash([]);
+        g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.moveTo(L.bx + c * cs + cs / 2 - 4, L.by + r * cs + cs * .38); g.lineTo(L.bx + c * cs + cs / 2 + 4, L.by + r * cs + cs * .38); g.lineTo(L.bx + c * cs + cs / 2, L.by + r * cs + cs * .62); g.fill(); g.globalAlpha = 1; }
+      /* festa: marco co arco da vella que xira; perigo: latexo vermello */
+      if (S.festaT > 0){ const gr2 = g.createConicGradient ? g.createConicGradient(t * 3, L.bx + bw2 / 2, L.by + bh2 / 2) : null; if (gr2){ ['#ff4a4a', '#ffb02a', '#ffe23a', '#5ad86a', '#3aa8ff', '#a86aff', '#ff4a4a'].forEach((k, i) => gr2.addColorStop(i / 6, k)); g.strokeStyle = gr2; } else g.strokeStyle = '#ff7ad0';
+        g.lineWidth = 3.5; g.beginPath(); g.roundRect(L.bx - 2, L.by - 2, bw2 + 4, bh2 + 4, 8); g.stroke(); g.fillStyle = '#ffffff'; g.font = '900 9px system-ui'; g.textAlign = 'right'; g.fillText(`FESTA ×2 · ${Math.ceil(S.festaT)}`, L.bx + bw2 - 3, L.by + 6); g.textAlign = 'left'; }
+      else if (S.racha > 0){ for (let k = 0; k < 6; k++){ g.fillStyle = k < S.racha ? '#ff9a3a' : 'rgba(255,255,255,.35)'; g.beginPath(); g.arc(L.bx + bw2 - 6 - k * 7, L.by + 9, 2.4, 0, 7); g.fill(); } }
+      if (S.perigo && S.festaT <= 0){ const a = .18 + .14 * Math.max(0, Math.sin(t * 7)); g.strokeStyle = `rgba(255,40,40,${a * 2})`; g.lineWidth = 4; g.beginPath(); g.roundRect(L.bx - 2, L.by - 2, bw2 + 4, bh2 + 4, 8); g.stroke(); }
+      if (S.nivelT > 0){ const k = S.nivelT / 1.6, sc = 1 + (1 - k) * .3; g.globalAlpha = Math.min(1, k * 2); g.save(); g.translate(L.bx + bw2 / 2, L.by + bh2 * .45); g.scale(sc, sc); g.fillStyle = 'rgba(42,26,18,.75)'; g.beginPath(); g.roundRect(-60, -16, 120, 32, 10); g.fill();
+        g.fillStyle = '#ffd23a'; g.font = '900 18px "Baloo 2", system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(`NIVEL ${S.nivelST} 🔥`, 0, 1); g.restore(); g.globalAlpha = 1; g.textAlign = 'left'; g.textBaseline = 'top'; }
+      if (q < .3 && S.fase === 'libre' && !(S.aviaoT > 0)){ g.fillStyle = 'rgba(255,255,255,.7)'; for (let c = 0; c < COLS; c++) if ((c + (t * 6 | 0)) % 3 === 0){ g.beginPath(); g.moveTo(L.bx + c * cs + cs / 2 - 3, L.by + 3); g.lineTo(L.bx + c * cs + cs / 2 + 3, L.by + 3); g.lineTo(L.bx + c * cs + cs / 2, L.by + 7); g.fill(); } } }
     /* reflexo suave que percorre o cristal */
     { const ph2 = (t * .12) % 1.6 - .3, rx2 = L.bx + ph2 * bw2; g.save(); g.beginPath(); g.rect(L.bx, L.by, bw2, bh2); g.clip(); g.fillStyle = 'rgba(255,255,255,.05)'; g.beginPath(); g.moveTo(rx2, L.by); g.lineTo(rx2 + 26, L.by); g.lineTo(rx2 - 30, L.by + bh2); g.lineTo(rx2 - 56, L.by + bh2); g.fill(); g.restore(); }
     g.save(); g.beginPath(); g.rect(L.bx, L.by, bw2, bh2); g.clip();
@@ -724,6 +866,7 @@ NP.xogos[7] = function(cont, api){
     g.globalAlpha = 1;
     for (const q of S.parts){ const a = Math.max(0, q.t / q.t0); g.globalAlpha = a;
       if (q.anel){ g.strokeStyle = q.cor; g.lineWidth = 2 * a + .5; g.beginPath(); g.arc(L.bx + q.x * cs, L.by + q.y * cs, cs * (.2 + (1 - a) * .45), 0, 7); g.stroke(); }
+      else if (q.cora){ const x = L.bx + q.x * cs, y = L.by + q.y * cs, z = 2.4 + a; g.fillStyle = q.cor; g.beginPath(); g.arc(x - z * .5, y, z * .6, 0, 7); g.arc(x + z * .5, y, z * .6, 0, 7); g.fill(); g.beginPath(); g.moveTo(x - z * 1.1, y + .3); g.lineTo(x, y + z * 1.4); g.lineTo(x + z * 1.1, y + .3); g.fill(); }
       else { const z = 2 + a * 1.5; R(L.bx + q.x * cs - z / 2, L.by + q.y * cs - z / 2, z, z, q.cor); } } g.globalAlpha = 1;
     /* frecha da pista entre as dúas pezas */
     if (S.pista && S.fase === 'libre'){ const [[r1, c1], [r2, c2]] = S.pista, mx = L.bx + ((c1 + c2) / 2 + .5) * cs, my = L.by + ((r1 + r2) / 2 + .5) * cs, o = Math.sin(t * 8) * 2;
@@ -815,6 +958,8 @@ NP.xogos[7] = function(cont, api){
   let pausa = false; const vis = () => { pausa = document.hidden; }; document.addEventListener('visibilitychange', vis);
   function rematar(ok){
     if (S.fin) return; S.fin = true; limpar();
+    if (ST){ const pts = Math.round(S.pts); let mel = 0; try { mel = +localStorage.getItem(MELLOR_ST) || 0; } catch (e){} const nova2 = pts > mel; if (nova2) try { localStorage.setItem(MELLOR_ST, pts); } catch (e){}
+      api.fin({ok: false, titulo: 'O móbil encheuse de fichas!', detalle: [`Puntos: ${pts}`, `Mensaxes enviadas: ${S.enviadas.length}` + (S.roldas ? ` (${S.roldas} felicitación${S.roldas > 1 ? 's' : ''} completa${S.roldas > 1 ? 's' : ''})` : ''), `Caídas de fichas aguantadas: ${S.caidas}`, nova2 ? 'Nova mellor marca neste dispositivo! 🏆' : `Mellor marca neste dispositivo: ${mel}`, 'Modo batería infinita: non conta para o marcador familiar']}); return; }
     if (!ok){ api.fin({ok: false, titulo: 'O móbil de Iris apagouse!', detalle: [`Mensaxes enviadas: ${S.enviadas.length} de ${frases.length}`, `Trasnadas de Atenea e Leo: ${S.trasnadas}`, 'Proba outra vez: os bocadillos calman aos nenos!']}); return; }
     const puntos = Math.round(300 + S.pts + S.bat * 25 + S.especiais * 15 + S.frenadas * 30);
     api.fin({ok: true, puntos, respostas: finais(), posdata: posdata(), titulo: 'A mensaxe chegou a AGUADE!', detalle: [`Mensaxes enviadas: ${frases.length} ✓✓`, `Batería que sobrou: ${Math.ceil(S.bat / N.bat * 100)} %`, `Especiais: ${S.especiais} · Merendas: ${S.frenadas}`, `Trasnadas de Atenea e Leo: ${S.trasnadas}`]});
@@ -829,13 +974,16 @@ NP.xogos[7] = function(cont, api){
   }
   function limpar(){ run = false; cancelAnimationFrame(raf); roP.disconnect(); removeEventListener('resize', encaixar); document.removeEventListener('visibilitychange', vis); }
   enche(); S.fase = 'inicio';
-  if (window.__debug) window.__f7 = {S, get grade(){ return grade; }, busca, pedeTroca, frases, N, L, pecha: pechaNotif, icos};
-  aviso('Fai filas de tres iguais para escribir a mensaxe!', '', 3.2);
+  if (window.__debug) window.__f7 = {S, get grade(){ return grade; }, busca, pedeTroca, usaCom: k => usaCom(k), tiras: () => tiras(), frases, N, L, pecha: pechaNotif, icos};
+  aviso(ST ? 'Batería infinita: fai filas de tres antes de que o móbil se encha de fichas!' : 'Fai filas de tres iguais para escribir a mensaxe!', '', 3.2);
   setTimeout(() => fala('iris', 'A ver se mando isto antes de que…', 1.8), 900);
   setTimeout(() => fala('leo', 'Mamá, mira!', 1.2), 2600);
+  if (ST){ $h('h-frase').previousElementSibling.textContent = 'Enviadas'; $h('h-bat').previousElementSibling.textContent = 'Batería'; }
   hud(); raf = requestAnimationFrame(loop);
   return {stop: limpar};
 };
+NP.xogos[7].modos = [{id: 'normal', nome: 'Mensaxe', txt: 'coa batería'}, {id: 'sentempo', nome: 'Batería infinita', txt: 'ata que se encha'}];
+NP.xogos[7].axudaModos = {sentempo: '<b>Modo batería infinita:</b> sen batería nin final. O taboleiro comeza medio baleiro e as fichas van caendo desde arriba, cada vez máis axiña. Fai filas de tres para ir baleirándoo e escribindo felicitacións unha tras outra; se o taboleiro se enche de todo, pérdese. <b>Axudas:</b> podes mover unha ficha a un oco baleiro ao seu carón; valen tamén as <b>diagonais de tres</b> («Escaleira!») e os <b>cadrados de 2×2</b> («Aperta!»); van caendo <b>comodíns arco da vella</b> que valen por calquera cor e fichas especiais; e gañas comodíns para tocar arriba no móbil: <b>📳 Abanear</b> (as fichas das columnas altas pasan ás baixas) <b>✈️ Modo avión</b> (12 segundos sen caer nada), <b>🎄 Árbore</b> (leva todas as fichas da cor que máis hai) e <b>🍪 Merenda de Leo</b> (come a fila de abaixo). <b>Racha:</b> seis xogadas seguidas que fagan grupo montan unha <b>Festa de Nadal</b> (10 s con puntos dobres e caída máis lenta). Os <b>🎁 agasallos</b> que caen ábrense se os baixas ata a fila de abaixo (ou se estoupan) e dan un comodín. Cada 15 tandas sobes de <b>nivel</b>: cae todo máis rápido, pero gañas un comodín. As caixas brancas discontinuas avisan de onde vai caer a seguinte tanda. Non conta para o marcador familiar, pero gárdase a túa mellor marca.'};
 NP.xogos[7].axuda = 'Iris ten que mandarlles ás socias de AGUADE a felicitación de Nadal. Pero Atenea e Leo, en vez de merendar, fan trasnadas. <b>Arrastra unha peza</b> cara a unha veciña (ou toca unha e despois a do lado) para facer <b>filas de tres ou máis iguais</b>: moedas de euro, nécoras, a chave da casa, os lapis de Leo, o biberón, pañais, coches de xoguete, copas de viño, gorros de Nadal… (cada partida trae unha mestura distinta). Cada combinación escribe un anaco da mensaxe e, cando se completa unha frase, envíase. Con <b>4 en fila</b> sae un «Shhh!» que borra a fila ou a columna; cunha <b>L ou unha T</b> sae un bocadillo: tócao cunha veciña e estoupa arredor, e os nenos merendan tranquilos unhas xogadas; con <b>5 en fila</b> sae o botón de enviar, que borra todas as pezas da cor coa que o troques. As trasnadas: o <b>iogur</b> de Atenea cobre pezas (limpa facendo combinacións ao carón), as <b>ceras</b> de Leo riscan pezas (non se moven, pero combínanse), as <b>galletas</b> hai que baixalas ata abaixo e o <b>dedo de Atenea</b> baralla un anaco. E chegan <b>WhatsApps</b> que tapan a parte de arriba do taboleiro: tócaos para pechalos. Alfonso chega tarde (e os nenos aproveitan), Áurea pide axuda en Trivi (Iris mándalle un audio e gasta batería), Vero vai a Pontevedra a por Adri (e Iris respóndelle no chat equivocado) e o xefe pregunta se xa saíu a felicitación (e non deixa pechalo tan axiña). Cada xogada gasta batería: hai que enviar todo antes de que se apague!';
 NP.xogos[7].niveis = {facil: 'Tres mensaxes, poucas trasnadas e poucos WhatsApps', normal: 'Cinco mensaxes, con iogur, ceras, galletas e máis WhatsApps', dificil: 'Sete mensaxes, o dedo de Atenea e WhatsApps a cada pouco'};
 }

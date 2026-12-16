@@ -18,7 +18,7 @@ const PAPEIS = [['#c8302a', '#f2d060'], ['#2a7a3a', '#f4f0e8'], ['#2a5ab8', '#e8
 const DESCUBRE = ['un calcetín desparellado', 'o mando da tele', 'un chupete de Atenea', 'un polvorón esmagado', 'unha zapatilla', 'pelusas…', 'unha moeda de 2 céntimos', 'un coche de xoguete', 'unha pinza da roupa', 'nada de nada'];
 /* os cuartos: ancho, porta e escondites (x, nome, y onde vai o agasallo, tipo de escondite) */
 const CUARTOS = {
-  corredor: {n: 'Corredor', w: 860, esc: [{x: 196, n: 'o aparador', y: 126}, {x: 560, n: 'a planta', y: 170}, {x: 748, n: 'o zapateiro', y: 168}, {x: 790, n: 'os abrigos', y: 118, alto: true}]},
+  corredor: {n: 'Corredor', w: 1060, esc: [{x: 245, n: 'o aparador', y: 126}, {x: 690, n: 'a planta', y: 170}, {x: 948, n: 'o zapateiro', y: 168}, {x: 990, n: 'os abrigos', y: 118, alto: true}]},
   sala:     {n: 'Sala', w: 540, porta: 30, esc: [{x: 96, n: 'a vitrina', y: 160}, {x: 250, n: 'debaixo da mesa', y: 172, baixo: true}, {x: 428, n: 'o sofá', y: 150}, {x: 524, n: 'a cortina', y: 166}]},
   cocina:   {n: 'Cociña', w: 340, porta: 30, esc: [{x: 96, n: 'o armario verde', y: 150}, {x: 168, n: 'detrás da neveira', y: 170}, {x: 250, n: 'debaixo da mesa', y: 172, baixo: true}, {x: 316, n: 'o caixón grande', y: 156}]},
   bano1:    {n: 'Baño 1', w: 250, porta: 30, esc: [{x: 86, n: 'o moble do lavabo', y: 160}, {x: 152, n: 'a bañeira', y: 150}, {x: 226, n: 'o cesto da roupa', y: 158}]},
@@ -29,7 +29,8 @@ const CUARTOS = {
   hab4:     {n: 'Cuarto de Áurea', w: 420, porta: 30, esc: [{x: 92, n: 'o armario', y: 150}, {x: 186, n: 'debaixo da cama', y: 172, baixo: true}, {x: 262, n: 'a cómoda', y: 150}, {x: 350, n: 'as plantas da galería', y: 168}, {x: 396, n: 'a máquina de coser', y: 156}]},
 };
 /* portas do corredor (de esquerda a dereita, coma no plano) */
-const PORTAS = [{x: 60, a: 'bano2', r: 'BAÑO'}, {x: 130, a: 'hab3', r: 'VERO'}, {x: 270, a: 'hab4', r: 'ÁUREA'}, {x: 350, a: 'hab2', r: 'CONVIDADOS'}, {x: 430, a: 'hab1', r: 'IRIS'}, {x: 510, a: 'bano1', r: 'BAÑO'}, {x: 620, a: 'sala', r: 'SALA'}, {x: 700, a: 'cocina', r: 'COCIÑA'}];
+const PORTAS = [{x: 66, a: 'bano2', r: 'BAÑO 2'}, {x: 160, a: 'hab3', r: 'VERO'}, {x: 330, a: 'hab4', r: 'ÁUREA'}, {x: 426, a: 'hab2', r: 'CONVIDADOS'}, {x: 522, a: 'hab1', r: 'IRIS'}, {x: 618, a: 'bano1', r: 'BAÑO 1'}, {x: 760, a: 'sala', r: 'SALA'}, {x: 856, a: 'cocina', r: 'COCIÑA'}];
+const PSALA = 760;
 const ORDE = ['sala', 'cocina', 'bano1', 'hab1', 'hab2', 'hab4', 'hab3', 'bano2', 'corredor'];
 const ARBORE = 486, CADEIRA = 120;
 
@@ -59,9 +60,10 @@ NP.xogos[12] = function(cont, api){
   const usados = {}; const elixe = () => { let e = libres.find(x => !x.ag && !usados[x.cuarto]); if (!e){ for (const k in usados) usados[k] = 0; e = libres.find(x => !x.ag); } usados[e.cuarto] = 1; return e; };
   const AG = quen.map((id, i) => { const e = elixe(), [c1, c2] = PAPEIS[i % PAPEIS.length]; const a = {id, c1, c2, tam: ch([0, 0, 1, 1, 2]), estado: 'agochado', esc: e, cuarto: e.cuarto, x: e.x, y: e.y}; e.ag = a; return a; });
   shuffle(todos.filter(e => !e.ag && e.cuarto !== 'sala')).slice(0, N.bib).forEach(e => { e.bib = true; });
-  const S = {t: 0, trastos: [], ate: null, abreE: new Map(), pasos: [], cuarto: 'corredor', x: 760, dir: -1, vx: 0, anda: 0, man: null, pts: 0, arbore: [], voos: [], faiscas: [], globos: [], avisos: [], fade: 0, cara: null,
+  const S = {t: 0, maxia: [], po: [], pegadas: [], rastro: null, renos: null, arbFlash: -9, trastos: [], ate: null, abreE: new Map(), pasos: [], cuarto: 'corredor', x: 960, dir: -1, vx: 0, anda: 0, man: null, pts: 0, arbore: [], voos: [], faiscas: [], globos: [], avisos: [], fade: 0, cara: null,
     chamada: null, proxCham: N.chama[0] + 8, agochado: null, comendo: 0, fin: false, busca: null, jojo: 0, pop: []};
-  const restan = c => AG.filter(a => a.cuarto === c && a.estado !== 'arbore' && a !== S.man).length;
+  const restan = c => AG.filter(a => a.cuarto === c && a.estado !== 'arbore' && a !== S.man && a !== S.man2).length;
+  const cheas = () => !!S.man && (S.man.tam === 2 || !!S.man2);   /* dous pequenos, ou un grande */
   const naArbore = () => AG.filter(a => a.estado === 'arbore').length;
   const etapa = () => { const k = S.t / N.dur; return k < .45 ? 'Entrantes' : k < .8 ? 'Principais' : 'Sobremesa'; };
 
@@ -98,8 +100,8 @@ NP.xogos[12] = function(cont, api){
   const C = () => CUARTOS[S.cuarto];
   function perto(){
     const c = C(); let best = null, bd = 20;
-    if (S.cuarto === 'corredor') for (const p of PORTAS){ const d = Math.abs(S.x - p.x); if (d < bd){ bd = d; best = {tipo: 'porta', p}; } }
-    else if (Math.abs(S.x - c.porta) < 20){ bd = Math.abs(S.x - c.porta); best = {tipo: 'saida'}; }
+    bd = 26; if (S.cuarto === 'corredor') for (const p of PORTAS){ const d = Math.abs(S.x - p.x); if (d < bd){ bd = d; best = {tipo: 'porta', p}; } }
+    else if (Math.abs(S.x - c.porta) < 26){ bd = Math.abs(S.x - c.porta); best = {tipo: 'saida'}; }
     if (S.cuarto === 'sala'){ if (Math.abs(S.x - ARBORE) < 22) return {tipo: 'arbore'}; if (Math.abs(S.x - CADEIRA) < 14) return {tipo: 'cadeira'}; }
     for (const a of AG) if (a.estado === 'chan' && a.cuarto === S.cuarto && Math.abs(S.x - a.x) < 14) return {tipo: 'chan', a};
     c.esc.forEach((e, i) => { const d = Math.abs(S.x - e.x); if (d < bd + 2){ bd = d; best = {tipo: 'esc', e: todos.find(t => t.cuarto === S.cuarto && t.i === i)}; } });
@@ -113,23 +115,29 @@ NP.xogos[12] = function(cont, api){
     if (p.tipo === 'saida') return {lbl: 'SAÍR', fn: () => { const pt = PORTAS.find(q => q.a === S.cuarto); entra('corredor', pt.x); }};
     if (subir) return {lbl: '—'};
     if (p.tipo === 'arbore'){ if (!m) return {lbl: '—', msg: naArbore() ? `Xa hai ${naArbore()} agasallos debaixo da árbore.` : 'Aquí van os agasallos que atopes.'};
-      return {lbl: 'DEIXAR', fn: () => { const a = m; S.man = null; a.estado = 'arbore'; const i = S.arbore.length; S.arbore.push(a); voar(a, man(), pilaXY(i), () => { a.bote = S.t; comproba(); });
-        S.pts += 100; pop('+100', ARBORE); aviso(`O agasallo de ${NOMES[a.id]}, debaixo da árbore! (${naArbore()}/${AG.length})`, 'ben'); hud(); }}; }
+      return {lbl: 'DEIXAR', fn: () => { const lev = [S.man2, S.man].filter(Boolean); S.man = S.man2 = null;
+        lev.forEach((a, j) => { a.estado = 'arbore'; const i = S.arbore.length; S.arbore.push(a); const [hx, hy] = man(); voar(a, [hx, hy - j * 10], pilaXY(i), () => { a.bote = S.t; comproba(); }, 16 + j * 8); });
+        S.arbFlash = S.t; S.maxia.push({x: ARBORE, y: FY - 106, r: 4, vr: 90, t: .8, c: '#ffe27a', cuarto: 'sala'});
+        S.pts += 100 * lev.length; pop('+' + 100 * lev.length, ARBORE); aviso(lev.length > 1 ? `Dous agasallos debaixo da árbore! (${naArbore()}/${AG.length})` : `O agasallo de ${NOMES[lev[0].id]}, debaixo da árbore! (${naArbore()}/${AG.length})`, 'ben'); hud(); }}; }
     if (p.tipo === 'cadeira'){ if (!S.chamada) return {lbl: '—', msg: 'A túa cadeira. Agora non che chaman.'};
       return {lbl: 'COMER', fn: () => { S.comendo = 2.4; S.dir = 1; fala(S.chamada.quen, ch(['Así me gusta!', 'Muy ben, Leo!', 'Come un pouquiño, cariño.']), 2); S.chamada = null; S.pts += 20; pop('+20', CADEIRA); }}; }
-    if (p.tipo === 'chan'){ if (m) return {lbl: '—', msg: 'Só podes levar un agasallo de cada vez.'}; return {lbl: 'COLLER', fn: () => { const a = p.a; a.estado = 'man'; S.man = a; voar(a, [a.x, FY - 2], 'man'); }}; }
+    if (p.tipo === 'chan'){ if (cheas() || (m && p.a.tam === 2)) return {lbl: '—', msg: 'Non podes con máis! Leva primeiro o que tes á árbore.'}; return {lbl: 'COLLER', fn: () => { const a = p.a; a.estado = 'man'; a.vy = null; if (S.man) S.man2 = a; else S.man = a; voar(a, [a.x, a.yf != null ? a.yf : FY - 2], 'man'); }}; }
     if (p.tipo === 'esc'){ const e = p.e;
       if (e.mirado && !e.ag) return {lbl: '—', msg: `Xa miraches ${e.n}.`};
-      if (m) return {lbl: '—', msg: 'Tes as mans ocupadas: primeiro leva o agasallo á árbore!'};
+      if (cheas()) return {lbl: '—', msg: 'Tes as mans cheas: leva primeiro os agasallos á árbore!'};
       return {lbl: 'BUSCAR', fn: () => { S.busca = {e, t: 0}; S.abreE.set(e, S.t); }}; }
     return {lbl: '—'};
   }
   function accion(subir){ if (S.fin) return; const r = plan(subir); if (r.fn) r.fn(); else if (r.msg && !subir) aviso(r.msg, '', 1.8); }
+  const a_grande = a => a.tam === 2;
   function entra(cuarto, x){ S.fade = .35; S.cara = {cuarto, x}; }
   const pilaXY = i => [ARBORE - 22 + (i % 5) * 11 + (Math.floor(i / 5) % 2) * 5, 172 - Math.floor(i / 5) * 9];
   function remataBusca(){
     const e = S.busca.e; S.busca = null; e.mirado = true; S.abreE.set(e, S.t);
-    if (e.ag && e.ag.estado === 'agochado'){ const a = e.ag; e.ag = null; a.estado = 'man'; S.man = a; voar(a, [e.x, e.y], 'man', null, 26);
+    if (e.ag && e.ag.estado === 'agochado' && S.man && a_grande(e.ag)){ const a = e.ag; e.ag = null; a.estado = 'chan'; a.cuarto = S.cuarto; a.x = e.x; a.yf = e.y - 6; a.vy = -90; a.vx = (S.x < e.x ? 1 : -1) * 30;
+      aviso(`Un agasallo grande para ${NOMES[a.id]}… pero xa levas outro! Quédache no chan.`, '', 2.6); fala('leo', 'Uf, non podo con todo!', 1.6); S.pts += 50; pop('+50', e.x); hud(); return; }
+    if (e.ag && e.ag.estado === 'agochado'){ const a = e.ag; e.ag = null; a.estado = 'man'; if (S.man) S.man2 = a; else S.man = a; voar(a, [e.x, e.y], 'man', null, 40); S.voos[S.voos.length - 1].d = .7; S.voos[S.voos.length - 1].maxica = true;
+      S.maxia.push({x: e.x, y: e.y - 8, r: 2, vr: 70, t: .6, c: '#ffe27a', cuarto: S.cuarto}, {x: e.x, y: e.y - 8, r: 1, vr: 45, t: .8, c: '#ffffff', cuarto: S.cuarto});
       for (let i = 0; i < 14; i++) S.faiscas.push({x: e.x, y: e.y - 6, vx: (Math.random() - .5) * 60, vy: -30 - Math.random() * 40, t: .7, c: ch(['#ffe27a', '#ffffff', a.c1])});
       S.pts += 50; pop('+50', e.x); aviso(`Un agasallo para ${NOMES[a.id]}!${a.tam === 2 ? ' Que grande, pesa moito!' : ''}`, 'ben', 2.4); fala('leo', ch(['Atopeino!', 'Bieeen!', 'Papá Noel estivo aquí!']), 1.6); }
     else if (e.bib){ e.bib = false; aviso('Un biberón de Superatenea! Atenea vén correndo coma un foguete!', 'ben', 2.6); fala('leo', 'ATENEAAA! Axúdame!', 1.8);
@@ -142,18 +150,18 @@ NP.xogos[12] = function(cont, api){
   const T12 = []; const setTimeout12 = (t, f) => T12.push({t, f});
   /* ---------- Superatenea: aparece coma un foguete e leva un agasallo correndo á árbore ---------- */
   function superAtenea(){
-    const c = C(), de = S.cuarto === 'corredor' ? 620 : c.porta;
+    const c = C(), de = S.cuarto === 'corredor' ? PSALA : c.porta;
     S.ate = {x: de, fase: 'entra', ag: null, t: 0, dir: Math.sign(S.x - de) || 1}; S.ateSala = true;
     for (let i = 0; i < 10; i++) S.faiscas.push({x: de, y: FY - 10, vx: (Math.random() - .5) * 80, vy: -40 - Math.random() * 40, t: .6, c: '#ffb020'});
   }
   function ateActualiza(dt){
     const A = S.ate; if (!A) return; A.t += dt;
-    const sai = S.cuarto === 'sala' ? ARBORE : S.cuarto === 'corredor' ? 620 : C().porta;
+    const sai = S.cuarto === 'sala' ? ARBORE : S.cuarto === 'corredor' ? PSALA : C().porta;
     const alvo = A.fase === 'entra' ? S.x : sai, d = alvo - A.x; A.dir = Math.sign(d) || A.dir;
     A.x += Math.sign(d) * Math.min(Math.abs(d), 300 * dt);
     if (Math.random() < dt * 60) S.faiscas.push({x: A.x - A.dir * 8, y: FY - 6 - rnd(10), vx: -A.dir * (40 + rnd(40)), vy: -rnd(20), t: .45, c: ch(['#ffb020', '#ff6a2a', '#ffe27a', '#ffffff'])});
     if (A.fase === 'entra' && Math.abs(d) < 4){
-      if (S.man){ A.ag = S.man; S.man = null; fala('leo', 'Moitas grazas, Atenea!', 1.8); }
+      if (S.man){ A.ag = S.man2 || S.man; if (S.man2) S.man2 = null; else S.man = null; fala('leo', 'Moitas grazas, Atenea!', 1.8); }
       else { const cand = AG.filter(a => a.estado === 'agochado'), a = cand.find(o => o.cuarto === S.cuarto) || cand[0];
         if (a){ const e = todos.find(t => t.ag === a); if (e){ e.ag = null; e.mirado = true; } A.ag = a; a.estado = 'atenea'; fala('leo', 'Atopou un ela soa!', 1.8); } }
       A.fase = 'sae'; fala('atenea', 'Fiuuuum!', 1.2);
@@ -170,15 +178,16 @@ NP.xogos[12] = function(cont, api){
   function chama(){ const q = ch(['iris', 'alfonso', 'aurea', 'isa']); S.chamada = {quen: q, t: N.aviso}; aviso(`${NOMES[q]}: «Leo, ven comer!»`, 'mal', 2.6); fala(q, 'Leo, ven comer!', 2.6); }
   function pillado(){
     const q = S.chamada.quen; S.chamada = null;
-    if (S.man){ const a = S.man; S.man = null; a.estado = 'chan'; a.cuarto = S.cuarto; const [hx, hy] = man(); a.x = hx; a.yf = hy + 4; a.vy = -70; a.vx = -S.dir * 40; }
+    [S.man, S.man2].filter(Boolean).forEach((a, j) => { a.estado = 'chan'; a.cuarto = S.cuarto; const [hx, hy] = man(); a.x = hx; a.yf = hy + 4 - j * 10; a.vy = -70 - j * 30; a.vx = -S.dir * (40 + j * 30); }); S.man = S.man2 = null;
     aviso(`${NOMES[q]} atopoute e levoute á mesa!${S.cuarto !== 'sala' ? ' O agasallo quedou no chan.' : ''}`, 'mal', 2.8);
     S.fade = .35; S.cara = {cuarto: 'sala', x: CADEIRA, pillado: q};
   }
 
   /* ---------- a guía ---------- */
   function guia(){
-    if (S.chamada) return {txt: S.cuarto === 'sala' ? 'Chámante! Senta na túa cadeira (azul) ou agóchate nun moble (manter vermello).' : 'Chámante para comer! Volve á sala ou agóchate nun moble (manter vermello).', k: S.cuarto === 'sala' ? CADEIRA : S.cuarto === 'corredor' ? 620 : C().porta, urxe: true};
-    if (S.man) return {txt: `Leva o agasallo de ${NOMES[S.man.id]} á árbore da sala.`, k: S.cuarto === 'sala' ? ARBORE : S.cuarto === 'corredor' ? 620 : C().porta};
+    if (S.chamada) return {txt: S.cuarto === 'sala' ? 'Chámante! Senta na túa cadeira (azul) ou agóchate nun moble (manter vermello).' : 'Chámante para comer! Volve á sala ou agóchate nun moble (manter vermello).', k: S.cuarto === 'sala' ? CADEIRA : S.cuarto === 'corredor' ? PSALA : C().porta, urxe: true};
+    if (S.man && !cheas() && restan(S.cuarto) > 0 && S.cuarto !== 'sala') return {txt: `Levas o agasallo de ${NOMES[S.man.id]}. Aínda colle outro pequeno: busca aquí ou lévao á árbore.`, k: null};
+    if (S.man) return {txt: S.man2 ? `Leva os agasallos de ${NOMES[S.man.id]} e ${NOMES[S.man2.id]} á árbore da sala.` : `Leva o agasallo de ${NOMES[S.man.id]} á árbore da sala.`, k: S.cuarto === 'sala' ? ARBORE : S.cuarto === 'corredor' ? PSALA : C().porta};
     const solo = AG.find(a => a.estado === 'chan' && a.cuarto === S.cuarto); if (solo) return {txt: `O agasallo de ${NOMES[solo.id]} está no chan: cólleo.`, k: solo.x};
     if (S.cuarto === 'corredor'){ const r = restan('corredor'); return {txt: r ? 'Neste corredor tamén hai algo agochado… ou entra nun cuarto.' : 'Entra nun cuarto (azul na porta) e busca nos mobles.', k: null}; }
     const r = restan(S.cuarto); if (r) return {txt: `Aquí hai ${r === 1 ? 'un agasallo agochado' : r + ' agasallos agochados'}: busca nos mobles (azul).`, k: null};
@@ -196,9 +205,10 @@ NP.xogos[12] = function(cont, api){
     /* agocharse: mantendo o vermello onde hai un moble */
     const p = perto();
     if (ver && !ix && !S.comendo && p && p.tipo === 'esc'){ if (!S.agochado){ S.agochado = {e: p.e, t: 0}; } S.agochado.t += dt; } else S.agochado = null;
-    const vel = S.man && S.man.tam === 2 ? 70 : 104;
-    S.vx = S.agochado ? 0 : ix * vel; if (ix) S.dir = ix;
-    S.x = clamp(S.x + S.vx * dt, 14, C().w - 12); S.anda = ix && !S.agochado ? S.anda + dt * 11 : 0;
+    S.corre = ix ? (S.corre || 0) + dt : 0;
+    const vel = (S.man && (S.man.tam === 2 || S.man2) ? 78 : 104) * (S.corre > .7 ? 1.3 : 1);   /* mantendo a frecha, corre */
+    { const obx = S.agochado ? 0 : ix * vel; S.vx = Math.abs(obx - S.vx) < 2 ? obx : lerp(S.vx, obx, Math.min(1, dt * (obx ? 10 : 16))); } if (ix) S.dir = ix;   /* acelera e frea con suavidade */
+    S.x = clamp(S.x + S.vx * dt, 14, C().w - 12); S.anda = Math.abs(S.vx) > 6 && !S.agochado ? S.anda + dt * 11 * Math.min(1.3, Math.abs(S.vx) / 104) : 0;
     if (S.comendo > 0) S.comendo -= dt;
     if (S.busca){ S.busca.t += dt; if (S.busca.t > .7) remataBusca(); }
     /* chamadas */
@@ -207,6 +217,18 @@ NP.xogos[12] = function(cont, api){
       if (S.chamada.t <= 0){ if (S.agochado){ const q = S.chamada.quen; S.chamada = null; S.pts += 30; pop('+30', S.x); aviso(`${NOMES[q]}: «Onde se metería ese neno?» Non te viu!`, 'ben', 2.6); } else pillado(); }
       else if (S.chamada.t < N.aviso / 2 && !S.chamada.re){ S.chamada.re = true; fala(S.chamada.quen, 'LEO! Que vou eu!', 2); aviso(`${NOMES[S.chamada.quen]} vai buscarte!`, 'mal', 1.8); } }
     /* Papá Noel nunca se ve, pero óese */
+    /* a maxia de Papá Noel: rastros de po de estrelas, renos que cruzan a lúa e pegadas que brillan */
+    S.rastroT = (S.rastroT == null ? 9 : S.rastroT) - dt;
+    if (S.rastroT <= 0 && !S.rastro){ S.rastroT = 16 + Math.random() * 12; S.rastro = {cuarto: S.cuarto, t: 0, y: 40 + rnd(60), dir: Math.random() < .5 ? 1 : -1, d: 2.2}; aviso(ch(['Tilín, tilín… algo máxico pasou por aquí!', 'Un rastro de po de estrelas!', 'Shhh… era Papá Noel?']), '', 2); }
+    if (S.rastro){ S.rastro.t += dt; if (S.rastro.t > S.rastro.d || S.rastro.cuarto !== S.cuarto) S.rastro = null; }
+    S.renosT = (S.renosT == null ? 5 : S.renosT) - dt; if (S.renosT <= 0){ S.renosT = 10 + Math.random() * 10; if ((C().fiestras || []).length) S.renos = {cuarto: S.cuarto, t: 0, f: ch(C().fiestras)}; }
+    if (S.renos){ S.renos.t += dt; if (S.renos.t > 2.4 || S.renos.cuarto !== S.cuarto) S.renos = null; }
+    if (S.cuarto === 'corredor'){ S.pegT = (S.pegT || 0) - dt; if (S.pegT <= 0){ S.pegT = 14; const dest = PORTAS.filter(p => restan(p.a) > 0); if (dest.length){ const p = ch(dest), x0 = clamp(S.x + (p.x > S.x ? 30 : -30), 20, CUARTOS.corredor.w - 20); const n = Math.max(2, Math.floor(Math.abs(p.x - x0) / 14));
+      for (let i = 0; i <= n; i++) S.pegadas.push({x: lerp(x0, p.x, i / n), lado: i % 2, t: 7 + i * .12, d: i * .12, dir: Math.sign(p.x - x0)}); } } }
+    for (const q of S.pegadas){ q.t -= dt; q.d -= dt; } S.pegadas = S.pegadas.filter(q => q.t > 0);
+    if (Math.random() < dt * 8) S.po.push({x: Math.random(), y: 20 + Math.random() * 140, vx: (Math.random() - .5) * 4, vy: -2 - Math.random() * 4, t: 3 + Math.random() * 3, f: Math.random() * 6});
+    for (const q of S.po){ q.t -= dt; q.y += q.vy * dt; q.x += q.vx * dt / 400; } S.po = S.po.filter(q => q.t > 0);
+    for (const q of S.maxia){ q.t -= dt; q.r += q.vr * dt; } S.maxia = S.maxia.filter(q => q.t > 0);
     S.jojo -= dt; if (S.jojo <= 0){ S.jojo = 28 + Math.random() * 20; if (S.t > 10) aviso(ch(['Tilín, tilín… un cascabel lonxe!', 'Jo, jo, jo… (moi baixiño)', 'Algo pasou correndo polo corredor…']), '', 2); }
     for (const e of T12) e.t -= dt; for (const e of T12.filter(e => e.t <= 0)){ T12.splice(T12.indexOf(e), 1); e.f(); }
     ateActualiza(dt);
@@ -235,15 +257,20 @@ NP.xogos[12] = function(cont, api){
     const rg = (x, y, r0, r1, st) => { const gr = q.createRadialGradient(x, y, r0, x, y, r1); st.forEach(([o, col]) => gr.addColorStop(o, col)); return gr; };
     const rr = (x, y, w, h, r, col, s, lw = .6) => { q.beginPath(); q.roundRect(x, y, w, h, r); if (col){ q.fillStyle = col; q.fill(); } if (s){ q.strokeStyle = s; q.lineWidth = lw; q.stroke(); } };
     const sombra = (x, w) => { q.fillStyle = 'rgba(40,24,12,.2)'; q.beginPath(); q.ellipse(x + w / 2, FY + 1.5, w / 2 + 3, 3, 0, 0, 7); q.fill(); };
-    const parede = (col, col2) => { R(0, 0, c.w, FY, col); for (let x = 0; x < c.w; x += 26) R(x, 8, 13, FY - 8, col2); R(0, 0, c.w, 8, '#e2dacb'); R(0, 7, c.w, 1, 'rgba(0,0,0,.14)'); };
+    const parede = (col, col2) => { R(0, 0, c.w, FY, col); for (let x = 0; x < c.w; x += 26){ R(x, 8, 13, FY - 8, col2); for (let y = 20; y < FY - 8; y += 18) R(x + 6, y, 1.4, 1.4, 'rgba(160,130,90,.18)'); }
+      R(0, 0, c.w, 8, '#e2dacb'); R(0, 8, c.w, 3, '#f4ecdc'); R(0, 11, c.w, 1, 'rgba(0,0,0,.12)'); R(0, 7, c.w, 1, 'rgba(0,0,0,.1)'); };   /* papel pintado con motivo e moldura do teito */
     const chan = tipo => { if (tipo === 'parque'){ q.fillStyle = lg(0, FY, 0, WH, [[0, '#ae5630'], [1, '#7a3416']]); q.fillRect(0, FY, c.w, WH - FY); for (let x = 0; x < c.w; x += 14) R(x, FY + ((x / 14) % 2 ? 0 : 8), .6, 12, 'rgba(0,0,0,.22)'); R(0, FY + 8, c.w, .5, 'rgba(0,0,0,.2)'); }
       else { q.fillStyle = lg(0, FY, 0, WH, [[0, '#d2cabc'], [1, '#a89e8c']]); q.fillRect(0, FY, c.w, WH - FY); for (let x = 0; x < c.w; x += 16) R(x, FY, .6, WH - FY, 'rgba(0,0,0,.12)'); }
-      R(0, FY - 4, c.w, 4, '#d8c8a8'); R(0, FY, c.w, 1.4, 'rgba(0,0,0,.25)'); };
-    const porta = x => { q.fillStyle = lg(0, 44, 0, FY, [[0, '#3a2c20'], [1, '#1e140e']]); q.fillRect(x - 13, 44, 26, FY - 44); q.fillStyle = 'rgba(255,220,150,.16)'; q.beginPath(); q.moveTo(x - 12, FY); q.lineTo(x + 12, FY); q.lineTo(x + 6, 48); q.lineTo(x - 6, 48); q.fill();
-      R(x - 16, 39, 32, 5, '#6a4026'); R(x - 16, 39, 32, 1.2, '#8a5a36'); R(x - 16, 44, 3.4, FY - 44, '#6a4026'); R(x + 12.6, 44, 3.4, FY - 44, '#6a4026'); R(x - 16, 44, 1, FY - 44, '#8a5a36');
-      q.fillStyle = lg(x + 16, 0, x + 24, 0, [[0, '#8a5a36'], [1, '#6a4026']]); q.beginPath(); q.moveTo(x + 16, 44); q.lineTo(x + 24, 48); q.lineTo(x + 24, FY - 2); q.lineTo(x + 16, FY); q.fill(); R(x + 21, 108, 1.6, 4, '#e8c060');   /* folla da porta aberta contra a parede */
-      q.fillStyle = 'rgba(40,24,12,.15)'; q.fillRect(x + 24, 48, 3, FY - 50); };
-    const fiestra = (x, w, y = 40, h = 64) => { rr(x, y, w, h, 1, '#f4f2ee', '#b8b8b2', 1.2); q.fillStyle = lg(0, y, 0, y + h, [[0, '#0e1a3a'], [1, '#2a3a6a']]); q.fillRect(x + 4, y + 4, w - 8, h - 8); for (let i = 0; i < 6; i++) R(x + 6 + (i * 19) % (w - 12), y + 7 + (i * 13) % (h - 20), .8, .8, '#fff8d0'); R(x + w / 2 - .8, y + 4, 1.6, h - 8, '#e8e6e0'); };
+      R(0, FY - 5, c.w, 5, '#e8dcc0'); R(0, FY - 5, c.w, 1, '#fff6e4'); R(0, FY - 1, c.w, 1, 'rgba(0,0,0,.12)'); R(0, FY, c.w, 1.4, 'rgba(0,0,0,.25)'); };
+    const porta = x => { const w = 50, x0 = x - w / 2, top = 48;
+      q.fillStyle = lg(0, top, 0, FY, [[0, '#3a2c20'], [1, '#1a120c']]); q.fillRect(x0, top, w, FY - top);
+      q.fillStyle = 'rgba(255,220,150,.16)'; q.beginPath(); q.moveTo(x0 + 2, FY); q.lineTo(x0 + w - 2, FY); q.lineTo(x + 12, top + 4); q.lineTo(x - 12, top + 4); q.fill();   /* luz que sae do cuarto */
+      R(x0 - 5, top - 6, w + 10, 6, '#6a4026'); R(x0 - 5, top - 6, w + 10, 1.4, '#8a5a36'); R(x0 - 5, top, 5, FY - top, '#6a4026'); R(x0 + w, top, 5, FY - top, '#6a4026'); R(x0 - 5, top, 1.2, FY - top, '#8a5a36'); R(x0 + w + 3.6, top, 1.2, FY - top, '#4a2a16');
+      /* folla da porta, aberta contra a parede, con dous paneis e pomo */
+      q.fillStyle = lg(x0 + w + 5, 0, x0 + w + 17, 0, [[0, '#9a6a40'], [1, '#6a4026']]); q.beginPath(); q.moveTo(x0 + w + 5, top); q.lineTo(x0 + w + 17, top + 6); q.lineTo(x0 + w + 17, FY - 3); q.lineTo(x0 + w + 5, FY); q.fill();
+      q.strokeStyle = 'rgba(40,20,10,.45)'; q.lineWidth = .6; q.strokeRect(x0 + w + 8, top + 14, 6, 40); q.strokeRect(x0 + w + 8, top + 62, 6, 50); R(x0 + w + 14, 112, 2, 4, '#e8c060');
+      q.fillStyle = 'rgba(40,24,12,.15)'; q.fillRect(x0 + w + 17, top + 6, 4, FY - top - 8); };
+    const fiestra = (x, w, y = 40, h = 64) => { (c.fiestras = c.fiestras || []).push([x + 4, y + 4, w - 8, h - 8]); q.fillStyle = 'rgba(170,190,255,.10)'; q.beginPath(); q.moveTo(x + 4, FY); q.lineTo(x + w - 4, FY); q.lineTo(x + w + 26, WH); q.lineTo(x + 30, WH); q.fill(); rr(x, y, w, h, 1, '#f4f2ee', '#b8b8b2', 1.2); q.fillStyle = lg(0, y, 0, y + h, [[0, '#0e1a3a'], [1, '#2a3a6a']]); q.fillRect(x + 4, y + 4, w - 8, h - 8); for (let i = 0; i < 6; i++) R(x + 6 + (i * 19) % (w - 12), y + 7 + (i * 13) % (h - 20), .8, .8, '#fff8d0'); R(x + w / 2 - .8, y + 4, 1.6, h - 8, '#e8e6e0'); };
     const cama = (x, w, colcha, col2) => { rr(x, 112, 6, 64, 1, '#6a4428', '#3a2414', .6); R(x + 6, 140, w - 6, 8, '#f4f0e8'); q.fillStyle = colcha; q.beginPath(); q.roundRect(x + 4, 134, w - 2, 20, 3); q.fill(); for (let xx = x + 10; xx < x + w; xx += 10) R(xx, 136, 1.4, 16, col2);
       rr(x + 8, 128, 18, 8, 3, '#ffffff', '#ddd', .4); R(x + 4, 154, w - 2, 4, '#5a3a22'); R(x + 6, 158, 3, 18, '#4a2a18'); R(x + w - 6, 158, 3, 18, '#4a2a18'); q.fillStyle = 'rgba(0,0,0,.35)'; q.fillRect(x + 9, 158, w - 15, 18); };
     const armario = (x, w, col = '#e8dcc4', h = 120) => { rr(x, FY - h, w, h, 1, col, '#a89878', .7); R(x + w / 2 - .4, FY - h + 4, .8, h - 8, '#a89878'); R(x + w / 2 - 4, FY - h / 2, 2, 6, '#8a7a5a'); R(x + w / 2 + 2, FY - h / 2, 2, 6, '#8a7a5a'); sombra(x, w); };
@@ -255,15 +282,17 @@ NP.xogos[12] = function(cont, api){
     const mesiña = (x, col = '#8a5a34') => { rr(x - 9, 142, 18, 34, 1, col, '#3a2414', .6); R(x - 7, 152, 14, 1, 'rgba(0,0,0,.3)'); R(x - 1, 157, 2, 2, '#e8c060'); q.fillStyle = '#f4ecd8'; q.beginPath(); q.moveTo(x - 6, 130); q.lineTo(x + 6, 130); q.lineTo(x + 4, 122); q.lineTo(x - 4, 122); q.fill(); R(x - .6, 130, 1.2, 12, '#c8a860'); };
     switch (k){
       case 'corredor': {
-        parede('#efe5d0', '#ebe0c8'); R(0, 104, c.w, 3, '#c8a878'); for (let y = 110; y < FY - 4; y += 8) R(0, y, c.w, .5, 'rgba(120,90,60,.1)');
-        for (const p of PORTAS){ porta(p.x); rr(p.x - 15, 30, 30, 8, 2, '#f8f0dc', '#a88a4a', .6); }
-        rr(170, 128, 54, 48, 1, '#8a5a34', '#4a2a18', .7); R(172, 140, 50, 1, 'rgba(0,0,0,.3)'); R(172, 156, 50, 1, 'rgba(0,0,0,.3)'); for (const x of [184, 210]) R(x, 147, 2, 2, '#e8c060'); sombra(170, 54);   /* aparador */
-        q.fillStyle = '#e8d8b0'; q.fillRect(182, 116, 6, 12); q.fillStyle = '#c84a3a'; q.fillRect(196, 120, 10, 8); rr(176, 60, 42, 34, 1, '#e8d8a8', '#a88a4a', 1); R(179, 63, 36, 28, lg(0, 63, 0, 91, [[0, '#8ab8d8'], [1, '#e8d0a0']]));
-        rr(550, 150, 20, 26, 2, '#b86a3a', '#6a3a1a', .6); for (let k2 = 0; k2 < 9; k2++){ q.fillStyle = k2 % 2 ? '#2a7a3a' : '#3a8a4a'; q.beginPath(); q.ellipse(560 + Math.cos(k2) * 8, 136 - k2 * 2, 4, 8, Math.cos(k2), 0, 7); q.fill(); }   /* planta */
-        rr(734, 146, 30, 30, 1, '#f2ead8', '#b8a888', .7); R(736, 160, 26, 1, 'rgba(0,0,0,.2)'); R(738, 140, 8, 6, '#3a3a40'); R(750, 141, 9, 5, '#8a2a2a');   /* zapateiro */
-        R(790, 70, 2, 106, '#5a3420'); R(780, 70, 22, 3, '#5a3420'); for (const [x, col] of [[782, '#2a3a5a'], [792, '#7a2a2a'], [800, '#4a4a4a']]){ q.fillStyle = col; q.beginPath(); q.moveTo(x - 5, 74); q.lineTo(x + 5, 74); q.lineTo(x + 7, 128); q.lineTo(x - 7, 128); q.fill(); }   /* perchero con abrigos */
-        rr(816, 44, 40, FY - 44, 1, lg(816, 0, 856, 0, [[0, '#7a4a2a'], [1, '#5a3418']]), '#3a2010', 1); R(848, 104, 3, 3, '#e8c060'); q.strokeStyle = '#2a6a3a'; q.lineWidth = 4; q.beginPath(); q.arc(836, 76, 8, 0, 7); q.stroke();   /* porta da rúa */
-        for (const x of [100, 320, 470, 660]) lampada(x); chan('madeira'); break; }
+        parede('#efe5d0', '#ebe0c8'); R(0, 106, c.w, 3, '#c8a878'); R(0, 106, c.w, .8, '#e0c498'); for (let y = 112; y < FY - 4; y += 8) R(0, y, c.w, .5, 'rgba(120,90,60,.1)');   /* friso de madeira */
+        for (const p of PORTAS) porta(p.x);
+        rr(218, 128, 56, 48, 1, lg(218, 0, 274, 0, [[0, '#9a6a40'], [1, '#7a4a28']]), '#4a2a18', .7); R(220, 128, 52, 2, '#b07a48'); R(220, 142, 52, 1, 'rgba(0,0,0,.3)'); R(220, 158, 52, 1, 'rgba(0,0,0,.3)'); for (const x of [234, 258]){ R(x, 135, 2, 2, '#e8c060'); R(x, 150, 2, 2, '#e8c060'); R(x, 166, 2, 2, '#e8c060'); } sombra(218, 56);   /* aparador */
+        q.fillStyle = '#e8d8b0'; q.fillRect(228, 116, 6, 12); q.fillStyle = '#f4ecd8'; q.beginPath(); q.moveTo(224, 116); q.lineTo(238, 116); q.lineTo(235, 108); q.lineTo(227, 108); q.fill(); q.fillStyle = '#c84a3a'; q.fillRect(246, 120, 10, 8); q.fillStyle = '#2a7a3a'; q.fillRect(260, 118, 8, 10);
+        rr(222, 58, 46, 36, 1, '#e8d8a8', '#a88a4a', 1.2); R(226, 62, 38, 28, lg(0, 62, 0, 90, [[0, '#8ab8d8'], [1, '#e8d0a0']])); q.fillStyle = '#5a8a4a'; q.beginPath(); q.moveTo(226, 90); q.lineTo(240, 74); q.lineTo(252, 90); q.fill();
+        rr(678, 152, 24, 24, 2, '#b86a3a', '#6a3a1a', .6); R(678, 152, 24, 3, '#c87a4a'); for (let k2 = 0; k2 < 11; k2++){ q.fillStyle = k2 % 2 ? '#2a7a3a' : '#3a8a4a'; q.beginPath(); q.ellipse(690 + Math.cos(k2 * 1.3) * 9, 136 - k2 * 2.4, 4, 9, Math.cos(k2), 0, 7); q.fill(); }   /* planta */
+        rr(930, 146, 36, 30, 1, '#f2ead8', '#b8a888', .7); R(932, 160, 32, 1, 'rgba(0,0,0,.2)'); R(936, 140, 9, 6, '#3a3a40'); R(950, 141, 10, 5, '#8a2a2a'); R(946, 152, 4, 2, '#a89a7a');   /* zapateiro */
+        R(990, 64, 2.4, 112, '#5a3420'); R(978, 64, 26, 3, '#5a3420'); R(984, 174, 14, 2, '#5a3420'); for (const [x, col] of [[981, '#2a3a5a'], [991, '#7a2a2a'], [1001, '#4a4a4a']]){ q.fillStyle = col; q.beginPath(); q.moveTo(x - 5, 68); q.lineTo(x + 5, 68); q.lineTo(x + 8, 124); q.lineTo(x - 8, 124); q.fill(); q.fillStyle = 'rgba(255,255,255,.1)'; q.fillRect(x - 4, 70, 2, 50); }   /* perchero con abrigos */
+        rr(1012, 48, 46, FY - 48, 1, lg(1012, 0, 1058, 0, [[0, '#7a4a2a'], [1, '#5a3418']]), '#3a2010', 1); for (const y of [58, 112]) rr(1018, y, 34, 46, 1, null, '#3a2010', .7); R(1050, 112, 3, 3, '#e8c060');   /* porta da rúa */
+        q.strokeStyle = '#2a6a3a'; q.lineWidth = 4; q.beginPath(); q.arc(1035, 82, 9, 0, 7); q.stroke(); for (let k2 = 0; k2 < 7; k2++){ q.fillStyle = '#d8303a'; q.beginPath(); q.arc(1035 + Math.cos(k2) * 9, 82 + Math.sin(k2) * 9, 1.2, 0, 7); q.fill(); }
+        for (const x of [110, 380, 570, 810]) lampada(x); chan('madeira'); break; }
       case 'sala': {
         parede('#ece0c8', '#e6dac0'); for (let x = 0; x < c.w; x += 3){ R(x, 12 + Math.sin(x / 26 * Math.PI) ** 2 * 7, 3, 3, (x / 3) % 2 ? '#2a6a3a' : '#3a8a4a'); }
         porta(c.porta); rr(70, 56, 54, FY - 56, 1, '#f8f6f0', '#c8c4b8', .8); for (let k2 = 0; k2 < 2; k2++) R(74, 60 + k2 * 28, 46, 25, 'rgba(214,232,238,.8)'); rr(74, 118, 46, 54, 1, '#f2eee4', '#c8c4b8', .5); sombra(70, 54);
@@ -313,7 +342,7 @@ NP.xogos[12] = function(cont, api){
     }
     /* detalles de cada cuarto */
     switch (k){
-      case 'corredor': alfombra(40, 700, '#7a2a2a', '#e8c060'); for (const [x, y, c1, c2] of [[90, 62, '#e8c8a0', '#a8c8e8'], [300, 58, '#c8d8a0', '#e8a888'], [400, 64, '#a8c0e8', '#f2d8a8'], [470, 58, '#f2c8d8', '#c8e0f0']]){ rr(x, y, 20, 24, 1, '#f4ecd8', '#8a6a3a', 1); R(x + 3, y + 3, 14, 18, lg(0, y, 0, y + 24, [[0, c1], [1, c2]])); } break;
+      case 'corredor': alfombra(30, 900, '#7a2a2a', '#e8c060'); for (const [x, y, c1, c2] of [[104, 62, '#e8c8a0', '#a8c8e8'], [372, 58, '#c8d8a0', '#e8a888'], [466, 64, '#a8c0e8', '#f2d8a8'], [560, 58, '#f2c8d8', '#c8e0f0'], [800, 60, '#e8d0a0', '#a8c0d8']]){ rr(x, y, 20, 24, 1, '#f4ecd8', '#8a6a3a', 1); R(x + 3, y + 3, 14, 18, lg(0, y, 0, y + 24, [[0, c1], [1, c2]])); } break;
       case 'sala': R(150, 84, 46, 2, '#2a2a30'); break;
       case 'hab1': alfombra(118, 110, '#f2c8d8', '#ffffff'); cortinas(120, 70, 40, 64, '#f2d8e0', '#e8c8d4'); q.fillStyle = '#e8303a'; q.beginPath(); q.arc(108, 170, 5, 0, 7); q.fill(); q.fillStyle = '#ffffff'; q.fillRect(104, 169, 8, 1.4); for (const [x, c1] of [[200, '#2a7ac8'], [206, '#e8c050'], [203, '#3a9a4a']]) R(x, x === 203 ? 166 : 170, 5, 5, c1); andel(200, 96, 40, 9); break;
       case 'hab2': cortinas(118, 60, 40, 64, '#c8b898', '#b8a888'); alfombra(130, 90, '#5a6a7a', '#c8c0b0'); andel(66, 96, 44, 10); q.strokeStyle = '#3a3a40'; q.lineWidth = 1.2; q.beginPath(); q.arc(232, 168, 7, 0, 7); q.stroke(); break;
@@ -325,9 +354,11 @@ NP.xogos[12] = function(cont, api){
     }
     /* sombra suave nas esquinas */
     const vg = q.createLinearGradient(0, 0, 0, FY); vg.addColorStop(0, 'rgba(30,20,10,.12)'); vg.addColorStop(.25, 'rgba(30,20,10,0)'); q.fillStyle = vg; q.fillRect(0, 0, c.w, FY);
+    if (k === 'sala') c.fiestras = [[500, 10, 40, 90]]; if (k === 'hab4') c.fiestras = [[312, 10, 108, 84]];
     return FONDOS[k] = cv2;
   }
 
+  for (const k of Object.keys(CUARTOS)) fondo(k);   /* prepara todos os cuartos (e as súas fiestras) de antemán */
   /* ---------- debuxos dinámicos ---------- */
   /* os mobles ábrense cando Leo busca: portas, colchas, cortinas… */
   function abrirMoble(e, tt){
@@ -373,13 +404,16 @@ NP.xogos[12] = function(cont, api){
     for (let k = 0; k < 16; k++){ const by = ay - 22 - k * 6, bx = ax + Math.sin(k * 2.3) * (22 - k * 1.3); g.fillStyle = k % 3 ? '#e8c050' : '#c8ccd4'; g.beginPath(); g.arc(bx, by, 2.2, 0, 7); g.fill();
       g.fillStyle = `rgba(255,240,170,${.4 + .6 * Math.max(0, Math.sin(tt * 3 + k * 1.7))})`; g.beginPath(); g.arc(ax + Math.cos(k * 1.7) * (20 - k * 1.1), by - 3, 1, 0, 7); g.fill(); }
     g.fillStyle = '#ffe27a'; g.beginPath(); for (let k = 0; k < 10; k++){ const r = k % 2 ? 2.2 : 5.4, a = k * Math.PI / 5 - Math.PI / 2; g.lineTo(ax + Math.cos(a) * r, ay - 106 + Math.sin(a) * r); } g.fill();
-    S.arbore.forEach((a, i) => { if (!a.voo){ const [x, y] = pilaXY(i); agasallo(a, x, y); } });
+    { const fl = clamp(1 - (S.t - S.arbFlash) / 1.2, 0, 1), gl = .25 + .1 * Math.sin(tt * 2) + fl * .6; const gr = g.createRadialGradient(ax, ay - 106, 1, ax, ay - 106, 14 + fl * 30); gr.addColorStop(0, `rgba(255,236,150,${gl})`); gr.addColorStop(1, 'rgba(255,236,150,0)'); g.fillStyle = gr; g.fillRect(ax - 50, ay - 160, 100, 100);
+      if (fl > 0) for (let k = 0; k < 8; k++){ const an = k * Math.PI / 4 + tt, r = 8 + (1 - fl) * 30; g.fillStyle = `rgba(255,240,180,${fl})`; g.beginPath(); g.arc(ax + Math.cos(an) * r, ay - 106 + Math.sin(an) * r, 1.4, 0, 7); g.fill(); } }
+    if (S.arbore.length){ const gr = g.createRadialGradient(ax, FY - 6, 2, ax, FY - 6, 34); gr.addColorStop(0, `rgba(255,220,140,${.18 + .06 * Math.sin(tt * 3)})`); gr.addColorStop(1, 'rgba(255,220,140,0)'); g.fillStyle = gr; g.fillRect(ax - 40, FY - 40, 80, 50); }
+    S.arbore.forEach((a, i) => { if (!a.voo){ const [x, y] = pilaXY(i); agasallo(a, x, y + Math.sin(tt * 2.4 + i) * .4); } });
     /* sofá */
     { const sx = 394, sw = 70; g.fillStyle = '#a8a8a8'; g.beginPath(); g.roundRect(sx, 124, sw, 24, 5); g.fill(); g.fillStyle = '#c4c4c4'; g.beginPath(); g.roundRect(sx - 2, 148, sw + 4, 14, 4); g.fill(); g.fillStyle = '#a0a0a0'; g.fillRect(sx - 2, 160, sw + 4, 5); g.fillStyle = '#3a2a24'; g.fillRect(sx + 2, 165, 3, 11); g.fillRect(sx + sw - 5, 165, 3, 11);
       for (const x of [sx + 6, sx + 28, sx + 50]){ g.fillStyle = x === sx + 28 ? '#6a9a5a' : '#f4f4f0'; g.beginPath(); g.roundRect(x, 130, 14, 14, 3); g.fill(); } }
     /* a familia á mesa, coa roupa de Nadal; detrás e diante */
     const chamaQuen = S.chamada && S.chamada.quen;
-    for (const [id, x] of SENTADOS) if (!(id === 'atenea' && S.ate)) pinta(id, x, id === 'atenea' ? 146 : 152, {nadal: true, esc: .9, fr: Math.floor(tt * 2 + x) % 4, sombra: false, expr: id === chamaQuen ? 'berro' : S.globos.some(b => b.quen === id) ? 'risa' : null});
+    for (const [id, x] of SENTADOS) if (!(id === 'atenea' && S.ate)) pinta(id, x + Math.sin(tt * 1.3 + x) * .5, (id === 'atenea' ? 146 : 152) - Math.max(0, Math.sin(tt * 2.2 + x * .7)) * 1.4, {nadal: true, esc: .9, fr: Math.floor(tt * 2 + x) % 4, sombra: false, expr: id === chamaQuen ? 'berro' : S.globos.some(b => b.quen === id) ? 'risa' : null});
     const mw = MW, mx = MESA_X; g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(mx - mw / 2 - 3, 127); g.lineTo(mx + mw / 2 + 3, 127); g.lineTo(mx + mw / 2 + 6, 150); g.lineTo(mx - mw / 2 - 6, 150); g.fill(); g.strokeStyle = '#e4e0d4'; g.lineWidth = .5; g.stroke();
     g.fillStyle = '#e8e2d0'; g.fillRect(mx - mw / 2 + 6, 150, 4, 26); g.fillRect(mx + mw / 2 - 10, 150, 4, 26);
     const k = S.t / N.dur;   /* o que hai na mesa vai cambiando coa cea */
@@ -411,11 +445,16 @@ NP.xogos[12] = function(cont, api){
     g.fillStyle = '#1a120c'; g.fillRect(0, 0, W, H);
     g.save(); g.translate(off * esc, oy); g.scale(esc, esc); g.translate(-camX, 0);
     g.drawImage(fondo(S.cuarto), camX * BS, 0, Math.min(vw, c.w) * BS, WH * BS, camX, 0, Math.min(vw, c.w), WH);
+    if (S.cuarto === 'corredor' || S.cuarto === 'sala'){ for (let x = Math.floor(camX / 3) * 3; x < camX + vw && x < c.w; x += 3){ const y = 13 + Math.sin(x / 26 * Math.PI) ** 2 * 7; g.fillStyle = (x / 3) % 2 ? '#2a6a3a' : '#3a8a4a'; g.fillRect(x, y, 3, 3);
+        if (x % 18 === 0){ g.fillStyle = ['#ff5a4a', '#ffd23a', '#5ab8ff', '#7aff8a'][(x / 18) % 4] ; g.globalAlpha = .45 + .55 * Math.max(0, Math.sin(tt * 3 + x * .3)); g.beginPath(); g.arc(x + 1.5, y + 4, 1.3, 0, 7); g.fill(); g.globalAlpha = 1; } } }   /* grilanda con luces */
     /* escondites: o que se está remexendo abanea; os xa mirados, cun visto */
     for (const e of todos.filter(t => t.cuarto === S.cuarto)){
+      if (e.ag && e.ag.estado === 'agochado'){ const dd = Math.abs(S.x - e.x), k = clamp(1 - dd / 90, 0, 1); if (k > 0){ const gr = g.createRadialGradient(e.x, e.y - 8, 1, e.x, e.y - 8, 10 + k * 14); gr.addColorStop(0, `rgba(255,230,140,${(.12 + .22 * k) * (.7 + .3 * Math.sin(tt * 4))})`); gr.addColorStop(1, 'rgba(255,230,140,0)'); g.fillStyle = gr; g.fillRect(e.x - 30, e.y - 38, 60, 60); } }
       abrirMoble(e, tt);
       if (S.busca && S.busca.e === e){ g.save(); g.translate(e.x, e.y); g.rotate(Math.sin(tt * 40) * .05); g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(-12, -16, 24, 18); g.restore();
         for (let i = 0; i < 2; i++) S.faiscas.push({x: e.x + rnd(20) - 10, y: e.y - rnd(14), vx: (Math.random() - .5) * 40, vy: -20, t: .3, c: '#e8e0d0'}); }
+      if (!e.mirado && !(S.busca && S.busca.e === e)){ const pr = Math.abs(S.x - e.x) < 40, bob = Math.sin(tt * 3 + e.x) * 1.2; g.globalAlpha = pr ? .95 : .55; g.fillStyle = '#fff8e0'; g.beginPath(); g.arc(e.x + 10, e.y - 18 + bob, 3.4, 0, 7); g.fill(); g.strokeStyle = '#8a6a3a'; g.lineWidth = .5; g.stroke();
+        g.fillStyle = '#6a4a1a'; g.font = '900 5px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('?', e.x + 10, e.y - 17.8 + bob); g.textBaseline = 'alphabetic'; g.globalAlpha = 1; }
       if (e.mirado){ g.fillStyle = 'rgba(90,200,110,.85)'; g.beginPath(); g.arc(e.x + 10, e.y - 18, 2.6, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = .7; g.beginPath(); g.moveTo(e.x + 8.8, e.y - 18); g.lineTo(e.x + 9.8, e.y - 17); g.lineTo(e.x + 11.4, e.y - 19.2); g.stroke(); }
       if (e.baixo && e.ag && e.ag.estado === 'agochado' && Math.sin(tt * 2 + e.x) > .96){ g.fillStyle = e.ag.c1; g.fillRect(e.x - 4, e.y - 2, 3, 2); }   /* asoma un pico de papel */
     }
@@ -434,8 +473,25 @@ NP.xogos[12] = function(cont, api){
       if (ag){ const e = S.agochado.e; g.globalAlpha = .35; pinta('leo', S.x, FY + 2, {nadal: true, expr: 'chisca', fr: 1, flip: S.dir < 0}); g.globalAlpha = 1; g.fillStyle = 'rgba(30,20,10,.5)'; g.font = '800 6px system-ui'; g.textAlign = 'center'; g.fillText('shhh…', e.x, FY - a - 4); }
       else { const bob = S.anda ? Math.abs(Math.sin(S.anda)) * 2 : 0, xa = S.busca ? Math.sin(tt * 30) * 1.4 : 0; g.save(); g.translate(S.x + xa, FY + 2); g.rotate(S.anda ? Math.sin(S.anda) * .06 + (S.man && S.man.tam === 2 ? Math.sin(S.anda * .5) * .04 : 0) : 0); if (S.busca && S.busca.e.baixo) g.scale(1.06, .86);
         pinta('leo', 0, -bob, {nadal: true, flip: S.dir < 0, expr: S.chamada ? 'susto' : S.busca ? 'nervioso' : S.man ? 'risa' : null, fr: Math.floor(tt * 3) % 4, pose: S.man && S.man.tam === 2 ? 'brazoArriba' : S.busca ? 'mansCabeza' : null}); g.restore(); }
-      if (S.man && !S.man.voo && !ag){ const [hx, hy] = man(); agasallo(S.man, hx, hy + 4); }
+      if (S.man && !S.man.voo && !ag){ const [hx, hy] = man(); agasallo(S.man, hx, hy + 4); if (S.man2 && !S.man2.voo){ const hm = [10, 13, 17][S.man.tam] * .7; agasallo(S.man2, hx + Math.sin(tt * 6) * .6, hy + 4 - hm); } }
     } else { /* comendo na súa cadeira */ pinta('leo', CADEIRA + 2, 147 + a * .24, {nadal: true, expr: 'risa', fr: Math.floor(tt * 4) % 4, sombra: false}); g.fillStyle = '#f2ead6'; g.fillRect(CADEIRA - 8, 146, 18, 5); }
+    /* fiestras: estrelas que escintilan e, ás veces, os renos de Papá Noel cruzando o ceo */
+    for (const [fx, fy, fw, fh] of (c.fiestras || [])){ g.save(); g.beginPath(); g.rect(fx, fy, fw, fh); g.clip();
+      for (let i = 0; i < 8; i++){ const sx = fx + ((i * 47 + 13) % fw), sy = fy + ((i * 29 + 7) % Math.max(10, fh - 10)), k = Math.max(0, Math.sin(tt * (1.5 + i * .3) + i * 2)); g.fillStyle = `rgba(255,250,210,${k})`; g.fillRect(sx - .5, sy - .5, 1, 1); if (k > .9){ g.fillRect(sx - 2, sy - .25, 4, .5); g.fillRect(sx - .25, sy - 2, .5, 4); } }
+      if (S.renos && S.renos.f[0] === fx){ const k = S.renos.t / 2.4, rx = fx - 30 + k * (fw + 60), ry = fy + fh * .35 - Math.sin(k * Math.PI) * 8; g.fillStyle = 'rgba(20,16,30,.9)';
+        for (let r = 0; r < 3; r++){ const xx = rx - r * 9, yy = ry + Math.sin(tt * 10 + r) * .8; g.fillRect(xx - 3, yy - 1, 6, 2.4); g.fillRect(xx + 2, yy - 3, 1.4, 2.4); g.fillRect(xx + 3, yy - 4, 2, 1); g.fillRect(xx - 3, yy + 1.4, .8, 1.6 + Math.sin(tt * 12 + r)); g.fillRect(xx + 2, yy + 1.4, .8, 1.6 - Math.sin(tt * 12 + r)); }
+        g.fillRect(rx - 34, ry - 1, 9, 3); g.fillRect(rx - 35, ry - 3, 2, 3); g.strokeStyle = 'rgba(20,16,30,.8)'; g.lineWidth = .4; g.beginPath(); g.moveTo(rx - 25, ry); g.lineTo(rx - 21, ry); g.stroke();
+        for (let i = 0; i < 6; i++){ g.fillStyle = `rgba(255,240,180,${.8 - i * .13})`; g.fillRect(rx - 36 - i * 4, ry + 1 + Math.sin(i + tt * 5) * .8, 1.2, 1.2); } }
+      g.restore(); }
+    /* po máxico flotando no aire */
+    for (const q of S.po){ const x = camX + q.x * Math.min(vw, c.w), al = Math.min(1, q.t / 1.5) * (.35 + .35 * Math.sin(tt * 3 + q.f)); g.fillStyle = `rgba(255,236,170,${al})`; g.fillRect(x, q.y, .9, .9); }
+    /* pegadas de bota que brillan no corredor, ata a porta dun cuarto con agasallos */
+    for (const q of S.pegadas){ if (S.cuarto !== 'corredor' || q.d > 0) continue; const al = Math.min(1, q.t / 2) * .8; g.fillStyle = `rgba(255,220,120,${al * .35})`; g.beginPath(); g.ellipse(q.x, FY + 5 + q.lado * 4, 5, 2.2, 0, 0, 7); g.fill(); g.fillStyle = `rgba(255,240,180,${al})`; g.beginPath(); g.ellipse(q.x, FY + 5 + q.lado * 4, 3, 1.3, 0, 0, 7); g.fill(); g.fillRect(q.x + q.dir * 3, FY + 4.4 + q.lado * 4, 1.4, 1.4); }
+    /* rastro de po de estrelas: Papá Noel acaba de pasar… */
+    if (S.rastro){ const R2 = S.rastro, k = R2.t / R2.d, x0 = R2.dir > 0 ? camX - 20 : camX + vw + 20, x = x0 + R2.dir * k * (vw + 40), y = R2.y + Math.sin(k * 9) * 6;
+      for (let i = 0; i < 24; i++){ const xx = x - R2.dir * i * 5, yy = R2.y + Math.sin((k - i * .012) * 9) * 6, al = (1 - i / 24) * .9; g.fillStyle = i % 3 ? `rgba(255,236,150,${al})` : `rgba(255,255,255,${al})`; const r = (1 - i / 24) * 2.2 + .4; g.beginPath(); for (let j = 0; j < 8; j++){ const an = j * Math.PI / 4 + tt * 4, rr2 = j % 2 ? r * .4 : r; g.lineTo(xx + Math.cos(an) * rr2, yy + Math.sin(an) * rr2); } g.fill(); }
+      g.fillStyle = '#ffe27a'; g.font = '800 6px "Baloo 2", system-ui'; g.textAlign = 'center'; g.globalAlpha = Math.sin(k * Math.PI); g.fillText('tilín, tilín…', x, y - 8); g.globalAlpha = 1; }
+    for (const q of S.maxia){ if (q.cuarto !== S.cuarto) continue; g.strokeStyle = q.c; g.globalAlpha = clamp(q.t * 2, 0, 1); g.lineWidth = 1.2; g.beginPath(); g.arc(q.x, q.y, q.r, 0, 7); g.stroke(); for (let i = 0; i < 6; i++){ const an = i * Math.PI / 3 + tt * 2; g.fillStyle = q.c; g.fillRect(q.x + Math.cos(an) * q.r - .8, q.y + Math.sin(an) * q.r - .8, 1.6, 1.6); } g.globalAlpha = 1; }
     /* Superatenea */
     if (S.ate){ const A = S.ate, ak = ALTO * NPR.kh('atenea'); g.save(); g.translate(A.x, FY + 2); g.rotate(A.dir * .28);
       for (let i = 1; i < 5; i++){ g.strokeStyle = `rgba(255,255,255,${.5 - i * .1})`; g.lineWidth = 1.2; g.beginPath(); g.moveTo(-A.dir * (8 + i * 7), -ak * .3 - i * 3); g.lineTo(-A.dir * (22 + i * 9), -ak * .3 - i * 3); g.stroke(); }
@@ -445,7 +501,7 @@ NP.xogos[12] = function(cont, api){
       if (A.ag) agasallo(A.ag, A.x + A.dir * 6, FY - ak * .55);
       g.font = '900 8px "Baloo 2", system-ui'; g.textAlign = 'center'; g.lineWidth = 2.4; g.strokeStyle = '#2a1408'; g.strokeText('SUPERATENEA!', A.x, FY - ak - 6); g.fillStyle = '#ffd23a'; g.fillText('SUPERATENEA!', A.x, FY - ak - 6); }
     /* voos e faíscas */
-    for (const v of S.voos){ if (v.cuarto !== S.cuarto) continue; const k = v.t / v.d, de = v.de === 'man' ? man() : v.de, ate = v.a === 'man' ? man() : v.a; const x = lerp(de[0], ate[0], k), y = lerp(de[1], ate[1], k) - Math.sin(k * Math.PI) * v.alto; const kk = v.it.voo; v.it.voo = false; agasallo(v.it, x, y + 4); v.it.voo = kk; }
+    for (const v of S.voos){ if (v.cuarto !== S.cuarto) continue; const k = v.t / v.d, de = v.de === 'man' ? man() : v.de, ate = v.a === 'man' ? man() : v.a; const x = lerp(de[0], ate[0], k), y = lerp(de[1], ate[1], k) - Math.sin(k * Math.PI) * v.alto; const kk = v.it.voo; v.it.voo = false; if (v.maxica){ const gr = g.createRadialGradient(x, y, 1, x, y, 14); gr.addColorStop(0, 'rgba(255,236,150,.55)'); gr.addColorStop(1, 'rgba(255,236,150,0)'); g.fillStyle = gr; g.fillRect(x - 14, y - 14, 28, 28); if (Math.random() < .6) S.faiscas.push({x, y: y - 4, vx: (Math.random() - .5) * 20, vy: 10, t: .5, c: '#ffe27a', est: true}); } agasallo(v.it, x, y + 4); v.it.voo = kk; }
     for (const f of S.faiscas){ g.fillStyle = f.c; if (f.est){ g.globalAlpha = Math.min(1, f.t * 2); g.beginPath(); for (let i = 0; i < 8; i++){ const r = i % 2 ? .6 : 2, an = i * Math.PI / 4; g.lineTo(f.x + Math.cos(an) * r, f.y + Math.sin(an) * r); } g.fill(); g.globalAlpha = 1; } else g.fillRect(f.x - .6, f.y - .6, 1.2, 1.2); }
     if (typeof G.k === 'number'){ const bob = Math.sin(tt * 6) * 2.4; g.fillStyle = G.urxe ? '#ff5a3a' : '#ffd23a'; g.strokeStyle = '#3a1a08'; g.lineWidth = .8; g.beginPath(); g.moveTo(G.k - 5, FY + 12 + bob); g.lineTo(G.k + 5, FY + 12 + bob); g.lineTo(G.k, FY + 5 + bob); g.closePath(); g.fill(); g.stroke(); }
     for (const q of S.pop){ if (q.cuarto !== S.cuarto) continue; g.globalAlpha = Math.min(1, q.t * 2); g.font = '900 9px "Baloo 2", system-ui'; g.textAlign = 'center'; g.lineWidth = 2.4; g.strokeStyle = '#2a1408'; g.strokeText(q.txt, q.x, q.y); g.fillStyle = q.c; g.fillText(q.txt, q.x, q.y); g.globalAlpha = 1; }
@@ -461,7 +517,7 @@ NP.xogos[12] = function(cont, api){
     const cw = (W - 8) / CH.length; CH.forEach((k2, i) => { const x = 4 + i * cw, aqui = k2 === S.cuarto, r = restan(k2), feito = r === 0 && todos.filter(t => t.cuarto === k2).every(t => t.mirado || !t.ag);
       g.fillStyle = aqui ? '#7a5a1a' : feito ? '#2e5a34' : '#3a2a1e'; g.beginPath(); g.roundRect(x + 1, 3, cw - 2, TOP - 8, 3); g.fill(); if (aqui){ g.strokeStyle = '#ffd23a'; g.lineWidth = 1.2; g.stroke(); }
       g.font = `800 ${cw < 34 ? 5.6 : 6.5}px "Baloo 2", system-ui`; g.fillStyle = '#f8ecd4'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(AB[k2], x + cw / 2, 11);
-      if (feito){ g.fillStyle = '#9aff9a'; g.fillText('✓', x + cw / 2, 19.5); } else { g.fillStyle = 'rgba(255,255,255,.4)'; g.fillText('?', x + cw / 2, 19.5); } });
+      if (feito){ g.fillStyle = '#9aff9a'; g.fillText('✓', x + cw / 2, 19.5); } else { const es = todos.filter(t => t.cuarto === k2); g.fillStyle = 'rgba(255,255,255,.55)'; g.font = `800 5.4px "Baloo 2", system-ui`; g.fillText(`${es.filter(t => t.mirado).length}/${es.length}`, x + cw / 2, 19.5); } });
     /* barra da cea: entrantes → principais → sobremesa */
     const kc = clamp(S.t / N.dur, 0, 1); g.fillStyle = '#1a1008'; g.fillRect(0, TOP - 2, W, 3); g.fillStyle = kc > .8 ? '#ff6a4a' : '#ffd23a'; g.fillRect(0, TOP - 2, W * kc, 3);
     /* chamada: conta atrás */
@@ -473,7 +529,9 @@ NP.xogos[12] = function(cont, api){
     g.fillStyle = G.urxe ? '#7a1a14' : '#1e3a24'; g.fillRect(0, H - BAIXO, W, BAIXO); g.fillStyle = G.urxe ? '#ff6a4a' : '#ffd23a'; g.fillRect(0, H - BAIXO, W, 2);
     g.font = '900 9px "Baloo 2", system-ui'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = G.urxe ? '#ffb8a8' : '#ffd23a'; g.fillText('AGORA', 8, H - BAIXO / 2 + 1);
     g.font = 'bold 9.5px "Atkinson Hyperlegible", system-ui'; g.fillStyle = '#fff'; const gl = quebra(G.txt, W - 56).slice(0, 2); gl.forEach((l, i) => g.fillText(l, 46, H - BAIXO / 2 + 1 + (i - (gl.length - 1) / 2) * 10.5));
-    if (S.fade > 0){ g.fillStyle = `rgba(10,6,4,${1 - Math.abs(S.fade - .175) / .175})`; g.fillRect(0, 0, W, H); }
+    if (S.fade > 0){ const k = 1 - Math.abs(S.fade - .175) / .175, esc2 = Math.min((H - TOP - BAIXO) / WH, W / 165), cx = (S.x - camX + (c.w < W / esc2 ? (W / esc2 - c.w) / 2 : 0)) * esc2, cy = H - BAIXO - (WH - FY + 34) * esc2, rmax = Math.hypot(W, H);
+      g.save(); g.fillStyle = '#0e0a18'; const ri = Math.max(0, rmax * (1 - k)); g.beginPath(); g.rect(0, 0, W, H); g.moveTo(cx + ri, cy); g.arc(cx, cy, ri, 0, Math.PI * 2, true); g.closePath(); g.fill('evenodd');
+      for (let i = 0; i < 14; i++){ const an = i / 14 * Math.PI * 2 + tt * 3, r = rmax * (1 - k); g.fillStyle = i % 2 ? '#ffe27a' : '#ffffff'; g.globalAlpha = k; g.fillRect(cx + Math.cos(an) * r - 1, cy + Math.sin(an) * r - 1, 2, 2); } g.restore(); }
     /* botóns */
     const pl = plan(); if (pl.lbl !== S.lblA){ S.lblA = pl.lbl; $h('l-az').textContent = pl.lbl; bA.classList.toggle('apagado', pl.lbl === '—'); }
     const pv = perto(), lv = pv && pv.tipo === 'esc' && !S.comendo ? 'AGOCHARSE' : '—';

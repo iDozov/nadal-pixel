@@ -17,9 +17,9 @@ const FAM = [
 ];
 const FASES = [
   {n:1,  titulo:'O longo camiño ao traballo', tipo:'Condución con sentidiño', listo:true,
-   historia:'O despertador quedou sen pilas! Verónica sae apurada cun café e unha tostada e arranca o coche. Ten que chegar ao traballo en Caldas de Reis antes das 9:00… pero hai radares, obras na estrada e algún radar móbil agochado e, se pasas do límite, multa!'},
+   historia:'O despertador quedou sen pilas! Verónica sae apurada cun café e unha tostada e arranca o coche. Sae ás 7:40 e ten que chegar ao traballo en Caldas de Reis antes das 8:00… pero hai radares, obras na estrada e algún radar móbil agochado e, se pasas do límite, multa!'},
   {n:2,  titulo:'Sairemos da casa?', tipo:'Xestión de tarefas', listo:true,
-   historia:'Alfonso ten que vestir a Atenea e darlle o almorzo a Leo para saír ás 8:30 e deixalos no cole e na gardería antes das 9:00. Atenea prefire gabear polos mobles e Leo só quere xogar cos coches ou saltar no sofá. Iris está en videoconferencia coa Xunta e non pode axudar!'},
+   historia:'Alfonso adoita marchar moi cedo a traballar e é o bisavó Guillermo quen leva os peques, pero hoxe tócalle a el! Ten que vestir a Atenea e darlle o almorzo a Leo para saír ás 8:30 e deixalos no cole e na gardería antes das 9:00. Atenea prefire gabear polos mobles e Leo só quere xogar cos coches ou saltar no sofá. Iris está en videoconferencia coa Xunta e non pode axudar!'},
   {n:3,  titulo:'A pequena evasión', tipo:'Labirinto', listo:true,
    historia:'Na gardería só hai unha profe e a rapazada está revolta. Atenea ten que esquivar aos outros bebés para conseguir o seu peluche, a merenda e a roupa para saír ao xardín.'},
   {n:4,  titulo:'Reparto a tempo', tipo:'Reparto contra reloxo', listo:true,
@@ -172,7 +172,7 @@ function verInicio(){
     <canvas id="escena" class="px" aria-label="A familia chegando a Trivi na Noiteboa"></canvas>
     <div class="titulo"><h1>Nadal Pixel</h1></div>
   </header>
-  ${barra(false)}
+  ${barra(false).replace('<span></span>', window.NPI ? '<a class="boton mini intro-bt" href="#intro">▶ Ver a intro</a>' : '<span></span>')}
   <main class="band">
     <section class="panel intro">
       <p>A familia cea en Trivi pero, antes diso, teñen que superar as probas que se lle presentan nesta xornada de NoiteBoa. Se cada xogador supera a súa fase coa súa personaxe, haberá unha sorpresa final!</p>
@@ -194,6 +194,9 @@ function verInicio(){
   </main>`;
   $('#cambiar').onclick = () => escoller();
   if ($('#instalar')) $('#instalar').onclick = instalar;
+  if ($('.intro-bt')) $('.intro-bt').onclick = () => NPI.prearmar();
+  /* a primeira vez que se abre o xogo vese a intro */
+  if (window.NPI && !LS.get('np-intro-vista', false)){ LS.set('np-intro-vista', true); setTimeout(() => { if (st.vista === 'inicio') location.hash = 'intro'; }, 600); }
   NPE.montar($('#escena'));
   saudos();
 }
@@ -265,6 +268,8 @@ function verFase(n){
   $('#cambiar').onclick = () => escoller();
   intro(n);
 }
+/* modos de xogo opcionais dunha fase (p. ex. «Sen tempo» na 7): o xogo declara .modos e o escollido gárdase */
+function modoDe(n){ const x = NP.xogos[n], ms = x && x.modos; if (!ms) return ''; const v = LS.get('np-modo-' + n); return ms.some(m => m.id === v) ? v : ms[0].id; }
 function vistaDe(n){ const v = LS.get('np-vista-' + n); return v === '2d' ? '2d' : '3d'; }
 function intro(n){
   const f = FASES[n - 1], fam = FAM.find(x => x.fase === n), el = $('#xogo');
@@ -277,8 +282,12 @@ function intro(n){
   const xg = () => vistaDe(n) === '2d' && dobre ? NP.xogos2d[n] : NP.xogos[n];
   const nv0 = () => NIVEIS.find(v => v.id === st.nivel) || NIVEIS[1];
   const nv = () => { const v = nv0(); return Object.assign({}, v, {txt: (xg().niveis || {})[v.id] || v.txt}); };
+  const modos = NP.xogos[n].modos, axTxt = () => (xg().axuda || '') + (modos && (NP.xogos[n].axudaModos || {})[modoDe(n)] ? '<br><br>' + NP.xogos[n].axudaModos[modoDe(n)] : '');
   el.innerHTML = `<div class="tela"><div class="escenario" style="background-image:url(${NPF.url(n)})">${corpo(fam.id, 'gran')}</div><h2>${esc(f.titulo)}</h2>
-    <div class="dialogo"><p id="axuda-txt">${xg().axuda || ''}</p></div>
+    <div class="dialogo"><p id="axuda-txt">${axTxt()}</p></div>
+    ${modos ? `<fieldset class="niveis vistas"><legend>Modo</legend>
+      ${modos.map(m => `<label><input type="radio" name="modo" value="${m.id}" ${modoDe(n) === m.id ? 'checked' : ''}><span>${esc(m.nome)}<small>${esc(m.txt)}</small></span></label>`).join('')}
+    </fieldset>` : ''}
     ${dobre ? `<fieldset class="niveis vistas"><legend>Vista</legend>
       ${[['2d', '2D', 'de fronte'], ['3d', '3D', 'en perspectiva']].map(([id, nome, txt]) => `<label><input type="radio" name="vista" value="${id}" ${vistaDe(n) === id ? 'checked' : ''}><span>${nome}<small>${txt}</small></span></label>`).join('')}
     </fieldset>` : ''}
@@ -288,6 +297,7 @@ function intro(n){
     <p class="peq" id="nivel-txt">${esc(nv().txt)} · os puntos multiplícanse por ${String(nv().mult).replace('.', ',')}</p>
     <button class="boton" id="comezar">Comezar ▶</button></div>`;
   el.querySelectorAll('input[name=vista]').forEach(r => r.onchange = () => { LS.set('np-vista-' + n, r.value); $('#axuda-txt').innerHTML = xg().axuda || ''; $('#nivel-txt').textContent = `${nv().txt} · os puntos multiplícanse por ${String(nv().mult).replace('.', ',')}`; });
+  el.querySelectorAll('input[name=modo]').forEach(r => r.onchange = () => { LS.set('np-modo-' + n, r.value); $('#axuda-txt').innerHTML = axTxt(); });
   el.querySelectorAll('input[name=nivel]').forEach(r => r.onchange = () => { st.nivel = r.value; LS.set('np-nivel', st.nivel); $('#nivel-txt').textContent = `${nv().txt} · os puntos multiplícanse por ${String(nv().mult).replace('.', ',')}`; });
   $('#comezar').onclick = () => {
     if (!st.xogador){ escoller(() => intro(n)); return; }
@@ -311,7 +321,7 @@ function comezar(n){
   $('#sair').onclick = () => { if (st.xogo){ st.xogo.stop(); st.xogo = null; } modoXogo(false); intro(n); };
   const nivel = NIVEIS.find(v => v.id === st.nivel) || NIVEIS[1];
   st.xogo = (vistaDe(n) === '2d' && NP.xogos2d && NP.xogos2d[n] ? NP.xogos2d[n] : NP.xogos[n])(el, {
-    nivel: nivel.id,
+    nivel: nivel.id, modo: modoDe(n),
     xogador: st.xogador, nome: (FAM.find(x => x.id === st.xogador) || {}).nome, superada: !!(st.xogador && fasesDe(st.xogador)['f' + n]),
     /* para as ligazóns entre fases: se algún familiar xa superou a fase m */
     feita: m => XOGADORES.some(x => fasesDe(x.id)['f' + m]),
@@ -352,10 +362,12 @@ function ruta(){
   if (st.xogo){ st.xogo.stop(); st.xogo = null; }
   if (document.body.classList.contains('xogando')) modoXogo(false);
   const h = location.hash.slice(1);
+  if (window.NPI && NPI.aberta() && h !== 'intro') NPI.pechar(true);
   const m = /^fase-(\d{1,2})$/.exec(h);
   window.scrollTo(0, 0);
   if (m){ st.vista = 'fase' + m[1]; verFase(+m[1]); }
   else if (h === 'marcador'){ st.vista = 'marcador'; verMarcador(); }
+  else if (h === 'intro' && window.NPI){ st.vista = 'inicio'; verInicio(); NPI.abrir(() => { location.hash = ''; }); }
   else { st.vista = 'inicio'; verInicio(); }
 }
 NP.iniciar = () => { addEventListener('hashchange', ruta); ruta(); iniciarDb(); };

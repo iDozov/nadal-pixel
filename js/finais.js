@@ -182,20 +182,67 @@ function axudas(g, W, H, t){
 /* ================= AS ESCENAS =================
    cada unha devolve [rótulo, subtítulo, luz, foco] — luz: tinguidura final; foco: punto ao que se achega a cámara */
 const ESC = {
-  1: h => { const {g, W, H, t} = h, yb = H * .8;   /* Verónica chega á oficina de Caldas ás 8:59 */
-    h.ceo('mana', yb - 40); h.montes(yb - 40, [['#a8bcd0', 34, 1], ['#7a9c8a', 22, 3]]);
-    h.arbore(W * .08, yb - 10, .8, '#4a8a4a');
-    const ox = W * .6; h.fachada(ox, yb - 10, W * .44, 106, {cor: '#e8e4dc', tellado: '#5a5e68', fiestras: [[6, 12, 13, 12], [26, 12, 13, 12], [46, 12, 13, 12], [66, 12, 13, 12], [6, 36, 13, 12], [26, 36, 13, 12], [46, 36, 13, 12], [66, 36, 13, 12], [46, 62, 13, 12], [66, 62, 13, 12]], porta: [8, 24, 30, '#3a4a5a'], rotulo: [4, -22, 72, 'OFICINA · CALDAS']});
-    h.chan('rua', yb - 10); h.farola(W * .5, yb - 10, 52, false);
-    h.reloxo(ox + 36, yb - 32, 7, 8, 55 + Math.floor(fase(t, 2.4, 3.6) * 4));
+  1: (h, res = {}) => { const {g, W, H, t} = h, yb = H * .8;   /* Verónica chega á oficina de Caldas ás 7:59, mentres amence (en decembro, ás 8 aínda non saíu o sol) */
+    const hz = yb - 40, cl = fase(t, 0, 5) * .25;   /* o ceo vai clareando un chisco durante a escena */
+    g.fillStyle = h.lgr(0, 0, 0, hz, [[0, hx('#1a2656', cl)], [.4, hx('#4a3e72', cl)], [.72, hx('#d0788a', cl)], [1, hx('#ffb27a', cl)]]); g.fillRect(0, 0, W, hz + 1);
+    g.fillStyle = h.rgr(W * .16, hz + 4, 2, W * .55, [[0, `rgba(255,214,150,${.75 + cl})`], [.25, 'rgba(255,170,120,.3)'], [1, 'rgba(255,170,120,0)']]); g.fillRect(0, 0, W, hz + 1);   /* o sol aínda baixo o horizonte */
+    for (let k = 0; k < 26; k++){ const a = (1 - fase(t, 0, 4)) * (.3 + .7 * Math.abs(Math.sin(t * (1 + rs(k)) + k))); g.fillStyle = `rgba(255,250,230,${a * .7})`; g.fillRect(rs(k + 1) * W, rs(k + 2) * hz * .45, .9, .9); }
+    g.fillStyle = 'rgba(255,240,220,.85)'; g.beginPath(); g.arc(W * .84, hz * .18, 4, 0, 7); g.fill(); g.fillStyle = hx('#1a2656', cl); g.beginPath(); g.arc(W * .84 + 1.8, hz * .18 - .8, 3.6, 0, 7); g.fill();   /* lúa minguante */
+    for (let k = 0; k < 3; k++){ const x = ((rs(k + 9) * W * 1.4 + t * (2 + k)) % (W * 1.4)) - W * .2, y = hz * (.3 + rs(k + 4) * .3); g.fillStyle = 'rgba(255,190,170,.5)'; g.beginPath(); g.ellipse(x, y, 16, 2.6, 0, 0, 7); g.ellipse(x + 8, y - 2, 9, 2.4, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(255,230,200,.5)'; g.fillRect(x - 12, y - 2.4, 20, .8); }
+    h.montes(hz, [['#5a4e70', 34, 1], ['#33405a', 22, 3]]);
+    /* Caldas ao fondo: tellados e a torre da igrexa en silueta, con algunha fiestra acesa */
+    g.fillStyle = '#2a3048'; for (let k = 0; k < 9; k++){ const x = k * W / 8 - 6, hh = 10 + rs(k + 20) * 9; g.fillRect(x, hz - hh, W / 8 - 3, hh + 1); g.beginPath(); g.moveTo(x - 1, hz - hh); g.lineTo(x + W / 16 - 1.5, hz - hh - 5); g.lineTo(x + W / 8 - 2, hz - hh); g.fill();
+      if (rs(k + 30) > .45){ g.fillStyle = '#ffcf7a'; g.fillRect(x + 4, hz - hh + 4, 2, 2); g.fillStyle = '#2a3048'; } }
+    g.fillRect(W * .34, hz - 30, 6, 30); g.beginPath(); g.moveTo(W * .34 - 1, hz - 30); g.lineTo(W * .34 + 3, hz - 37); g.lineTo(W * .34 + 7, hz - 30); g.fill();
+    h.arbore(W * .08, yb - 10, .8, '#2e5a44');
+    for (let k = 0; k < 9; k++){ if (rs(k + 50) < .5) continue; const x = k * W / 8 - 6 + W / 16, hh = 10 + rs(k + 20) * 9;   /* fume das chemineas de Caldas */
+      for (let j = 0; j < 4; j++){ const ph = (t * .3 + j * .25 + k * .1) % 1; g.fillStyle = `rgba(200,190,210,${.35 * (1 - ph)})`; g.beginPath(); g.arc(x + ph * 8 + Math.sin(ph * 6) * 1.5, hz - hh - 6 - ph * 18, 1.4 + ph * 3, 0, 7); g.fill(); } }
+    { const gr = h.lgr(0, hz - 14, 0, hz + 6, [[0, 'rgba(255,220,220,0)'], [.6, 'rgba(255,225,225,.35)'], [1, 'rgba(255,225,225,0)']]); g.fillStyle = gr; g.fillRect(0, hz - 14, W, 20); }   /* néboa baixa sobre o val */
+    for (let j = 0; j < 6; j++){ const ph = (t * .08 + j * .11) % 1, x = -10 + ph * (W + 20), y = hz * .45 + j * 5 + Math.sin(ph * 8 + j) * 3, ab = Math.sin(t * 9 + j) * 1.8;   /* paxaros que cruzan o ceo do amencer */
+      g.strokeStyle = 'rgba(40,30,60,.7)'; g.lineWidth = .7; g.beginPath(); g.moveTo(x - 3, y - ab); g.lineTo(x, y); g.lineTo(x + 3, y - ab); g.stroke(); }
+    const ox = W * .6; h.fachada(ox, yb - 10, W * .44, 106, {cor: '#d8d0cc', tellado: '#4a4e5a', noite: true, fiestras: [[6, 12, 13, 12], [26, 12, 13, 12], [46, 12, 13, 12], [66, 12, 13, 12], [6, 36, 13, 12], [26, 36, 13, 12], [46, 36, 13, 12], [66, 36, 13, 12], [46, 62, 13, 12], [66, 62, 13, 12]], porta: [8, 24, 30, '#3a4a5a'], rotulo: [4, -22, 72, 'OFICINA · CALDAS']});
+    /* grilanda de Nadal na porta da oficina */
+    for (let x = ox + 6; x < ox + 34; x += 2){ const y = yb - 42 + Math.sin((x - ox - 6) / 28 * Math.PI) * 3; g.fillStyle = (x / 2) % 2 ? '#2a6a3a' : '#3a8a4a'; g.fillRect(x, y, 2, 2); if ((x / 2) % 4 === 0){ g.fillStyle = ['#ff5a4a', '#ffd23a', '#5ab8ff'][(x / 8 | 0) % 3]; g.globalAlpha = .5 + .5 * Math.sin(t * 4 + x); g.fillRect(x, y + 2, 1.4, 1.4); g.globalAlpha = 1; } }
+    h.chan('rua', yb - 10);
+    g.fillStyle = 'rgba(255,190,140,.14)'; g.fillRect(0, yb - 10, W, H - yb + 10);   /* o chan mollado reflicte o ceo rosa */
+    for (let k = 0; k < 10; k++){ g.fillStyle = 'rgba(255,220,180,.18)'; g.fillRect(rs(k + 40) * W, yb - 4 + rs(k + 41) * (H - yb), 6 + rs(k) * 8, .6); }
+    h.farola(W * .5, yb - 10, 52, true);
+    { const gr = h.lgr(0, yb - 2, 0, yb + 34, [[0, 'rgba(255,214,140,.4)'], [1, 'rgba(255,214,140,0)']]); g.fillStyle = gr; g.fillRect(W * .5 - 2.5, yb - 2, 5, 34); }   /* reflexo da farola no chan mollado */
+    g.fillStyle = h.rgr(W * .5, yb - 6, 1, 20, [[0, 'rgba(255,210,140,.35)'], [1, 'rgba(255,210,140,0)']]); g.fillRect(W * .5 - 20, yb - 20, 40, 24);   /* o círculo de luz da farola no chan */
+    h.reloxo(ox + 36, yb - 32, 7, 7, 55 + Math.floor(fase(t, 2.4, 3.6) * 4));
     const cx = lerp(-70, W * .28, eo(fase(t, 0, 1.7)));
-    if (t > 3.3){ const ab = fase(t, 3.3, 3.6); g.fillStyle = '#1a2230'; g.fillRect(ox + 8, yb - 40, 24 * ab, 30); }   /* a porta da oficina ábrese */
+    if (t > 3.3){ const ab = fase(t, 3.3, 3.6); g.fillStyle = '#ffd58a'; g.fillRect(ox + 8, yb - 40, 24 * ab, 30); g.fillStyle = h.rgr(ox + 20, yb - 12, 2, 30, [[0, `rgba(255,214,140,${.5 * ab})`], [1, 'rgba(255,214,140,0)']]); g.fillRect(ox - 10, yb - 42, 60, 44); }   /* a porta ábrese: dentro hai luz e calorciño */
+    /* os faros do coche alumean a beirarrúa mentres chega */
+    const faros = t < 2.2 ? 1 : 1 - fase(t, 2.2, 2.6);
+    if (faros > 0){ g.save(); g.globalCompositeOperation = 'lighter'; const fx = cx + 36; g.fillStyle = h.lgr(fx, 0, fx + 60, 0, [[0, `rgba(255,240,200,${.45 * faros})`], [1, 'rgba(255,240,200,0)']]); g.beginPath(); g.moveTo(fx, yb - 14); g.lineTo(fx + 60, yb - 22); g.lineTo(fx + 60, yb + 6); g.lineTo(fx, yb - 8); g.closePath(); g.fill(); g.restore(); }
     if (t > 1.8){ const vx = h.anda('veronica', cx + 8, ox + 20, yb - 9, 56, 1.9, 3.5, {pose: t > 3.7 ? 'victoria' : null, expr: t > 3.7 ? 'risa' : null});   /* sae polo lado da beirarrúa, detrás do coche */
-      if (t < 3.7){ const cy = yb - 30; g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(vx + 5, cy); g.lineTo(vx + 10, cy); g.lineTo(vx + 9.2, cy + 7); g.lineTo(vx + 5.8, cy + 7); g.closePath(); g.fill(); g.fillStyle = '#8a5a30'; g.fillRect(vx + 5.4, cy + 2.4, 4.2, 2.4); g.fillStyle = '#e8e2d4'; g.fillRect(vx + 4.6, cy - 1.2, 5.8, 1.4);
-        for (let k = 0; k < 2; k++){ const ph = (t * .9 + k * .5) % 1; g.strokeStyle = `rgba(255,255,255,${.6 * (1 - ph)})`; g.lineWidth = .5; g.beginPath(); g.moveTo(vx + 7 + k, cy - 2 - ph * 6); g.quadraticCurveTo(vx + 8.5 + k, cy - 4 - ph * 6, vx + 7 + k, cy - 6 - ph * 6); g.stroke(); } } }   /* o café da mañá na man */
-    h.coche(cx, yb + 6, 78, '#d8c8a0', {rodas: cx * .25});
-    h.globo('Bo día! Son as 8:59!', ox + 20, yb - 74, '#fff', fase(t, 3.8, 4.1));
-    return ['Chegou a tempo!', 'Verónica, ás 8:59 no traballo', 'rgba(255,220,170,.10)', [ox + 20, yb - 40]]; },
+      { const n = Math.max(1, Math.min(4, res.cafes || 1)), cx2 = vx - 3, cy2 = yb - 29;   /* os cafés que recolleu polo camiño: un na man ou varios nunha bandexa de cartón */
+        const vaso = (x, y) => { g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(x - 2.2, y); g.lineTo(x + 2.2, y); g.lineTo(x + 1.6, y + 6); g.lineTo(x - 1.6, y + 6); g.closePath(); g.fill(); g.fillStyle = '#8a5a30'; g.fillRect(x - 2, y + 2, 4, 2); g.fillStyle = '#e8e2d4'; g.fillRect(x - 2.6, y - 1.2, 5.2, 1.4);
+          for (let k = 0; k < 2; k++){ const ph = (t * .9 + k * .5 + x * .1) % 1; g.strokeStyle = `rgba(255,255,255,${.65 * (1 - ph)})`; g.lineWidth = .5; g.beginPath(); g.moveTo(x + k - .5, y - 2 - ph * 6); g.quadraticCurveTo(x + 1.5 + k, y - 4 - ph * 6, x + k - .5, y - 6 - ph * 6); g.stroke(); } };
+        if (n === 1) vaso(cx2, cy2); else { const tw = n * 5 + 2; g.fillStyle = '#b8905a'; g.fillRect(cx2 - tw / 2, cy2 + 4, tw, 3); g.fillStyle = '#9a7444'; g.fillRect(cx2 - tw / 2, cy2 + 6, tw, 1); for (let k = 0; k < n; k++) vaso(cx2 - tw / 2 + 3.5 + k * 5, cy2 - 1); } }
+      if (t < 3.9){ const cy = yb - 31, ve = t > 2.6;   /* saca o móbil e fai a entrada na aplicación de rexistro de tempos da empresa */
+        g.fillStyle = '#1a1c24'; g.beginPath(); g.roundRect(vx + 5, cy - (ve ? 2 : 0), 5, 8.4, 1); g.fill();
+        g.fillStyle = ve ? '#7ac8ff' : '#2a3a5a'; g.fillRect(vx + 5.7, cy + .8 - (ve ? 2 : 0), 3.6, 6);
+        if (ve){ g.fillStyle = h.rgr(vx + 7.5, cy + 2, 1, 10, [[0, 'rgba(140,210,255,.35)'], [1, 'rgba(140,210,255,0)']]); g.fillRect(vx - 3, cy - 8, 21, 20); }
+        /* zoom da pantalla do móbil: «Rexistro de xornada» → Entrada 7:59 ✓ */
+        const z = fase(t, 2.7, 2.95) * (1 - fase(t, 3.75, 3.9));
+        if (z > 0){ const px = vx - 33, py = yb - 112, pw = 62, ph = 40; g.save(); g.globalAlpha = z;
+          g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = .6; g.beginPath(); g.moveTo(vx + 7.5, cy - 2); g.lineTo(px + pw / 2, py + ph); g.stroke();
+          g.fillStyle = '#1a1c24'; g.beginPath(); g.roundRect(px - 2, py - 2, pw + 4, ph + 4, 5); g.fill();
+          g.fillStyle = '#f4f7fb'; g.beginPath(); g.roundRect(px, py, pw, ph, 4); g.fill();
+          g.fillStyle = '#2a6ab8'; g.beginPath(); g.roundRect(px, py, pw, 9, [4, 4, 0, 0]); g.fill();
+          g.fillStyle = '#ffffff'; g.font = '800 4.6px "Baloo 2", system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('REXISTRO DE XORNADA', px + pw / 2, py + 4.8);
+          const ok = t > 3.05; g.fillStyle = '#3a3a48'; g.font = '700 4.4px system-ui'; g.fillText(ok ? 'Entrada rexistrada' : 'Rexistrar entrada', px + pw / 2, py + 15);
+          if (!ok){ const pul = 1 + Math.sin(t * 12) * .05; g.fillStyle = '#2a9a5a'; g.beginPath(); g.roundRect(px + 9, py + 21, (pw - 18) * pul, 11, 5); g.fill(); g.fillStyle = '#fff'; g.font = '800 5px system-ui'; g.fillText('ENTRADA', px + pw / 2, py + 26.8);
+            const dd = fase(t, 2.85, 3.05); g.fillStyle = 'rgba(240,200,170,.95)'; g.beginPath(); g.arc(px + pw / 2 + 8 - dd * 4, py + 34 - dd * 6, 3, 0, 7); g.fill(); }   /* o dedo que preme */
+          else { const pop = Math.min(1, (t - 3.05) / .2); g.fillStyle = '#2a9a5a'; g.beginPath(); g.arc(px + pw / 2, py + 25, 6 * pop, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(px + pw / 2 - 3, py + 25); g.lineTo(px + pw / 2 - 1, py + 27.4); g.lineTo(px + pw / 2 + 3.4, py + 22.6); g.stroke();
+            g.fillStyle = '#2a6ab8'; g.font = '900 6px "Baloo 2", system-ui'; g.fillText('7:59', px + pw / 2, py + 35.5); }
+          g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.restore(); }
+        if (t > 3.05 && t < 3.4){ g.fillStyle = '#fff'; g.font = '800 5px "Baloo 2", system-ui'; g.textAlign = 'center'; g.fillText('bip!', vx + 14, cy - 6 - (t - 3.05) * 12); g.textAlign = 'left'; } }
+      const ba = (t * 1.2) % 1; if (t < 3.6){ g.fillStyle = `rgba(255,255,255,${.35 * (1 - ba)})`; g.beginPath(); g.arc(vx + 12 + ba * 6, yb - 52 - ba * 4, 1.5 + ba * 2.5, 0, 7); g.fill(); } }   /* o alento, que fai frío */
+    h.coche(cx, yb + 6, 78, '#e6d3a3', {rodas: cx * .25, faros: faros > .5});
+    h.globo('Bo día! Son as 7:59!', ox + 20, yb - 74, '#fff', fase(t, 3.8, 4.1));
+    return ['Chegou a tempo!', 'Verónica, ás 7:59 no traballo… e amencendo', 'rgba(255,190,160,.08)', [ox + 20, yb - 40]]; },
   2: h => { const {g, W, H, t} = h, yb = H * .8;   /* Alfonso sae ás 8:30 cos nenos do seu edificio da rúa Alcornoque (Cambados) */
     h.ceo('mana', yb - 50); h.montes(yb - 50, [['#9ab8c8', 26, 2], ['#6a9a6a', 16, 5]]);
     h.fachada(W * .62, yb - 10, W * .44, 118, {cor: '#e4dccb', tellado: '#9a4a32', fiestras: [[8, 12, 13, 14, 'balcon'], [34, 12, 13, 14, 'balcon'], [8, 44, 13, 14], [34, 44, 13, 14, 'balcon'], [8, 76, 13, 14], [34, 76, 13, 14]]});
@@ -204,6 +251,16 @@ const ESC = {
     /* portal de vidro e a placa da rúa */
     g.fillStyle = 'rgba(200,230,250,.55)'; g.fillRect(bx + 58, yb - 34, 9, 20); g.fillRect(bx + 70, yb - 34, 8, 20);
     h.placa(bx + 22, yb - 60, 'RÚA', 'ALCORNOQUE');
+    /* Nadal no edificio: grilandas nos balcóns, luces que aínda quedan acesas e unha coroa no portal */
+    { const top = yb - 10 - bh;
+      for (const [x, y] of [[8, 12], [40, 12], [76, 12], [8, 46], [40, 46], [40, 80], [76, 80]]){ g.strokeStyle = '#2a7a3a'; g.lineWidth = 1.3; g.beginPath(); g.moveTo(bx + x - 1, top + y + 15); g.quadraticCurveTo(bx + x + 7.5, top + y + 19, bx + x + 16, top + y + 15); g.stroke();
+        for (let k = 0; k < 4; k++){ const on = ((t * 3 | 0) + k + x) % 3; g.fillStyle = on ? ['#ff4a3a', '#ffd34d', '#5fd8ff', '#ff7ad0'][k] : '#556'; g.fillRect(bx + x + 1 + k * 4, top + y + 16 + (k === 1 || k === 2 ? 1.5 : 0), 1.6, 1.6); } }
+      for (const [x, y] of [[76, 46], [8, 80]]){ const a = .75 - fase(t, .5, 4) * .35; g.fillStyle = `rgba(255,206,110,${a})`; g.fillRect(bx + x + 1, top + y + 1, 13, 13); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(bx + x + 7, top + y + 1, 1, 13); }
+      g.strokeStyle = '#2a7a3a'; g.lineWidth = 2.4; g.beginPath(); g.arc(bx + 68, yb - 40, 4, 0, 7); g.stroke(); g.fillStyle = '#e8303a'; g.fillRect(bx + 67, yb - 37, 2.4, 2.4); }
+    /* a farola da rúa apágase cando acaba de clarear */
+    h.farola(W * .94, yb - 8, 62, t < 1.4);
+    /* raios de sol baixos de decembro, que aínda case non saíu */
+    { g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 4; i++){ const a = .05 + .03 * Math.sin(t * .8 + i * 1.7); g.fillStyle = h.lgr(W, 0, W * .2, H * .7, [[0, `rgba(255,200,140,${a})`], [1, 'rgba(255,200,140,0)']]); g.beginPath(); g.moveTo(W + 10, H * .05 + i * 26); g.lineTo(W + 10, H * .05 + i * 26 + 10); g.lineTo(-20, H * .35 + i * 60 + 30); g.lineTo(-20, H * .35 + i * 60); g.fill(); } g.restore(); }
     /* Iris acena desde o balcón do segundo */
     g.save(); g.beginPath(); g.rect(bx + 40, yb - 10 - bh + 46, 15, 15); g.clip(); g.imageSmoothingEnabled = false; g.drawImage(NPR.cara('iris', 'risa', Math.floor(t * 3) % 4), bx + 40.5, yb - 10 - bh + 47 + Math.sin(t * 4) * .5, 14, 12); g.restore();
     g.fillStyle = '#f7d4b6'; const ma = Math.sin(t * 7) * 3; g.beginPath(); g.ellipse(bx + 58 + ma * .3, yb - 10 - bh + 50 + Math.abs(ma) * .2, 1.8, 2.2, 0, 0, 7); g.fill();
@@ -212,24 +269,40 @@ const ESC = {
     /* camiñan ata o coche e soben polo lado da beirarrúa (quedan tapados por el) */
     if (t < 3.4){ const ent = fase(t, 3, 3.4), al = 1 - ent; h.anda('leo', W * .3, W * .7, yb - 9 - ent * 4, 54, .5, 3, {alfa: al}); const fx2 = h.anda('alfonso', W * .38, W * .84, yb - 9 - ent * 4, 58, .3, 3, {alfa: al});
       h.pj('atenea', fx2 + 5, yb - 30 - Math.abs(Math.sin(t * 8)) * .8 - ent * 4, 28, {expr: 'risa', alfa: al});   /* Atenea en brazos de papá */
-      if (fase(t, .3, 3) < 1){ g.strokeStyle = 'rgba(247,212,182,.9)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(lerp(W * .3, W * .7, fase(t, .5, 3)) + 4, yb - 32); g.lineTo(fx2 - 5, yb - 34); g.stroke(); } }   /* Leo vai da man */
+      if (fase(t, .3, 3) < 1){ g.strokeStyle = 'rgba(247,212,182,.9)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(lerp(W * .3, W * .7, fase(t, .5, 3)) + 4, yb - 32); g.lineTo(fx2 - 5, yb - 34); g.stroke(); }
+      /* fai frío: bafo no aire */
+      for (let k = 0; k < 3; k++){ const ph = (t * .9 + k / 3) % 1; g.fillStyle = `rgba(255,255,255,${.4 * (1 - ph) * al})`; g.beginPath(); g.arc(fx2 + 9 + ph * 10, yb - 52 - ph * 8, 1.5 + ph * 3, 0, 7); g.fill(); } }   /* Leo vai da man */
     h.coche(car, yb + 6, 74, '#6a8aa8', {rodas: car * .25});
     { const ab = fase(t, 2.4, 2.7) * (1 - fase(t, 3.5, 3.75)); if (ab > 0){ const dx = car - 74 * .28, dy = yb + 6 - 74 * .4 + 2; g.fillStyle = '#2a3440'; g.fillRect(dx, dy, 74 * .25, 74 * .3); g.fillStyle = h.lgr(0, dy, 0, dy + 22, [[0, '#8aa8c8'], [1, '#4a6a88']]); g.fillRect(dx - 74 * .22 * ab, dy, 74 * .22 * ab, 74 * .3); } }   /* porta de atrás aberta */
     h.globo('Iris, marchamos! Son as 8:30!', W * .42, yb - 128, '#fff', fase(t, .6, .9) * (1 - fase(t, 3.6, 3.9)));
     return ['Ás 8:30 en punto!', 'Ao cole e á gardería', 'rgba(255,224,180,.10)', [W * .5, yb - 40]]; },
   3: h => { const {g, W, H, t} = h, yb = H * .82;   /* Atenea gatea ata o xardín levando o peluche e arrastrando a bolsa da merenda; senta e merenda */
-    h.ceo('dia', yb - 50); h.montes(yb - 50, [['#a8c8d8', 18, 4], ['#8ab890', 10, 1]]);
+    h.ceo('dia', yb - 50);
+    /* tarde de decembro: o sol xa vai baixo e tinxe o ceo de dourado */
+    g.fillStyle = h.lgr(0, 0, 0, yb - 40, [[0, 'rgba(255,190,120,0)'], [.6, 'rgba(255,190,120,.18)'], [1, 'rgba(255,160,100,.32)']]); g.fillRect(0, 0, W, yb - 40);
+    h.montes(yb - 50, [['#b8b8c8', 18, 4], ['#8aa880', 10, 1]]);
     h.fachada(-6, yb - 30, W * .42, 84, {cor: '#fff2d8', tellado: '#e8584a', fiestras: [[8, 14, 18, 16, 'contras'], [44, 14, 18, 16, 'contras']], contras: '#5ab0ff', porta: [30, 16, 30, '#ff8ab0'], rotulo: [10, -20, 58, 'GARDERÍA', '#e8584a']});
     /* debuxos dos nenos nas fiestras */
     for (const [dx, c] of [[12, '#ffd23a'], [48, '#ff8ab0']]){ g.fillStyle = c; g.beginPath(); g.arc(-6 + dx + 4, yb - 30 - 84 + 20, 2.4, 0, 7); g.fill(); }
+    /* Nadal na gardería: grilanda de luces no beirado, coroa na porta e estreliñas de papel nas fiestras */
+    { const y0 = yb - 116; for (let x = -4, i = 0; x < W * .42 - 8; x += 7, i++){ const y = y0 + Math.abs(Math.sin(x / 14)) * 3, on = ((t * 3 | 0) + i) % 3; g.fillStyle = '#2a7a3a'; g.fillRect(x, y - .6, 7, 1); g.fillStyle = on ? ['#ff4a3a', '#ffd34d', '#5fd8ff', '#ff7ad0'][i % 4] : '#667'; g.beginPath(); g.arc(x + 3.5, y + 1.6, 1.4, 0, 7); g.fill(); if (on){ g.fillStyle = 'rgba(255,240,180,.25)'; g.beginPath(); g.arc(x + 3.5, y + 1.6, 3.2, 0, 7); g.fill(); } }
+      g.strokeStyle = '#2a7a3a'; g.lineWidth = 3; g.beginPath(); g.arc(-6 + 30 + 8, yb - 30 - 22, 4.2, 0, 7); g.stroke(); g.fillStyle = '#e8303a'; g.fillRect(-6 + 30 + 6.5, yb - 30 - 18.5, 3, 2.4);
+      for (const dx of [12, 48]){ const sx = -6 + dx + 13, sy = yb - 114 + 18 + Math.sin(t * 2 + dx) * .6; g.fillStyle = '#fff6a0'; g.beginPath(); for (let k = 0; k < 10; k++){ const a = k / 10 * 6.283 - Math.PI / 2, r = k % 2 ? 1.3 : 3; g.lineTo(sx + Math.cos(a) * r, sy + Math.sin(a) * r); } g.fill(); } }
     /* tobogán e varanda de madeira */
     g.fillStyle = '#5ab0ff'; g.beginPath(); g.moveTo(W * .5, yb - 50); g.lineTo(W * .66, yb - 26); g.lineTo(W * .7, yb - 26); g.lineTo(W * .54, yb - 52); g.closePath(); g.fill(); g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.moveTo(W * .51, yb - 50); g.lineTo(W * .66, yb - 27.5); g.lineTo(W * .675, yb - 27.5); g.lineTo(W * .525, yb - 51); g.fill();
     g.fillStyle = '#ffd23a'; g.fillRect(W * .46, yb - 56, 3, 30); g.fillRect(W * .52, yb - 56, 3, 30); g.fillStyle = '#ff6a5a'; g.fillRect(W * .45, yb - 58, 12, 3); for (let k = 0; k < 4; k++){ g.fillStyle = '#e8a83a'; g.fillRect(W * .46, yb - 50 + k * 6, 9, 1.4); }
     for (let x = W * .36; x < W; x += 8){ g.fillStyle = h.lgr(x, 0, x + 5, 0, [[0, '#f6d27a'], [1, '#d8a84a']]); g.fillRect(x, yb - 46, 5, 20); g.beginPath(); g.moveTo(x, yb - 46); g.lineTo(x + 2.5, yb - 50); g.lineTo(x + 5, yb - 46); g.fill(); } g.fillStyle = '#c8943a'; g.fillRect(W * .36, yb - 40, W, 2.5);
     h.arbore(W * .86, yb - 26, 1.05, '#3e8a3e');
+    /* ristra de luces ao longo da varanda */
+    for (let x = W * .36 + 2, i = 0; x < W; x += 8, i++){ const on = ((t * 2.5 | 0) + i) % 3; g.fillStyle = on ? ['#ff4a3a', '#ffd34d', '#5fd8ff', '#7ae08a'][i % 4] : '#776'; g.fillRect(x + 1.5, yb - 45 + (i % 2), 2, 2); }
     h.chan('herba', yb - 26);
     /* areeiro con balde e pa */
     g.fillStyle = '#e8d29a'; g.beginPath(); g.ellipse(W * .8, yb + 6, 22, 5, 0, 0, 7); g.fill(); g.fillStyle = '#ff6a5a'; g.fillRect(W * .76, yb + 1, 5, 5); g.fillStyle = '#5ab0ff'; g.fillRect(W * .84, yb, 1.2, 6); g.fillRect(W * .835, yb + 5, 3, 1.6);
+    /* Iris chega pola portiña da varanda para buscala */
+    { const ik = fase(t, 3.1, 4.6); if (ik > 0){ const ix = lerp(W + 30, W * .64, eo(ik)), anda = ik < 1;
+      g.fillStyle = 'rgba(60,40,20,.18)'; g.beginPath(); g.ellipse(ix - 16, yb + 1, 22, 3, 0, 0, 7); g.fill();
+      if (anda) h.camina('iris', ix, yb, 50, -1); else h.pj('iris', ix, yb, 50, {expr: 'risa', pose: 'victoria'});
+      h.globo('Ai, miña nena! Que ben!', ix, yb - 72, '#fff', fase(t, 4.4, 4.7)); } }
     const ax = lerp(-24, W * .4, eo(fase(t, 0, 2.2))), andando = t < 2.2, bote = andando ? Math.abs(Math.sin(t * 10)) * 2 : t > 3.2 ? Math.abs(Math.sin(t * 5)) * 3 : 0;
     /* bolsa da merenda: vai arrastrada pola asa detrás dela e, ao chegar, queda no chan e ábrese */
     const mx = andando ? ax - 15 : W * .4 - 15, my = yb - .5;
@@ -238,20 +311,36 @@ const ESC = {
     if (t > 3){ const gk = fase(t, 3, 3.4); g.fillStyle = '#d8a050'; g.beginPath(); g.arc(mx + 1, my - 12 - gk * 8, 3, 0, 7); g.fill(); g.fillStyle = '#8a5a2a'; for (const [dx, dy] of [[-1, -1], [1, 0], [0, 1]]){ g.fillRect(mx + 1 + dx, my - 12 - gk * 8 + dy, .9, .9); } if (gk >= 1) h.brillo(mx + 1, my - 20, 8, .8); }
     /* o peluche: na man dela mentres gatea; ao chegar, séntao ao seu carón */
     const pk = fase(t, 2.25, 2.7), px = lerp(ax + 9, W * .4 + 18, eio(pk)), py = lerp(yb - 10, yb, eio(pk)) - Math.sin(pk * Math.PI) * 8;
+    g.fillStyle = 'rgba(60,40,20,.2)'; g.beginPath(); g.ellipse(ax - 12, yb + 1, 18, 2.6, 0, 0, 7); g.fill();   /* sombra longa do sol da tarde */
     h.pj('atenea', ax, yb, 64, {expr: 'risa', fr: Math.floor(t * (andando ? 8 : 4)) % 4, pose: t > 3.2 ? 'victoria' : null, salto: bote});
     h.osinho(px, py, andando ? .75 : .85);
-    for (let k = 0; k < 4; k++){ const bx = W * (.15 + k * .24) + Math.sin(t * 1.3 + k) * 18, by = yb - 70 - Math.sin(t * 2 + k * 2) * 14, a = Math.abs(Math.sin(t * 14 + k));
-      g.fillStyle = ['#ff8a5a', '#ffd23a', '#8ab8ff', '#ff8ad8'][k]; g.beginPath(); g.ellipse(bx - 2.2, by, 3, 3 * a + .5, -.3, 0, 7); g.ellipse(bx + 2.2, by, 3, 3 * a + .5, .3, 0, 7); g.fill(); g.fillStyle = '#2a1a12'; g.fillRect(bx - .3, by - 2, .6, 4); }
-    h.globo('Agugú! Xardín!', W * .4, yb - 68, '#fff', fase(t, 2.6, 2.9));
+    /* follas secas de decembro que levan o vento */
+    for (let k = 0; k < 7; k++){ const ph = (t * (.16 + k * .02) + k * .14) % 1, lx = W * (1.05 - ph * 1.2) + Math.sin(t * 2 + k) * 10, ly = yb - 90 + ph * 96 + Math.sin(t * 3 + k * 2) * 6, ro = t * (2 + k % 3) + k;
+      g.save(); g.translate(lx, ly); g.rotate(ro); g.scale(1, Math.abs(Math.sin(ro)) * .8 + .2); g.fillStyle = ['#d8843a', '#c8602a', '#e8b84a', '#a8502a'][k % 4]; g.beginPath(); g.ellipse(0, 0, 3, 1.6, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(80,40,10,.5)'; g.fillRect(-3, -.2, 6, .4); g.restore(); }
+    h.globo('Agugú! Xardín!', W * .4, yb - 68, '#fff', fase(t, 2.6, 2.9) * (1 - fase(t, 4.1, 4.3)));
     return ['Atenea xa está no xardín!', 'Co peluche e a merenda', 'rgba(255,240,200,.08)', [W * .42, yb - 30]]; },
   4: h => { const {g, W, H, t} = h, yb = H * .8;   /* Guillermo leva os últimos sacos de xeo da furgoneta ao arcón do bar do peirao */
-    h.ceo('dia', yb - 70); h.montes(yb - 70, [['#9ab4c8', 20, 6], ['#6a9070', 12, 2]]); h.mar(yb - 70, yb - 34);
+    h.ceo('tarde', yb - 70); h.montes(yb - 70, [['#9ab4c8', 20, 6], ['#6a9070', 12, 2]]); h.mar(yb - 70, yb - 34);
+    /* tarde de inverno sobre a ría: o sol baixa, tinxe o ceo e deixa un camiño de escintilas na auga */
+    g.fillStyle = h.lgr(0, 0, 0, yb - 70, [[0, 'rgba(255,170,120,0)'], [.6, 'rgba(255,170,120,.08)'], [1, 'rgba(255,140,90,.25)']]); g.fillRect(0, 0, W, yb - 70);
+    { const sx = W * .22;
+      for (let k = 0; k < 14; k++){ const y = yb - 68 + k * 2.4, w = 6 + k * 1.6 + Math.sin(t * 3 + k) * 3; g.fillStyle = `rgba(255,220,150,${.6 - k * .035})`; g.fillRect(sx - w / 2 + Math.sin(t * 2 + k * 1.3) * 2, y, w, .9); } }
+    /* unha dorna que abanea */
+    { const dx = W * .5 + Math.sin(t * .4) * 6, dy = yb - 46 + Math.sin(t * 1.6) * .8; g.save(); g.translate(dx, dy); g.rotate(Math.sin(t * 1.6) * .05); g.fillStyle = '#c8402a'; g.beginPath(); g.moveTo(-10, -2); g.lineTo(10, -2); g.lineTo(7, 2); g.lineTo(-7, 2); g.fill(); g.fillStyle = '#f4efe4'; g.fillRect(-10, -3, 20, 1.2); g.strokeStyle = '#4a3020'; g.lineWidth = .7; g.beginPath(); g.moveTo(0, -3); g.lineTo(0, -16); g.stroke(); g.fillStyle = '#f0e0c0'; g.beginPath(); g.moveTo(.5, -15); g.lineTo(7, -5); g.lineTo(.5, -5); g.fill(); g.restore(); }
     for (let k = 0; k < 3; k++){ const bx = W * (.06 + k * .2) + Math.sin(t + k) * 1.5, by = yb - 56 + k % 2 * 6; g.fillStyle = '#5a4030'; g.fillRect(bx, by, 26, 2); for (let x = bx + 2; x < bx + 26; x += 5) g.fillRect(x, by + 2, .8, 6); }   /* bateas */
     for (let k = 0; k < 3; k++){ const gx = (t * 18 + k * 70) % (W + 40) - 20, gy = yb - 110 + Math.sin(t * 3 + k) * 6; g.strokeStyle = '#ffffff'; g.lineWidth = 1; g.beginPath(); g.moveTo(gx - 5, gy); g.quadraticCurveTo(gx - 2.5, gy - 3 + Math.sin(t * 9 + k) * 1.5, gx, gy); g.quadraticCurveTo(gx + 2.5, gy - 3 + Math.sin(t * 9 + k) * 1.5, gx + 5, gy); g.stroke(); }
     /* o bar do peirao (inventado), coa súa terraza */
     const bx0 = W * .6; h.fachada(bx0, yb - 34, W * .44, 62, {cor: '#f4efe4', tellado: '#2e6a9a', fiestras: [[46, 16, 18, 14]], porta: [10, 18, 30, '#2e6a9a'], rotulo: [4, 4, 62, 'BAR O PEIRAO', '#2e6a9a']});
     h.chan('lousa', yb - 34);
+    /* Nadal no bar: grilanda de luces no beirado, coroa na porta e a fiestra acesa */
+    { const top = yb - 96; g.fillStyle = 'rgba(255,200,110,.38)'; g.fillRect(bx0 + 47, top + 17, 16, 12);
+      for (let x = bx0 + 2, i = 0; x < W; x += 6, i++){ const y = top + 2 + Math.abs(Math.sin((x - bx0) / 12)) * 3, on = ((t * 3 | 0) + i) % 3; g.fillStyle = on ? ['#ff4a3a', '#ffd34d', '#5fd8ff', '#7ae08a'][i % 4] : '#667'; g.beginPath(); g.arc(x, y, 1.3, 0, 7); g.fill(); if (on){ g.fillStyle = 'rgba(255,240,180,.28)'; g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill(); } }
+      g.strokeStyle = '#2a7a3a'; g.lineWidth = 2.6; g.beginPath(); g.arc(bx0 + 19, yb - 58, 3.8, 0, 7); g.stroke(); g.fillStyle = '#e8303a'; g.fillRect(bx0 + 17.8, yb - 55, 2.6, 2.2);
+      /* farol do peirao con luces */
+      g.fillStyle = '#3a3a42'; g.fillRect(W * .5, yb - 74, 1.6, 40); g.fillStyle = '#ffe6a0'; g.fillRect(W * .5 - 1.5, yb - 78, 4.6, 4); g.fillStyle = 'rgba(255,220,140,.25)'; g.beginPath(); g.arc(W * .5 + .8, yb - 76, 8, 0, 7); g.fill(); }
     g.fillStyle = '#3a3a42'; g.fillRect(W * .06 - 3, yb - 42, 6, 8); g.beginPath(); g.arc(W * .06, yb - 42, 3, Math.PI, 0); g.fill();   /* noray */
+    /* gaivota pousada no noray, que mira arredor */
+    { const gx = W * .06, gy = yb - 45, l = Math.sin(t * .9) > 0 ? 1 : -1; g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(gx, gy - 3, 4, 2.6, 0, 0, 7); g.fill(); g.beginPath(); g.arc(gx + 3 * l, gy - 6, 1.8, 0, 7); g.fill(); g.fillStyle = '#9aa4b0'; g.beginPath(); g.ellipse(gx - l, gy - 3.5, 3, 1.4, 0, 0, 7); g.fill(); g.fillStyle = '#ffb030'; g.fillRect(gx + 4.5 * l - (l < 0 ? 1.6 : 0), gy - 6.2, 1.6, .8); g.fillStyle = '#ffb030'; g.fillRect(gx - 1, gy - .6, .6, 1.4); g.fillRect(gx + 1, gy - .6, .6, 1.4); }
     /* arcón do xeo á porta do bar: tampa aberta mentres Guillermo descarga */
     const ax2 = W * .84, aw = 30, ah = 16, abre = fase(t, 1.8, 2.1) * (1 - fase(t, 4, 4.4)), dentro = Math.min(3, Math.floor(fase(t, 1.9, 3.75) * 3 + (t >= 3.75 ? 1 : 0)));
     g.fillStyle = 'rgba(0,0,0,.28)'; g.beginPath(); g.ellipse(ax2, yb, aw * .6, 2.4, 0, 0, 7); g.fill();
@@ -263,6 +352,9 @@ const ESC = {
     /* a furgoneta chega e abre a porta lateral: dentro quedan os sacos que faltan */
     const fx = lerp(-80, W * .28, eo(fase(t, 0, 1.7))); h.furgo(fx, yb, 88, '#b0b4bc', {rotulo: 'XEOS'});
     if (t > 1.7){ const dx = fx - 88 * .08, dw = 88 * .22, dh = 88 * .32; g.fillStyle = '#2a2a30'; g.fillRect(dx, yb - 88 * .1 - dh, dw, dh); for (let k = 0; k < 3 - dentro; k++) h.saco(dx + 6 + (k % 2) * 8, yb - 88 * .1 - 6 - Math.floor(k / 2) * 9, .6); g.strokeStyle = 'rgba(0,0,0,.5)'; g.lineWidth = .6; g.strokeRect(dx, yb - 88 * .1 - dh, dw, dh); }
+    /* o xeo pinga: charquiño baixo a porta da furgoneta, con brillo */
+    if (t > 1.7){ const pw = 6 + fase(t, 1.7, 5) * 8; g.fillStyle = 'rgba(160,210,240,.5)'; g.beginPath(); g.ellipse(fx - 88 * .08 + 88 * .11, yb + 1.5, pw, 1.6, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(fx - 88 * .08 + 88 * .11 - pw * .4, yb + 1, 2, .6);
+      const ph = (t * 1.4) % 1; g.fillStyle = 'rgba(160,210,240,.8)'; g.fillRect(fx - 88 * .08 + 88 * .11, yb - 88 * .1 + ph * (88 * .1), .8, 1.4); }
     /* Guillermo: tres viaxes da furgoneta ao arcón, co saco en brazos */
     const xv = fx + 6, xa = ax2 - aw / 2 - 8; let gx = xv, dir = 1, leva = false, quieto = true;
     if (t > 1.8 && t < 3.75){ const k = (t - 1.9) / .62, i = Math.floor(k), p = k - i; if (t < 1.9){ gx = xv; } else if (p < .5){ gx = lerp(xv, xa, p / .5); dir = 1; leva = true; quieto = false; } else if (i < 2){ gx = lerp(xa, xv, (p - .5) / .5); dir = -1; quieto = false; } else { gx = xa; leva = true; } }
@@ -270,6 +362,8 @@ const ESC = {
     if (t > 1.8){ if (quieto) h.pj('guillermo', gx, yb, 58, {pose: t > 3.9 ? 'victoria' : null, expr: t > 3.9 ? 'risa' : null}); else h.camina('guillermo', gx, yb, 58, dir);
       if (leva) h.saco(gx + dir * 7, yb - 28, .8); }
     if (t > 3.8) h.brillo(ax2, yb - ah - 6, 14, .9);
+    /* escintilas de xeo arredor do saco que leva */
+    if (leva) for (let k = 0; k < 3; k++){ const a = t * 6 + k * 2.1; g.fillStyle = `rgba(220,245,255,${.5 + .5 * Math.sin(t * 9 + k)})`; g.fillRect(gx + dir * 7 + Math.cos(a) * 7, yb - 30 + Math.sin(a) * 5, 1.2, 1.2); }
     h.globo('Todo repartido! E agora… á cea!', W * .6, yb - 72, '#fff', fase(t, 3.9, 4.2));
     return ['Todo o xeo repartido!', 'Chegará a tempo á cea?', 'rgba(190,220,255,.08)', [W * .62, yb - 30]]; },
   5: h => { const {g, W, H, t} = h, yb = H * .8;   /* Aurita, Moncha e Patrucha chegan coas centolas á casa de Aurita, en Orégano (Castrelo) */
@@ -282,8 +376,28 @@ const ESC = {
     h.fachada(-4, yb - 10, W * .64, 98, {cor: '#cfc6b2', tellado: '#a8452e', pedra: 1, fiestras: [[10, 14, 16, 15, 'contras'], [52, 14, 16, 15, 'balcon'], [10, 52, 15, 15, 'contras']], porta: [62, 24, 34, '#6a3a22'], contras: '#5a3a22'});
     h.placa(W * .64 - 62, yb - 84, 'RÚA', 'ORÉGANO');
     g.fillStyle = '#c84a6a'; for (let k = 0; k < 7; k++){ g.beginPath(); g.arc(14 + k * 3.4, yb - 10 - 98 + 30 + Math.sin(k) * 1.2, 1.6, 0, 7); g.fill(); }   /* xeranios no balcón */
+    /* fume da cheminea: alguén xa puxo a pota ao lume */
+    for (let k = 0; k < 5; k++){ const ph = (t * .35 + k / 5) % 1; g.fillStyle = `rgba(235,235,240,${.55 * (1 - ph)})`; g.beginPath(); g.arc(W * .5 + 4 + ph * 14 + Math.sin(t + k) * 2, yb - 118 - ph * 34, 3 + ph * 7, 0, 7); g.fill(); }
+    g.fillStyle = '#8a7a68'; g.fillRect(W * .5, yb - 122, 8, 14); g.fillStyle = '#6a5a4a'; g.fillRect(W * .5 - 1, yb - 123, 10, 2.4);
+    /* Nadal na casa: coroa na porta e luces no balcón */
+    g.strokeStyle = '#2a7a3a'; g.lineWidth = 3; g.beginPath(); g.arc(-4 + 62 + 12, yb - 34, 4.4, 0, 7); g.stroke(); g.fillStyle = '#e8303a'; g.fillRect(-4 + 62 + 10.6, yb - 30.5, 2.8, 2.4);
+    for (let k = 0; k < 9; k++){ const on = ((t * 3 | 0) + k) % 3, x = -4 + 48 + k * 3.2, y = yb - 108 + 31 + Math.sin(k * .8) * 1; g.fillStyle = on ? ['#ff4a3a', '#ffd34d', '#5fd8ff'][k % 3] : '#667'; g.beginPath(); g.arc(x, y, 1.1, 0, 7); g.fill(); }
+    /* hórreo de pedra detrás do muro, coa cruz e o pináculo */
+    { const hx = W * .8, hb = yb - 22, hw = 44, hh = 20, py = hb - 12; g.fillStyle = '#a8a294'; for (const dx of [-16, 0, 16]){ g.fillRect(hx + dx - 2, py, 4, 12); g.fillStyle = '#c8c2b4'; g.fillRect(hx + dx - 4, py - 1.6, 8, 2); g.fillStyle = '#a8a294'; }
+      g.fillStyle = '#d8d2c2'; g.fillRect(hx - hw / 2, py - 2.5, hw, 2.5); g.fillStyle = h.lgr(hx - hw / 2, 0, hx + hw / 2, 0, [[0, '#c8c0ae'], [1, '#a8a090']]); g.fillRect(hx - hw / 2 + 1, py - 2.5 - hh, hw - 2, hh);
+      g.fillStyle = 'rgba(60,50,40,.55)'; for (let x = hx - hw / 2 + 5; x < hx + hw / 2 - 3; x += 4) g.fillRect(x, py - hh, 1.4, hh - 5);
+      g.fillStyle = '#9a4a32'; g.beginPath(); g.moveTo(hx - hw / 2 - 3, py - 2.5 - hh); g.lineTo(hx, py - 2.5 - hh - 9); g.lineTo(hx + hw / 2 + 3, py - 2.5 - hh); g.closePath(); g.fill(); g.fillStyle = '#7a3a28'; g.fillRect(hx - hw / 2 - 3, py - 3.5 - hh, hw + 6, 1.4);
+      g.fillStyle = '#c8c2b4'; g.fillRect(hx - hw / 2 - 1, py - hh - 15, 2, 7); g.fillRect(hx - hw / 2 - 3, py - hh - 13, 6, 1.6); g.fillRect(hx + hw / 2 - 1, py - hh - 16, 2.4, 8); g.beginPath(); g.arc(hx + hw / 2 + .2, py - hh - 16.5, 1.6, 0, 7); g.fill(); }
+    /* ao final pasa a patrulla pola estrada de atrás… e non as ve */
+    { const pk = fase(t, 1.5, 3.7); if (pk > 0 && pk < 1){ g.save(); g.beginPath(); g.rect(W * .63, 0, W, H); g.clip(); const px = lerp(W + 40, W * .55, pk); h.coche(px, yb - 15, 46, '#f4f4f0', {rodas: px * .3, flip: true});
+        g.fillStyle = '#1e5ab8'; g.fillRect(px - 12, yb - 26, 24, 2.4); const on = (t * 8 | 0) % 2; g.fillStyle = on ? '#3a7aff' : '#ff3a3a'; g.fillRect(px - 4, yb - 36, 8, 2.6); g.fillStyle = on ? 'rgba(58,122,255,.3)' : 'rgba(255,58,58,.3)'; g.beginPath(); g.arc(px, yb - 35, 8, 0, 7); g.fill(); g.restore(); } }
     g.fillStyle = '#7a7468'; g.fillRect(W * .6, yb - 22, W * .45, 12); g.strokeStyle = 'rgba(30,26,20,.5)'; g.lineWidth = .5; for (let x = W * .6; x < W; x += 8){ g.beginPath(); g.moveTo(x, yb - 22); g.lineTo(x, yb - 16); g.stroke(); }
     h.chan('lousa', yb - 10);
+    /* gato pousado no muro, que move o rabo e mira cando pasa a patrulla */
+    { const cx2 = W * .6, cy2 = yb - 22, mira = t > 1.8 && t < 3.6 ? 1 : 0; g.fillStyle = '#3a3036'; g.beginPath(); g.ellipse(cx2, cy2 - 3.5, 4, 3.5, 0, 0, 7); g.fill(); g.beginPath(); g.arc(cx2 - 3 + mira * 1.5, cy2 - 8, 2.6, 0, 7); g.fill();
+      g.beginPath(); g.moveTo(cx2 - 5 + mira * 1.5, cy2 - 10); g.lineTo(cx2 - 4.4 + mira * 1.5, cy2 - 12.5); g.lineTo(cx2 - 3.2 + mira * 1.5, cy2 - 10.3); g.fill(); g.beginPath(); g.moveTo(cx2 - 2.6 + mira * 1.5, cy2 - 10.3); g.lineTo(cx2 - 1.6 + mira * 1.5, cy2 - 12.5); g.lineTo(cx2 - 1 + mira * 1.5, cy2 - 10); g.fill();
+      g.fillStyle = '#c8e85a'; g.fillRect(cx2 - 4 + mira * 2, cy2 - 8.6, .8, .8); g.fillRect(cx2 - 2.4 + mira * 2, cy2 - 8.6, .8, .8);
+      g.strokeStyle = '#3a3036'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(cx2 + 3.5, cy2 - 1.5); g.quadraticCurveTo(cx2 + 7, cy2 + 2 + Math.sin(t * 3) * 2, cx2 + 6 + Math.sin(t * 3) * 2, cy2 + 6); g.stroke(); }
     const cx = lerp(-80, W * .22, eo(fase(t, 0, 1.7))), sx = W * .22 + 8, vel = 105, sai = (id, x1, t0, o) => t > t0 ? h.anda(id, sx, x1, yb - 9, 56, t0, t0 + (x1 - sx) / vel, o) : null;
     sai('patrucha', W * .88, 1.8); const auX = sai('aurita', W * .68, 2.15, {pose: t > 3.2 ? 'victoria' : null, expr: t > 3.2 ? 'risa' : null}); sai('moncha', W * .48, 2.5);
     h.coche(cx, yb + 6, 78, '#1c1e24', {rodas: cx * .25});
@@ -293,6 +407,7 @@ const ESC = {
         g.fillStyle = '#ff9a7a'; for (let p = 0; p < 4; p++) g.fillRect(x - 2.5 + p * 1.6, y - 2, .7, .7); g.strokeStyle = '#c8301a'; g.lineWidth = .9; for (const s of [-1, 1]){ g.beginPath(); g.moveTo(x + s * 3.5, y - .5); g.quadraticCurveTo(x + s * 6, y - 3, x + s * 5, y - 5); g.stroke(); } }
       g.strokeStyle = '#a8482a'; g.lineWidth = .8; for (const k of [0, 1]){ const ab = Math.sin(t * 3 + k) * 2; g.beginPath(); g.moveTo(bx + 10 + k * 2, by - 3); g.quadraticCurveTo(bx + 16 + k * 3, by - 16, bx + 24 + k * 4 + ab, by - 20 + k * 3); g.stroke(); }   /* as antenas da lagosta, asomando */
       if (lev >= 1) h.brillo(bx, by - 6, 13, .9); }
+    h.globo('Shhh! A patrulla!', W * .5, yb - 80, '#fff', fase(t, 2.1, 2.4) * (1 - fase(t, 3.1, 3.3)));
     h.globo('Centolas… e lagosta!', W * .68, yb - 86, '#fff', fase(t, 3.4, 3.7));
     return ['Centolas na casa!', 'De volta en Castrelo, en Orégano', 'rgba(255,230,190,.06)', [W * .62, yb - 40]]; },
   6: h => { const {g, W, H, t} = h, yb = H * .8;   /* Sofía fai a maleta: a roupa sae do armario, o peluche da cama e o libro do andel; senta enriba para pechala e chega Isidro */
@@ -303,6 +418,13 @@ const ESC = {
     const fx0 = W * .3; h.rr(fx0, H * .1, W * .26, H * .2, 2, '#ffffff', 'rgba(0,0,0,.15)'); g.fillStyle = h.lgr(0, H * .11, 0, H * .29, [[0, '#7ab8f0'], [1, '#d8ecff']]); g.fillRect(fx0 + 2, H * .11, W * .26 - 4, H * .18); g.strokeStyle = '#ffffff'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(fx0 + W * .13, H * .11); g.lineTo(fx0 + W * .13, H * .29); g.stroke();
     g.fillStyle = '#ff9ac8'; for (const cx of [fx0 - 5, fx0 + W * .26 - 1]){ g.beginPath(); g.moveTo(cx, H * .09); g.lineTo(cx + 6, H * .09); g.quadraticCurveTo(cx + 3 + Math.sin(t) * .6, H * .2, cx + 6, H * .32); g.lineTo(cx, H * .32); g.fill(); }
     g.fillStyle = '#d8c8b0'; g.fillRect(fx0 - 7, H * .085, W * .26 + 14, 2);
+    /* coma no xogo: grilanda de luces no teito, o farolillo azul coas chaves e a tarxeta de Nadal no andel */
+    { g.strokeStyle = '#2a6a3a'; g.lineWidth = 1; g.beginPath(); for (let x = 0; x <= W; x += 3) g.lineTo(x, H * .03 + Math.abs(Math.sin(x / 22)) * 6); g.stroke();
+      for (let x = 10, i = 0; x < W; x += 18, i++){ const y = H * .03 + Math.abs(Math.sin(x / 22)) * 6 + 2, on = ((t * 2.5 | 0) + i) % 3; g.fillStyle = on ? ['#ff4a3a', '#ffd34d', '#5fd8ff', '#ff7ad0', '#7ae08a'][i % 5] : '#888'; g.beginPath(); g.ellipse(x, y, 1.6, 2.2, 0, 0, 7); g.fill(); if (on){ g.fillStyle = 'rgba(255,240,190,.3)'; g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill(); } }
+      const bal = Math.sin(t * .8) * 2, fx = W * .17 + bal, fy = H * .2; g.fillStyle = '#9a9ea8'; g.fillRect(W * .17, 0, 1, fy - 12); g.fillStyle = '#8ad8e8'; g.beginPath(); g.ellipse(fx, fy, 14, 12, 0, 0, 7); g.fill();
+      g.strokeStyle = '#6ab8d0'; g.lineWidth = .8; for (const k of [-.6, -.2, .2, .6]){ g.beginPath(); g.ellipse(fx, fy, 14 * Math.abs(k), 12, 0, 0, 7); g.stroke(); } g.fillStyle = 'rgba(255,255,255,.45)'; g.beginPath(); g.ellipse(fx - 5, fy - 4, 4, 3, 0, 0, 7); g.fill();
+      g.fillStyle = '#e8e8e8'; g.fillRect(fx - 3, fy - 13, 6, 2); g.fillRect(fx - 3, fy + 11, 6, 2); for (const [dx, l] of [[9, 12], [12, 19]]){ const kx = fx + dx + Math.sin(t * 1.3 + l); g.fillStyle = '#9a9ea8'; g.fillRect(fx + dx, fy, .7, l); g.fillStyle = '#e8c060'; g.fillRect(kx - 1.5, fy + l, 3, 3); g.fillRect(kx - .5, fy + l + 3, 1, 3); }
+      g.fillStyle = '#ffffff'; g.fillRect(W * .86, H * .2 - 13, 12, 13); g.fillStyle = '#e8f4ff'; g.fillRect(W * .86 + 1, H * .2 - 12, 10, 11); g.fillStyle = '#3a8a4a'; g.beginPath(); g.moveTo(W * .86 + 6, H * .2 - 11); g.lineTo(W * .86 + 9.5, H * .2 - 4); g.lineTo(W * .86 + 2.5, H * .2 - 4); g.fill(); g.fillStyle = '#ffd23a'; g.fillRect(W * .86 + 5.4, H * .2 - 12, 1.4, 1.4); }
     /* armario á esquerda, coa porta aberta */
     const ar = W * .02, aw = W * .22, ah2 = 92; h.rr(ar, yb - 10 - ah2, aw, ah2, 2, h.lgr(ar, 0, ar + aw, 0, [[0, '#e8d4b0'], [1, '#c8ac80']]), '#7a5a34', .7);
     g.fillStyle = '#5a3e24'; g.fillRect(ar + 3, yb - 10 - ah2 + 4, aw - 6, ah2 - 8); for (let k = 0; k < 4; k++){ g.fillStyle = ['#ff6a5a', '#5ab0ff', '#7ad86a', '#ffd23a'][k]; g.fillRect(ar + 6 + k * 8, yb - 10 - ah2 + 10, 6, 22 + (k % 2) * 4); } g.fillStyle = '#8a6a44'; g.fillRect(ar + 4, yb - 10 - ah2 + 9, aw - 8, 1.2);
@@ -312,7 +434,13 @@ const ESC = {
     for (let k = 0; k < 6; k++){ g.fillStyle = 'rgba(255,255,255,.4)'; g.beginPath(); g.arc(cb + 12 + k * 9, yb - 20, 1.4, 0, 7); g.fill(); }
     g.fillStyle = '#a8743a'; g.fillRect(W * .6, H * .2, W * .36, 3); const LIB = ['#e8584a', '#5ab0ff', '#ffd23a', '#7ad86a', '#b08aff', '#ff8a5a']; LIB.forEach((c, k) => { if (k === 2 && t > .9) return; g.fillStyle = c; g.fillRect(W * .62 + k * 6, H * .2 - 12 - (k % 2) * 2, 5, 12 + (k % 2) * 2); });
     h.chan('madeira', yb - 10);
-    g.fillStyle = '#f2c8a0'; g.beginPath(); g.ellipse(W * .5, yb + 2, 40, 6, 0, 0, 7); g.fill(); g.strokeStyle = '#e8a878'; g.lineWidth = 1; g.beginPath(); g.ellipse(W * .5, yb + 2, 34, 4.4, 0, 0, 7); g.stroke();   /* alfombra */
+    /* raio de sol da fiestra no chan, con po flotando */
+    { g.save(); g.globalCompositeOperation = 'lighter'; const a = .065 + .02 * Math.sin(t * .7); g.fillStyle = h.lgr(0, H * .3, 0, yb + 6, [[0, `rgba(255,240,200,${a * .5})`], [1, `rgba(255,240,200,${a})`]]); g.beginPath(); g.moveTo(fx0 + 2, H * .29); g.lineTo(fx0 + W * .26 - 2, H * .29); g.lineTo(fx0 + W * .36, yb + 6); g.lineTo(fx0 + W * .06, yb + 6); g.fill();
+      for (let i = 0; i < 18; i++){ const ph = (t * (.03 + (i % 5) * .008) + i * .13) % 1, x = fx0 + W * .04 + ((i * 37) % 100) / 100 * W * .26 + ph * W * .06, y = H * .3 + ph * (yb - H * .3), al = Math.sin(ph * Math.PI) * (.4 + .3 * Math.sin(t * 2 + i)); g.fillStyle = `rgba(255,245,210,${al})`; g.fillRect(x, y, 1.2, 1.2); } g.restore(); }
+    /* a alfombra do león, coma no cuarto do xogo */
+    { const ax = W * .5, ay = yb + 2; for (let a = 0; a < 6.28; a += .14){ g.strokeStyle = (a * 10 | 0) % 2 ? '#3a4a5a' : '#5a6a7a'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(ax + Math.cos(a) * 36, ay + Math.sin(a) * 5.4); g.lineTo(ax + Math.cos(a) * (44 + (a * 7 | 0) % 2 * 3), ay + Math.sin(a) * 7); g.stroke(); }
+      g.fillStyle = '#f2c14e'; g.beginPath(); g.ellipse(ax, ay, 38, 5.8, 0, 0, 7); g.fill(); g.fillStyle = '#f8d878'; g.beginPath(); g.ellipse(ax - 10, ay + 1.5, 9, 2, 0, 0, 7); g.ellipse(ax + 10, ay + 1.5, 9, 2, 0, 0, 7); g.fill();
+      g.fillStyle = '#e8b83a'; g.beginPath(); g.arc(ax - 28, ay - 3, 3.2, 0, 7); g.arc(ax + 28, ay - 3, 3.2, 0, 7); g.fill(); }
     /* a maleta: base e tampa con bisagra atrás (a tampa érguese por detrás e báixase ao pechar) */
     const mx = W * .5, my = yb - 16, mw = 60, pecha = fase(t, 2.45, 2.75), la = 1 - pecha;
     g.fillStyle = 'rgba(30,20,10,.3)'; g.beginPath(); g.ellipse(mx, yb - 1, 34, 3, 0, 0, 7); g.fill();
@@ -338,59 +466,116 @@ const ESC = {
     h.globo('Maleta feita!', mx, my - 64, '#fff', fase(t, 2.9, 3.2) * (1 - fase(t, 4.1, 4.3)));
     h.globo('Imos, que chega mamá!', W * .7, yb - 84, '#fff', fase(t, 4.3, 4.6));
     return ['Maleta feita a tempo!', 'Roupa, peluche e libro', 'rgba(255,230,200,.05)', [mx, my - 20]]; },
-  7: (h, res) => { const {g, W, H, t} = h, yb = H * .82;   /* Iris envía a felicitación co seu móbil (vese en grande nun zoom) mentres os nenos merendan */
-    g.fillStyle = h.lgr(0, 0, 0, yb, [[0, '#f4ecdc'], [1, '#e4d8c2']]); g.fillRect(0, 0, W, yb);
-    g.fillStyle = 'rgba(255,255,255,.5)'; for (let y = yb - 34; y < yb - 8; y += 6) for (let x = (y / 6 % 2) * 6; x < W; x += 12) g.fillRect(x, y, 11, 5);   /* azulexos baixos */
-    h.rr(W * .04, H * .1, W * .3, H * .24, 2, '#ffffff'); g.fillStyle = h.lgr(0, H * .11, 0, H * .33, [[0, '#8ac0f0'], [1, '#e0f0ff']]); g.fillRect(W * .05, H * .11, W * .28, H * .22); g.fillStyle = '#7ab05a'; g.fillRect(W * .05, H * .28, W * .28, H * .05); g.strokeStyle = '#fff'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(W * .19, H * .11); g.lineTo(W * .19, H * .33); g.stroke();
+  7: (h, res) => { const {g, W, H, t} = h, yb = H * .82;   /* Iris envía a felicitación co seu móbil (vese en grande nun zoom) mentres os nenos merendan; ás 18:59, xa anoitecendo, coma na fase */
+    g.fillStyle = h.lgr(0, 0, 0, yb, [[0, '#f4ead6'], [1, '#e0d2b8']]); g.fillRect(0, 0, W, yb);
+    /* azulexos baixos con xunta e brillo */
+    for (let y = yb - 40, j = 0; y < yb - 8; y += 8, j++) for (let x = (j % 2) * 5 - 5; x < W; x += 10){ g.fillStyle = '#f8f4ee'; g.fillRect(x, y, 9, 7); g.fillStyle = 'rgba(160,190,210,.25)'; g.fillRect(x, y + 6, 9, 1); g.fillStyle = 'rgba(255,255,255,.8)'; g.fillRect(x + 1, y + 1, 3, 1); }
+    g.fillStyle = '#c8b898'; g.fillRect(0, yb - 41, W, 1.6);
+    /* fiestra: anoitece sobre os tellados de Cambados, con estrelas e lúa */
+    { const fx = W * .04, fy = H * .1, fw = W * .3, fh = H * .24; h.rr(fx, fy, fw, fh, 2, '#ffffff'); g.save(); g.beginPath(); g.rect(fx + 2, fy + 2, fw - 4, fh - 4); g.clip();
+      g.fillStyle = h.lgr(0, fy, 0, fy + fh, [[0, '#1c2a5a'], [.55, '#6a4a8a'], [.85, '#e88a7a'], [1, '#f8c88a']]); g.fillRect(fx, fy, fw, fh);
+      g.fillStyle = 'rgba(120,110,150,.7)'; for (const [cx, cy, r] of [[.2, .18, 9], [.35, .14, 11], [.7, .2, 10], [.85, .16, 8]]){ g.beginPath(); g.arc(fx + fw * cx + Math.sin(t * .3) * 2, fy + fh * cy, r, 0, 7); g.fill(); }
+      g.fillStyle = 'rgba(255,180,160,.35)'; g.fillRect(fx, fy + fh * .3, fw, 2);
+      g.fillStyle = '#2a2236'; for (const [x, w, hh] of [[0, .22, .3], [.2, .18, .42], [.36, .26, .26], [.6, .2, .38], [.78, .24, .3]]) g.fillRect(fx + x * fw, fy + fh * (1 - hh), w * fw + 1, fh * hh);
+      for (let k = 0; k < 8; k++){ g.fillStyle = (k + (t * .5 | 0)) % 5 ? '#ffd88a' : '#6a5a4a'; g.fillRect(fx + 4 + k * fw * .12, fy + fh * .82 - (k % 3) * 5, 2, 2); }
+      /* chove, coma na fase: pingas que caen e regos no cristal */
+      g.strokeStyle = 'rgba(200,220,255,.55)'; g.lineWidth = .6; for (let k = 0; k < 22; k++){ const ph = (t * 1.6 + k * .137) % 1, x = fx + ((k * 41) % 100) / 100 * fw, y = fy + ph * fh; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 1, y + 4); g.stroke(); }
+      for (let k = 0; k < 6; k++){ const ph = (t * .25 + k * .21) % 1, x = fx + 6 + ((k * 29) % 90) / 100 * fw; g.fillStyle = 'rgba(220,235,255,.6)'; g.beginPath(); g.arc(x, fy + ph * fh, 1.1, 0, 7); g.fill(); g.fillRect(x - .3, fy + ph * fh - 5, .6, 5); }
+      g.restore(); g.strokeStyle = '#ffffff'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(fx + fw / 2, fy); g.lineTo(fx + fw / 2, fy + fh); g.stroke();
+      g.fillStyle = '#e8303a'; for (const cx of [fx - 4, fx + fw - 1]){ g.beginPath(); g.moveTo(cx, fy - 3); g.lineTo(cx + 5, fy - 3); g.quadraticCurveTo(cx + 2.5 + Math.sin(t) * .6, fy + fh * .5, cx + 5, fy + fh + 3); g.lineTo(cx, fy + fh + 3); g.fill(); } }
     h.luces(W * .02, W * .98, H * .05, .6);
-    /* árbore de Nadal acesa */
-    const tx = W * .9, ty = yb - 10; g.fillStyle = '#8a5a30'; g.fillRect(tx - 2, ty - 8, 4, 8); g.fillStyle = '#c8302a'; g.fillRect(tx - 5, ty - 4, 10, 6);
-    for (let k = 0; k < 4; k++){ const w = 16 - k * 3.6, y = ty - 6 - k * 10; g.fillStyle = h.lgr(tx - w, 0, tx + w, 0, [[0, '#2a7a3a'], [1, '#1a5a2a']]); g.beginPath(); g.moveTo(tx - w, y); g.lineTo(tx, y - 15); g.lineTo(tx + w, y); g.closePath(); g.fill(); }
-    for (let k = 0; k < 10; k++){ const a = .5 + .5 * Math.sin(t * 4 + k * 2); g.fillStyle = ['#ffd23a', '#ff5a4a', '#5ac8ff'][k % 3]; g.globalAlpha = .5 + a * .5; g.beginPath(); g.arc(tx + Math.sin(k * 2.4) * (12 - k), ty - 12 - k * 3.4, 1.2, 0, 7); g.fill(); } g.globalAlpha = 1;
-    g.fillStyle = '#ffd23a'; g.beginPath(); for (let k = 0; k < 10; k++){ const r = k % 2 ? 2 : 4.2, a = k * Math.PI / 5 - Math.PI / 2; g.lineTo(tx + Math.cos(a) * r, ty - 52 + Math.sin(a) * r); } g.fill();
+    /* lámpada colgante enriba da mesa, con cono de luz cálida */
+    const mx0 = W * .44, mw = W * .34, lx = mx0 + mw / 2;
+    { g.fillStyle = '#5a5a60'; g.fillRect(lx - .5, 0, 1, H * .3); g.fillStyle = '#2a6a5a'; g.beginPath(); g.moveTo(lx - 12, H * .34); g.lineTo(lx - 5, H * .3); g.lineTo(lx + 5, H * .3); g.lineTo(lx + 12, H * .34); g.closePath(); g.fill(); g.fillStyle = '#fff2c8'; g.beginPath(); g.ellipse(lx, H * .34, 12, 2, 0, 0, 7); g.fill();
+      g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = h.lgr(0, H * .34, 0, yb, [[0, 'rgba(255,220,150,.12)'], [1, 'rgba(255,220,150,0)']]); g.beginPath(); g.moveTo(lx - 12, H * .34); g.lineTo(lx + 12, H * .34); g.lineTo(lx + mw * .75, yb); g.lineTo(lx - mw * .75, yb); g.fill(); g.restore(); }
+    /* árbore de Nadal acesa, con bolas e luces que pestanexan */
+    const tx = W * .92, ty = yb - 10; g.fillStyle = '#8a5a30'; g.fillRect(tx - 2, ty - 8, 4, 8); g.fillStyle = h.lgr(0, ty - 6, 0, ty + 2, [[0, '#d8402a'], [1, '#a82a1a']]); g.fillRect(tx - 6, ty - 5, 12, 7);
+    for (let k = 0; k < 4; k++){ const w = 17 - k * 3.8, y = ty - 6 - k * 10; g.fillStyle = h.lgr(tx - w, 0, tx + w, 0, [[0, '#3a8a4a'], [1, '#1a5a2a']]); g.beginPath(); g.moveTo(tx - w, y); g.lineTo(tx, y - 16); g.lineTo(tx + w, y); g.closePath(); g.fill(); }
+    for (let k = 0; k < 14; k++){ const a = .5 + .5 * Math.sin(t * 4 + k * 2), x = tx + Math.sin(k * 2.4) * (13 - k * .8), y = ty - 10 - k * 2.6; g.fillStyle = ['#ffd23a', '#ff5a4a', '#5ac8ff', '#ff7ad0'][k % 4]; g.globalAlpha = .45 + a * .55; g.beginPath(); g.arc(x, y, k % 3 ? 1.2 : 1.8, 0, 7); g.fill(); if (a > .7){ g.fillStyle = 'rgba(255,240,190,.3)'; g.beginPath(); g.arc(x, y, 3.5, 0, 7); g.fill(); } } g.globalAlpha = 1;
+    { const sp = 1 + .15 * Math.sin(t * 3); g.fillStyle = '#ffd23a'; g.beginPath(); for (let k = 0; k < 10; k++){ const r = (k % 2 ? 2 : 4.4) * sp, a = k * Math.PI / 5 - Math.PI / 2; g.lineTo(tx + Math.cos(a) * r, ty - 56 + Math.sin(a) * r); } g.fill(); g.fillStyle = 'rgba(255,230,120,.25)'; g.beginPath(); g.arc(tx, ty - 56, 9 * sp, 0, 7); g.fill(); }
+    for (const [dx, c] of [[-12, '#5a8ae8'], [9, '#e8584a']]){ h.rr(tx + dx - 4, ty - 4, 9, 7, 1, c, 'rgba(0,0,0,.25)'); g.fillStyle = '#ffd23a'; g.fillRect(tx + dx - .5, ty - 4, 1, 7); }
     h.chan('madeira', yb - 8);
-    /* mesa da merenda: Leo merenda e Atenea na trona */
-    const mx0 = W * .46, mw = W * .32; g.fillStyle = '#8a5a30'; g.fillRect(mx0 + 3, yb - 22, 3, 22); g.fillRect(mx0 + mw - 6, yb - 22, 3, 22);
-    h.pj('leo', mx0 + mw * .3, yb - 4, 52, {expr: 'risa', fr: Math.floor(t * 3) % 4, pose: t > 3 ? 'brazoArriba' : null});
-    g.fillStyle = '#ffffff'; g.fillRect(W * .74 - 8, yb - 34, 2, 34); g.fillRect(W * .74 + 6, yb - 34, 2, 34); g.fillRect(W * .74 - 9, yb - 34, 18, 3);   /* trona */
-    h.pj('atenea', W * .74, yb - 26, 34, {expr: 'risa', fr: Math.floor(t * 3) % 4});
-    h.rr(W * .74 - 10, yb - 30, 20, 3, 1, '#ffffff', 'rgba(0,0,0,.25)');
-    h.rr(mx0, yb - 26, mw, 5, 1, h.lgr(0, yb - 26, 0, yb - 21, [[0, '#d8a870'], [1, '#a8743a']]), '#5a3a1a', .5);
-    g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(mx0 + mw * .3, yb - 27, 6, 1.6, 0, 0, 7); g.fill(); g.fillStyle = '#d8a050'; g.fillRect(mx0 + mw * .3 - 3, yb - 30, 6, 3); g.fillStyle = '#ff8a3a'; g.fillRect(mx0 + mw * .62, yb - 33, 4, 7); g.fillStyle = '#fff'; g.fillRect(mx0 + mw * .62, yb - 33, 4, 1.5);
-    /* Iris co móbil na man */
-    const ix = W * .2; h.pj('iris', ix, yb, 60, {pose: t > 1.8 ? 'victoria' : null, expr: t > 1.8 ? 'risa' : null, fr: Math.floor(t * 4) % 4});
-    const mvx = t > 1.8 ? ix + 9 : ix + 7, mvy = t > 1.8 ? yb - 62 : yb - 30; h.movil(mvx, mvy, 1.3, true);
+    /* mesa da merenda: Leo merenda e Atenea na trona, contentos */
+    g.fillStyle = '#8a5a30'; g.fillRect(mx0 + 3, yb - 24, 3, 24); g.fillRect(mx0 + mw - 6, yb - 24, 3, 24);
+    g.fillStyle = 'rgba(60,40,20,.2)'; g.beginPath(); g.ellipse(lx, yb + 1, mw * .55, 3, 0, 0, 7); g.fill();
+    h.pj('leo', mx0 + mw * .3, yb - 2, 60, {expr: 'risa', fr: Math.floor(t * 3) % 4, pose: t > 2.6 ? 'brazoArriba' : null, salto: t > 2.6 ? Math.abs(Math.sin((t - 2.6) * 5)) * 3 : 0});
+    g.fillStyle = '#ffffff'; g.fillRect(W * .76 - 9, yb - 38, 2, 38); g.fillRect(W * .76 + 7, yb - 38, 2, 38); g.fillRect(W * .76 - 10, yb - 38, 20, 3);   /* trona */
+    h.pj('atenea', W * .76, yb - 29, 40, {expr: 'risa', fr: Math.floor(t * 3) % 4, pose: t > 2.9 ? 'brazoArriba' : null});
+    h.rr(W * .76 - 11, yb - 33, 22, 3.4, 1, '#ffffff', 'rgba(0,0,0,.25)');
+    h.rr(mx0, yb - 28, mw, 5, 1, h.lgr(0, yb - 28, 0, yb - 23, [[0, '#e0b07a'], [1, '#a8743a']]), '#5a3a1a', .5);
+    /* merenda: cunca de leite que fumega, galletas e zume */
+    { const cx = mx0 + mw * .3; g.fillStyle = '#ffffff'; g.fillRect(cx - 4, yb - 34, 8, 6); g.fillStyle = '#e8e0d0'; g.fillRect(cx - 4, yb - 34, 8, 1.4); g.strokeStyle = '#ffffff'; g.lineWidth = 1; g.beginPath(); g.arc(cx + 5, yb - 31, 2, -1.4, 1.4); g.stroke();
+      for (let k = 0; k < 3; k++){ const ph = (t * .6 + k / 3) % 1; g.fillStyle = `rgba(255,255,255,${.5 * (1 - ph)})`; g.beginPath(); g.arc(cx - 1 + Math.sin(t * 2 + k) * 2, yb - 36 - ph * 12, 1.2 + ph * 2, 0, 7); g.fill(); }
+      for (let k = 0; k < 3; k++){ g.fillStyle = '#c8883a'; g.beginPath(); g.arc(mx0 + mw * .5 + k * 5, yb - 29, 2.2, 0, 7); g.fill(); g.fillStyle = '#8a5a2a'; g.fillRect(mx0 + mw * .5 + k * 5 - .5, yb - 30, 1, 1); }
+      g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(mx0 + mw * .8, yb - 36, 5, 8); g.fillStyle = '#ff8a3a'; g.fillRect(mx0 + mw * .8 + .5, yb - 33, 4, 4.6); }
+    /* Iris co móbil na man: envía, e salta de contenta ao chegar as respostas */
+    const ix = W * .2, bote = t > 1.8 ? Math.abs(Math.sin((t - 1.8) * 5)) * 6 * Math.max(0, 1 - (t - 1.8) / 2.2) : 0;
+    g.fillStyle = 'rgba(60,40,20,.22)'; g.beginPath(); g.ellipse(ix, yb + 1, 14, 3, 0, 0, 7); g.fill();
+    h.pj('iris', ix, yb, 74, {pose: t > 1.8 ? 'victoria' : null, expr: t > 1.8 ? 'risa' : null, fr: Math.floor(t * 4) % 4, salto: bote});
+    const mvx = t > 1.8 ? ix + 11 : ix + 9, mvy = (t > 1.8 ? yb - 76 : yb - 37) - bote; h.movil(mvx, mvy, 1.5, true);
+    if (t > .3 && t < 1.3){ g.fillStyle = `rgba(160,255,200,${.6 * Math.sin((t - .3) * Math.PI)})`; g.beginPath(); g.arc(mvx, mvy, 9, 0, 7); g.fill(); }
     /* zoom da pantalla do móbil */
-    const pw = Math.min(W * .5, 104), ph = Math.min(pw * 1.5, H * .44), px = W * .7, py = H * .16;
+    const pw = Math.min(W * .5, 112), ph = Math.min(pw * 1.55, H * .46), px = W * .69, py = H * .14;
     /* lupa sobre o móbil e cola que o une co zoom */
-    g.strokeStyle = '#ffffff'; g.lineWidth = 1.4; g.beginPath(); g.arc(mvx, mvy, 9, 0, 7); g.stroke(); g.strokeStyle = 'rgba(16,16,20,.6)'; g.lineWidth = .6; g.beginPath(); g.arc(mvx, mvy, 10, 0, 7); g.stroke();
-    g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.moveTo(mvx + 8, mvy - 4); g.lineTo(px - pw / 2 + 2, py + ph * .62); g.lineTo(px - pw / 2 + 2, py + ph * .82); g.lineTo(mvx + 8, mvy + 4); g.closePath(); g.fill(); g.strokeStyle = 'rgba(16,16,20,.5)'; g.lineWidth = .6; g.stroke();
+    g.strokeStyle = '#ffffff'; g.lineWidth = 1.4; g.beginPath(); g.arc(mvx, mvy, 10, 0, 7); g.stroke(); g.strokeStyle = 'rgba(16,16,20,.6)'; g.lineWidth = .6; g.beginPath(); g.arc(mvx, mvy, 11, 0, 7); g.stroke();
+    g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.moveTo(mvx + 9, mvy - 4); g.lineTo(px - pw / 2 + 2, py + ph * .62); g.lineTo(px - pw / 2 + 2, py + ph * .82); g.lineTo(mvx + 9, mvy + 4); g.closePath(); g.fill(); g.strokeStyle = 'rgba(16,16,20,.5)'; g.lineWidth = .6; g.stroke();
     g.save(); g.translate(px, py + ph / 2); g.rotate(Math.sin(t * 1.4) * .012); g.translate(-px, -(py + ph / 2));
-    g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 8; g.shadowOffsetY = 3; h.rr(px - pw / 2 - 3, py - 3, pw + 6, ph + 6, 10, '#101014'); g.shadowColor = 'transparent';
-    h.rr(px - pw / 2, py, pw, ph, 8, '#ece5d8'); g.save(); g.beginPath(); g.roundRect(px - pw / 2, py, pw, ph, 8); g.clip();
-    g.fillStyle = '#1e7a5a'; g.fillRect(px - pw / 2, py, pw, 18); g.fillStyle = '#ffffff'; g.font = 'bold 7px system-ui'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText('AGUADE · Socias', px - pw / 2 + 18, py + 12); g.fillStyle = '#9ad8b8'; g.beginPath(); g.arc(px - pw / 2 + 10, py + 9, 5, 0, 7); g.fill();
+    g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 10; g.shadowOffsetY = 4; h.rr(px - pw / 2 - 4, py - 4, pw + 8, ph + 8, 12, '#101014'); g.shadowColor = 'transparent';
+    h.rr(px - pw / 2 - 2.5, py - 2.5, pw + 5, ph + 5, 11, '#3a3a46');
+    h.rr(px - pw / 2, py, pw, ph, 9, '#ece4d8'); g.save(); g.beginPath(); g.roundRect(px - pw / 2, py, pw, ph, 9); g.clip();
+    /* fondo do chat con motivos de Nadal */
+    for (let yy = py + 24, j = 0; yy < py + ph; yy += 11, j++) for (let xx = px - pw / 2 + (j % 2) * 7, i = 0; xx < px + pw / 2; xx += 14, i++){ const k = (i * 7 + j * 3) % 4; g.fillStyle = '#d8cfbe'; if (k === 0){ g.fillRect(xx, yy + 1, 3, 1); g.fillRect(xx + 1, yy, 1, 3); } else if (k === 1){ g.fillRect(xx + 1, yy, 1, 1); g.fillRect(xx, yy + 1, 3, 1); g.fillRect(xx - .5, yy + 2, 4, 1); } else if (k === 2) g.fillRect(xx, yy + 1, 2, 2); }
+    g.fillStyle = h.lgr(0, py, 0, py + 22, [[0, '#24786a'], [1, '#1a5e50']]); g.fillRect(px - pw / 2, py, pw, 22);
+    g.fillStyle = '#101016'; h.rr(px - 9, py + 1, 18, 4, 2, '#101016');
+    g.fillStyle = '#d8f0e8'; g.font = 'bold 5px system-ui'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText('18:59', px - pw / 2 + 5, py + 6);
+    g.fillStyle = '#ffffff'; g.beginPath(); g.arc(px - pw / 2 + 11, py + 14, 5.2, 0, 7); g.fill(); g.fillStyle = '#2f7ae8'; g.beginPath(); g.arc(px - pw / 2 + 11, py + 14, 3.6, 0, 7); g.fill();
+    g.fillStyle = '#ffffff'; g.font = 'bold 7px system-ui'; g.fillText('AGUADE · Socias', px - pw / 2 + 19, py + 13); g.fillStyle = '#bfe8dc'; g.font = '5px system-ui'; g.fillText(t > 2 ? 'Carme, Pili, Marisa están escribindo…' : 'Carme, Pili, Marisa, Lola, Chelo, ti', px - pw / 2 + 19, py + 19.5);
     const env = fase(t, .4, 1.2);
-    if (env > 0){ const by = py + 24 + (1 - env) * 8; g.globalAlpha = env; h.rr(px - pw / 2 + pw * .14, by, pw * .82, 28, 6, '#dcf8c6'); g.fillStyle = '#1a2a1a'; g.font = '6px system-ui'; g.fillText('Bo Nadal e feliz aninovo', px - pw / 2 + pw * .19, by + 10); g.fillText('a todas, socias! 🎄', px - pw / 2 + pw * .19, by + 19);
-      g.fillStyle = t > 1.8 ? '#3a9aff' : '#9a9a9a'; g.font = 'bold 6px system-ui'; g.fillText('✓✓', px + pw * .34, by + 25); g.globalAlpha = 1; }
-    (res.respostas || ['Moitas grazas, Iris! ❤️', 'Bo Nadal! 🎉', '😍😍😍']).forEach((m, i) => { m = m.length > 30 ? m.slice(0, 29) + '…' : m; const k = fase(t, 2.2 + i * .5, 2.5 + i * .5); if (k <= 0) return; const by = py + 58 + i * 19; if (by + 16 > py + ph) return;
-      g.globalAlpha = k; h.rr(px - pw / 2 + 4 - (1 - k) * 10, by, pw * .9, 15, 5, '#ffffff'); g.fillStyle = '#1a2a1a'; g.font = '6.2px system-ui'; g.fillText(m, px - pw / 2 + 9 - (1 - k) * 10, by + 10); g.globalAlpha = 1; });
+    if (env > 0){ const by = py + 27 + (1 - env) * 8, bx = px - pw / 2 + pw * .14; g.globalAlpha = env; h.rr(bx, by, pw * .82, 29, 6, '#dcf8c6'); g.fillStyle = '#dcf8c6'; g.fillRect(bx + pw * .82 - 4, by + 24, 6, 4); g.fillStyle = '#1a2a1a'; g.font = '6px system-ui'; g.fillText('Bo Nadal e feliz aninovo', bx + 5, by + 10); g.fillText('a todas, socias! 🎄', bx + 5, by + 19);
+      g.fillStyle = '#7a8a7a'; g.font = '4.4px system-ui'; g.fillText('18:59', bx + pw * .82 - 22, by + 26.5); g.fillStyle = t > 1.8 ? '#3a9aff' : '#9a9a9a'; g.font = 'bold 6px system-ui'; g.fillText('✓✓', bx + pw * .82 - 9, by + 26.5); g.globalAlpha = 1; }
+    const SOC = [['Carme', '#e8584a'], ['Pili', '#2a8ae8'], ['Marisa', '#a85ad8'], ['Lola', '#e8902a'], ['Chelo', '#2aa86a']];
+    (res.respostas || ['Moitas grazas, Iris! ❤️', 'Bo Nadal! 🎉', '😍😍😍']).forEach((m, i) => { m = m.length > 30 ? m.slice(0, 29) + '…' : m; const k = fase(t, 2.2 + i * .5, 2.5 + i * .5); if (k <= 0) return; const by = py + 62 + i * 23; if (by + 20 > py + ph) return; const [nm, cor] = SOC[i % 5], bx = px - pw / 2 + 14 - (1 - k) * 10;
+      g.globalAlpha = k; g.fillStyle = cor; g.beginPath(); g.arc(bx - 6, by + 14, 4, 0, 7); g.fill(); g.fillStyle = '#ffffff'; g.font = 'bold 5px system-ui'; g.textAlign = 'center'; g.fillText(nm[0], bx - 6, by + 15.8); g.textAlign = 'left';
+      h.rr(bx, by, pw * .8, 19, 5, '#ffffff'); g.fillStyle = cor; g.font = 'bold 5px system-ui'; g.fillText(nm, bx + 4, by + 6.5); g.fillStyle = '#1a2a1a'; g.font = '6.2px system-ui'; g.fillText(m, bx + 4, by + 14.5); g.globalAlpha = 1; });
+    /* reflexo do cristal */
+    g.fillStyle = 'rgba(255,255,255,.08)'; g.beginPath(); g.moveTo(px - pw / 2, py); g.lineTo(px - pw / 2 + pw * .5, py); g.lineTo(px - pw / 2, py + ph * .45); g.fill();
     g.restore(); g.restore();
-    for (let k = 0; k < 9; k++){ const kk = fase(t, 2.4 + k * .22, 4.4 + k * .22); if (kk <= 0 || kk >= 1) continue; g.fillStyle = `rgba(255,70,110,${1 - kk})`; g.font = `${8 + k % 3 * 2}px system-ui`; g.textAlign = 'center'; g.fillText('❤', px + Math.sin(k * 2.3 + t) * pw * .6, py + ph - kk * ph); }
+    /* avión de papel: a mensaxe sae voando do móbil cara ao grupo */
+    { const k = fase(t, .3, 1.1); if (k > 0 && k < 1){ const ax = lerp(mvx, px - pw * .1, k), ay = lerp(mvy, py + 30, k) - Math.sin(k * Math.PI) * 30; g.save(); g.translate(ax, ay); g.rotate(-.4 + k * .5); g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(6, 0); g.lineTo(-5, -4); g.lineTo(-2, 0); g.lineTo(-5, 4); g.closePath(); g.fill(); g.strokeStyle = '#8ab0d0'; g.lineWidth = .5; g.stroke(); g.restore();
+      for (let s2 = 1; s2 < 5; s2++){ const kk = Math.max(0, k - s2 * .04); g.fillStyle = `rgba(255,255,255,${.5 - s2 * .1})`; g.beginPath(); g.arc(lerp(mvx, px - pw * .1, kk), lerp(mvy, py + 30, kk) - Math.sin(kk * Math.PI) * 30, 1.2, 0, 7); g.fill(); } } }
+    /* reaccións que saen do móbil: corazóns, estrelas e confeti de emojis */
+    for (let k = 0; k < 14; k++){ const kk = fase(t, 2.3 + k * .16, 4.3 + k * .16); if (kk <= 0 || kk >= 1) continue; const x = px + Math.sin(k * 2.3 + t * .8) * pw * .65, y = py + ph * .9 - kk * ph * 1.05; g.globalAlpha = 1 - kk; g.font = `${8 + k % 3 * 2}px system-ui`; g.textAlign = 'center'; g.fillStyle = '#ff466e'; g.fillText(['❤', '⭐', '🎉', '❤', '😍', '🎄'][k % 6], x, y); } g.globalAlpha = 1; g.textAlign = 'left';
     return ['Felicitación enviada!', 'E a batería aguantou!', 'rgba(255,220,170,.08)', [W * .5, H * .4]]; },
   8: h => { const {g, W, H, t} = h, yb = H * .8;   /* Isa chega á Travesía co libro (noite de luces en Vigo) */
     h.ceo('noite', yb - 60);
     h.fachada(-6, yb - 10, W * .3, 150, {cor: '#cfc4ae', tellado: false, noite: true, fiestras: [[8, 14, 12, 14, 'balcon'], [36, 14, 12, 14, 'balcon'], [8, 46, 12, 14, 'balcon'], [36, 46, 12, 14], [8, 78, 12, 14], [36, 78, 12, 14, 'balcon']]});
     h.fachada(W * .58, yb - 10, W * .46, 140, {cor: '#e2d6be', tellado: false, noite: true, pedra: .22, fiestras: [[8, 12, 14, 16, 'balcon'], [38, 12, 14, 16, 'balcon'], [68, 12, 14, 16, 'balcon'], [8, 46, 14, 16], [38, 46, 14, 16], [68, 46, 14, 16, 'balcon'], [68, 82, 14, 16]], porta: [16, 26, 38, '#3a2214']});
+    /* galerías brancas de Vigo nos pisos de arriba, coas luces acesas por dentro */
+    for (const [gx, gy, gw, gh] of [[-6 + 4, yb - 160 + 2, W * .3 - 10, 26], [W * .58 + 6, yb - 150 + 2, W * .46 - 16, 24]]){ g.fillStyle = '#f4f2ec'; g.fillRect(gx, gy, gw, gh); g.fillStyle = '#d8d4ca'; g.fillRect(gx, gy + gh - 3, gw, 3);
+      const nv = Math.max(3, gw / 9 | 0), cw = (gw - 4) / nv; for (let k = 0; k < nv; k++){ const lit = (k * 7 + (gx | 0)) % 3 !== 0; g.fillStyle = lit ? 'rgba(255,214,140,.9)' : 'rgba(60,70,100,.85)'; g.fillRect(gx + 2 + k * cw + 1, gy + 3, cw - 2, gh - 8); g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(gx + 2 + k * cw + 1, gy + gh * .45, cw - 2, .8); } }
     for (let r = 0; r < 3; r++) h.luces(-4, W + 4, yb - 120 + r * 26, 1);
     /* motivo de luz pendurado */
     const sx = W * .45, sy = yb - 100 + Math.sin(t) * 1.5; g.strokeStyle = '#bfe8ff'; g.lineWidth = 1.2; for (let a = 0; a < 6; a++){ g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx + Math.cos(a * 1.047) * 10, sy + Math.sin(a * 1.047) * 10); g.stroke(); } g.fillStyle = h.rgr(sx, sy, 1, 22, [[0, 'rgba(170,220,255,.5)'], [1, 'rgba(170,220,255,0)']]); g.fillRect(sx - 22, sy - 22, 44, 44);
     h.chan('lousa', yb - 10); h.farola(W * .5, yb - 10, 64, true);
+    /* o granito está mollado polo orballo: reflexos da farola e das luces de cores */
+    { g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = h.lgr(0, yb - 8, 0, yb + 30, [[0, 'rgba(255,220,150,.35)'], [1, 'rgba(255,220,150,0)']]); g.fillRect(W * .5 - 4, yb - 8, 8, 38);
+      for (let k = 0; k < 12; k++){ const x = k * W / 11, c = ['255,90,80', '255,214,90', '120,210,255', '255,130,210'][k % 4]; g.fillStyle = h.lgr(0, yb - 6, 0, yb + 22, [[0, `rgba(${c},.18)`], [1, `rgba(${c},0)`]]); g.fillRect(x - 1.5 + Math.sin(t + k) * .8, yb - 6, 3, 28); }
+      for (let k = 0; k < 10; k++){ const a = Math.max(0, Math.sin(t * 2.5 + k * 1.7)); if (a > .6){ g.fillStyle = `rgba(255,250,230,${a - .4})`; g.fillRect((k * 37 % 100) / 100 * W, yb - 4 + (k * 13 % 20), 2, .6); } } g.restore(); }
+    /* coroa de Nadal no portal da Travesía */
+    g.strokeStyle = '#2a7a3a'; g.lineWidth = 3; g.beginPath(); g.arc(W * .58 + 16 + 13, yb - 10 - 30, 4.4, 0, 7); g.stroke(); g.fillStyle = '#e8303a'; g.fillRect(W * .58 + 27.6, yb - 10 - 26.5, 2.8, 2.4);
     const ix = h.anda('isa', -20, W * .46, yb - 9, 58, 0, 2.4, {pose: t > 2.8 ? 'victoria' : null, expr: t > 2.8 ? 'risa' : null, noite: true});
     if (t < 2.8){ g.fillStyle = '#c8302a'; g.fillRect(ix + 6, yb - 46, 8, 11); g.fillStyle = '#ffd23a'; g.fillRect(ix + 7, yb - 44, 6, 1); }
     if (t < 2.5) h.pj('isidro', W * .7, yb - 9, 58, {pose: 'saudo', expr: 'risa', noite: true}); else h.anda('isidro', W * .7, W * .64, yb - 9, 58, 2.5, 2.9, {pose: 'victoria', expr: 'risa', noite: true});
     if (t < 2.3) h.pj('sofia', W * .88, yb - 9, 54, {pose: 'saudo', expr: 'risa', noite: true}); else if (t < 2.9) h.anda('sofia', W * .88, W * .56, yb - 9, 54, 2.3, 2.9, {noite: true}); else h.pj('sofia', W * .56, yb - 9, 54, {pose: 'victoria', expr: 'risa', salto: Math.abs(Math.sin(t * 6)) * 5, noite: true});   /* Sofía corre a abrazar a mamá */
     if (t > 2.8){ const by = yb - 76 - Math.sin(t * 5) * 2; h.rr(W * .46 - 6, by, 12, 15, 1, h.lgr(0, by, 0, by + 15, [[0, '#e8403a'], [1, '#a8201a']]), '#5a1010', .5); g.fillStyle = '#fff6d8'; g.fillRect(W * .46 + 4.5, by + 1, 1, 13); g.fillStyle = '#ffd23a'; g.font = 'bold 3.6px system-ui'; g.fillText('LIBRO', W * .46, by + 7.5); h.brillo(W * .46, by + 7, 12, .9); }
     h.globo('Xa estou na casa!', W * .46, yb - 84, '#fff', fase(t, 2.9, 3.2));
+    /* bafo no aire frío */
+    for (const [px2, hy, k0] of [[W * .46, yb - 52, 0], [W * .66, yb - 54, 1], [W * .58, yb - 48, 2]]){ const ph = (t * .9 + k0 * .33) % 1; if (ph < .6){ g.fillStyle = `rgba(235,240,255,${.35 * (1 - ph / .6)})`; g.beginPath(); g.arc(px2 + 6 + ph * 8, hy - ph * 6, 1.3 + ph * 3.5, 0, 7); g.fill(); } }
+    /* fogos pequenos no ceo para celebralo */
+    for (let k = 0; k < 3; k++){ const tk = t - 2.9 - k * .55; if (tk < 0 || tk > 1.2) continue; const fx = W * (.2 + k * .3), fy = H * (.14 + (k % 2) * .06), r = tk * 26, a = Math.max(0, 1 - tk / 1.2), c = ['#ffd23a', '#ff6ab0', '#7ad8ff'][k];
+      for (let i = 0; i < 14; i++){ const an = i / 14 * 6.283; g.fillStyle = c; g.globalAlpha = a; g.fillRect(fx + Math.cos(an) * r - 1, fy + Math.sin(an) * r + tk * tk * 8 - 1, 2, 2); } g.globalAlpha = 1; }
+    /* orballo fino */
+    g.strokeStyle = 'rgba(200,220,255,.18)'; g.lineWidth = .5; g.beginPath(); for (let i = 0; i < 40; i++){ const ph = (t * (1 + (i % 4) * .15) + i * .137) % 1, x = (i * 53.3 % W) - ph * 8, y = ph * H; g.moveTo(x, y); g.lineTo(x - 2, y + 7); } g.stroke();
     return ['Na casa co libro!', 'Isidro e Sofía agardaban no portal', 'rgba(255,180,120,.06)', [W * .62, yb - 40]]; },
   9: (h, res) => { const {g, W, H, t} = h, yb = H * .82, quen = res.quen || 'isidro';   /* chega co capacho dos limóns ao pé da escaleira; Aurita baixa uns chanzos a recollelos */
     g.fillStyle = h.lgr(0, 0, 0, yb, [[0, '#3e3226'], [1, '#5e4c38']]); g.fillRect(0, 0, W, yb);

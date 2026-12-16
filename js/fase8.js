@@ -884,6 +884,12 @@ NP.xogos[8] = function(cont, api){
       const tira8 = tira(tr.id);
       for (const lx of tira8.luces){ const x = tr.x0 + lx - 20 - camX; if (x < -30 || x > W + 30) continue; const rg = g.createRadialGradient(x, CHAN + 4, 1, x, CHAN + 4, 24); rg.addColorStop(0, 'rgba(255,200,120,.3)'); rg.addColorStop(1, 'rgba(255,200,120,0)'); g.fillStyle = rg; g.fillRect(x - 26, CHAN, 52, 28);
         const st = g.createLinearGradient(0, CHAN + 1, 0, CHAN + 34); st.addColorStop(0, 'rgba(255,220,150,.16)'); st.addColorStop(1, 'rgba(255,220,150,0)'); g.fillStyle = st; for (const dx of [-9, -3, 4, 10]) g.fillRect(x + dx, CHAN + 1, 2.5, 33); }
+      /* granito mollado de Vigo: os motivos de luz de enriba reflíctense en cor no chan, con escintilas que se moven ao camiñar */
+      { const paso2 = 96, xs = Math.floor((Math.max(tr.x0, camX) - 40) / paso2) * paso2; g.globalCompositeOperation = 'lighter';
+        for (let wx = xs; wx < Math.min(tr.x1, camX + W + 50); wx += paso2){ const x = wx - camX + 30; for (let k = 0; k < 5; k++){ const c = ['255,90,80', '255,214,90', '120,210,255', '255,130,210', '140,240,150'][(((k + (wx / paso2 | 0)) % 5) + 5) % 5], xx = x - 40 + k * 20 + Math.sin(tt * .8 + k) * 1.5;
+          const rg2 = g.createLinearGradient(0, CHAN + 6, 0, CHAN + 50); rg2.addColorStop(0, `rgba(${c},.12)`); rg2.addColorStop(1, `rgba(${c},0)`); g.fillStyle = rg2; g.fillRect(xx - 1.5, CHAN + 6, 3, 44); } }
+        for (let i = 0; i < 14; i++){ const wx = Math.floor(camX / 37) * 37 + i * 37, x = wx - camX + ((wx * 7) % 13), y = CHAN + 8 + ((wx * 13) % (H - CHAN - 14)), a = Math.max(0, Math.sin(tt * 2.2 + wx * .7)); if (a > .55){ g.fillStyle = `rgba(255,245,220,${(a - .55) * 1.6})`; g.fillRect(x, y, 1, 1); g.fillRect(x - 1.5, y + .3, 4, .4); } }
+        g.globalCompositeOperation = 'source-over'; }
       g.restore();
     }
   }
@@ -1045,7 +1051,11 @@ NP.xogos[8] = function(cont, api){
       if (!(S.invT > 0 && S.ninjaT <= 0 && Math.floor(tt * 14) % 2)) D(spIsa(tt), x, S.y + 1 - S.z, 1, S.f < 0 && S.fase !== 'chegada'); }});
     L.sort((a, b) => a.y - b.y); for (const o of L) o.f();
     luzRua(tt);
+    /* bafo no aire frío da noite: Isa respira e sae un fíoiño de vapor */
+    { const ph = (tt * .8) % 1; if (ph < .6 && S.ninjaT <= 0){ const x = sx(S.x) + S.f * (7 + ph * 8), y = S.y - S.z - 40 - ph * 6; g.fillStyle = `rgba(235,240,255,${.35 * (1 - ph / .6)})`; g.beginPath(); g.arc(x, y, 1.4 + ph * 4, 0, 7); g.fill(); } }
     farolasDiante();
+    /* orballo vigués: pingas finas que brillan coa luz */
+    { g.strokeStyle = 'rgba(200,220,255,.14)'; g.lineWidth = .5; g.beginPath(); for (let i = 0; i < 34; i++){ const ph = (tt * (1.1 + (i % 4) * .12) + i * .137) % 1, x = ((i * 53.3 - camX * .2) % (W + 20) + W + 20) % (W + 20) - 10 - ph * 8, y = -ALT + ph * (H + ALT); g.moveTo(x, y); g.lineTo(x - 2, y + 7); } g.stroke(); }
     /* bolboretas de luz desenfocadas (primeiro plano) */
     g.globalCompositeOperation = 'lighter';
     for (let i = 0; i < 16; i++){ const bx = ((i * 97.3 - camX * 1.45) % (W + 40) + W + 40) % (W + 40) - 20, by = -ALT * .6 + ((i * 53.7) % (H + ALT * .6 - 20)) + Math.sin(tt * .7 + i) * 3, r = 3 + (i % 4) * 1.6, c = ['255,220,150', '255,150,200', '150,220,255', '255,240,200'][i % 4];

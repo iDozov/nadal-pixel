@@ -459,15 +459,20 @@ const XOGO = F5 => function(cont, api){
   const vol = cont.querySelector('.volante'), volSvg = vol.querySelector('svg');
   let vId = null, mId = null, volVisto = van.ang;
   const dirDe = (e, el, ox, oy) => { const r = el.getBoundingClientRect(); const x = e.clientX - (r.left + (ox ?? r.width / 2)), y = e.clientY - (r.top + (oy ?? r.height / 2)); return Math.hypot(x, y) < 10 ? null : scr2mundo(x, y); };
-  vol.addEventListener('pointerdown', e => { e.preventDefault(); vId = e.pointerId; vol.setPointerCapture(vId); vol.classList.add('on'); ctl.dir = dirDe(e, vol) ?? van.ang; ctl.acel = 1; });
-  vol.addEventListener('pointermove', e => { if (e.pointerId === vId){ const d = dirDe(e, vol); if (d !== null) ctl.dir = d; } });
+  /* acelerador progresivo: canto máis lonxe do centro do volante, máis rápido; preto do centro vai amodiño, para manobrar */
+  const forza = (e, el) => { const r = el.getBoundingClientRect(), d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)); return Math.max(.38, Math.min(1, (d - 8) / (r.width * .36))); };
+  vol.addEventListener('pointerdown', e => { e.preventDefault(); vId = e.pointerId; vol.setPointerCapture(vId); vol.classList.add('on'); ctl.dir = dirDe(e, vol) ?? van.ang; ctl.acel = forza(e, vol); });
+  vol.addEventListener('pointermove', e => { if (e.pointerId === vId){ const d = dirDe(e, vol); if (d !== null) ctl.dir = d; ctl.acel = forza(e, vol); } });
   const volFin = e => { if (e.pointerId !== vId) return; vId = null; vol.classList.remove('on'); ctl.acel = 0; ctl.dir = null; };
   vol.addEventListener('pointerup', volFin); vol.addEventListener('pointercancel', volFin);
   /* tamén se pode conducir tocando o mapa: a furgoneta vai cara ao dedo */
   const canvasEl = cont.querySelector('canvas');
-  const dirMapa = e => { const r = canvasEl.getBoundingClientRect(), k = r.width / VW; return dirDe(e, canvasEl, VW / 2 * k, VH * .6 * k); };
-  canvasEl.addEventListener('pointerdown', e => { e.preventDefault(); mId = e.pointerId; canvasEl.setPointerCapture(mId); ctl.dir = dirMapa(e) ?? van.ang; ctl.acel = 1; });
-  canvasEl.addEventListener('pointermove', e => { if (e.pointerId === mId){ const d = dirMapa(e); if (d !== null) ctl.dir = d; } });
+  /* a furgoneta xa non está sempre no centro (a cámara mira cara adiante), así que o dedo mídese desde onde está ela */
+  const vanPant = () => [S.vsx ?? VW / 2, S.vsy ?? VH * .6];
+  const dirMapa = e => { const r = canvasEl.getBoundingClientRect(), k = r.width / VW, [vx, vy] = vanPant(); return dirDe(e, canvasEl, vx * k, vy * k); };
+  const forzaMapa = e => { const r = canvasEl.getBoundingClientRect(), k = r.width / VW, [vx, vy] = vanPant(); return Math.max(.4, Math.min(1, Math.hypot(e.clientX - r.left - vx * k, e.clientY - r.top - vy * k) / (70 * k))); };
+  canvasEl.addEventListener('pointerdown', e => { e.preventDefault(); mId = e.pointerId; canvasEl.setPointerCapture(mId); ctl.dir = dirMapa(e) ?? van.ang; ctl.acel = forzaMapa(e); });
+  canvasEl.addEventListener('pointermove', e => { if (e.pointerId === mId){ const d = dirMapa(e); if (d !== null) ctl.dir = d; ctl.acel = forzaMapa(e); } });
   const mapaFin = e => { if (e.pointerId !== mId) return; mId = null; ctl.acel = 0; ctl.dir = null; };
   canvasEl.addEventListener('pointerup', mapaFin); canvasEl.addEventListener('pointercancel', mapaFin);
   /* fase 5: botóns de Aurita (bolsazo) e de Patrucha (bota roupa e bolsas á patrulla) */
@@ -519,6 +524,9 @@ const XOGO = F5 => function(cont, api){
       for (const ch of S.charcos) ch.t += dt; S.charcos = S.charcos.filter(ch => ch.t < 32);
       if (derr > .35 && !S.saudos.pinga){ S.saudos.pinga = 1; aviso('O xeo derrétese e pinga: os coches de detrás poden patinar!', 'mal', 2.4); } }
     if (S.golpeT > 0) S.golpeT -= dt;
+    /* po que levantan as rodas cando a furgoneta vai rápida ou xira forte */
+    { S.po = (S.po || []).filter(q => (q.t += dt) < .8); S.poT = (S.poT || 0) - dt;
+      if (S.poT <= 0 && Math.abs(van.v) > 22){ S.poT = Math.abs(van.w || 0) > 1.5 ? .03 : .07; const bx = van.x - Math.sin(van.ang) * 11, by = van.y + Math.cos(van.ang) * 11; for (const l of [-4, 4]) S.po.push({x: bx + Math.cos(van.ang) * l + (Math.random() - .5) * 2, y: by + Math.sin(van.ang) * l + (Math.random() - .5) * 2, t: 0}); } }
     if (F5){
       /* Moncha vaise despistando; se chega a cero, durmese ao volante */
       if (S.bolsoT > 0) S.bolsoT -= dt; if (S.zasT > 0) S.zasT -= dt;
@@ -550,13 +558,16 @@ const XOGO = F5 => function(cont, api){
     if (kx || ky){ obx = scr2mundo(kx, ky); ac = 1; }
     if (F5 && S.dorme){ obx = van.ang + Math.sin(S.t * 1.3) * .9; ac = .55; }   // durmida: o coche vai á súa bola
     if (obx !== null && GPS.e && !(F5 && S.dorme)){ const df = difA(GPS.dir, obx); if (Math.abs(df) < AXUDA) obx += df * .6 * (1 - Math.abs(df) / AXUDA); }   /* axuda suave: o que manda é o volante */
-    if (obx !== null) van.ang += Math.sign(difA(obx, van.ang)) * Math.min(Math.abs(difA(obx, van.ang)), 4.2 * dt);
+    /* dirección con inercia: o xiro entra e sae suave (sen tremer ao apuntar), e parada vira menos que en marcha */
+    { const dA = obx === null ? 0 : difA(obx, van.ang), wmax = 4.4 * (.4 + .6 * Math.min(1, Math.abs(van.v) / 28)), wo = Math.max(-wmax, Math.min(wmax, dA * 7));
+      van.w = (van.w || 0) + (wo - (van.w || 0)) * Math.min(1, dt * 11);
+      const pa = van.w * dt; if (obx !== null && Math.abs(pa) >= Math.abs(dA)){ van.ang = obx; van.w *= .5; } else van.ang += pa; }
     const xiroF = obx === null ? 0 : Math.min(1, Math.abs(difA(obx, van.ang)) / 1.6);
     /* o volante amosa cara a onde vas */
     volVisto += difA(obx ?? van.ang, volVisto) * Math.min(1, dt * 12);
     volSvg.style.transform = `rotate(${mundo2scr(volVisto).toFixed(3)}rad)`;
     const tf = VEL[terreo(van.x, van.y)] || .5;
-    if (ac > 0){ const vobx = N.vmax * ac * tf * (1 - .7 * xiroF); van.v += Math.sign(vobx - van.v) * Math.min(Math.abs(vobx - van.v), (van.v < vobx ? 80 : 150) * dt); }
+    if (ac > 0){ const vobx = N.vmax * ac * tf * (1 - .45 * xiroF); van.v += Math.sign(vobx - van.v) * Math.min(Math.abs(vobx - van.v), (van.v < vobx ? 80 : 150) * dt); }
     else van.v -= Math.sign(van.v) * Math.min(Math.abs(van.v), 120 * dt);
     /* física: velocidade da furgoneta = avance + empurróns que leve */
     const fx = Math.sin(van.ang), fy = -Math.cos(van.ang);
@@ -668,7 +679,7 @@ const XOGO = F5 => function(cont, api){
     return m === l ? {nx: -1, ny: 0, pen: l + r} : m === rr ? {nx: 1, ny: 0, pen: rr + r} : m === tp ? {nx: 0, ny: -1, pen: tp + r} : {nx: 0, ny: 1, pen: bt + r};
   };
   /* ---- vista isométrica: o chan dóbrase cunha transformación afín e o resto ponse de pé ---- */
-  const C = .92;
+  const C = 1.08;   /* un pouco máis preto: a furgoneta vese mellor e é máis doado apuntar */
   let OX = 0, OY = 0;
   const SX = (x, y) => (x - y) * C + OX, SY = (x, y, z = 0) => (x + y) * C / 2 + OY - z * C;
   const mundo2scr = th => { const dx = Math.sin(th), dy = -Math.cos(th); return Math.atan2(C * (dx - dy), -(C / 2) * (dx + dy)); };   // rumbo no mundo → ángulo na pantalla (0 = arriba)
@@ -1008,7 +1019,11 @@ const XOGO = F5 => function(cont, api){
     g.setTransform(2, 0, 0, 2, 0, 0); g.imageSmoothingEnabled = false;
     g.lineJoin = 'round'; g.fillStyle = '#4aa0e0'; g.fillRect(0, 0, VW, VH);
     const tr = S.temblor > 0 ? (Math.random() - .5) * S.temblor * 6 : 0;
-    OX = VW / 2 - (van.x - van.y) * C + tr; OY = VH * .6 - (van.x + van.y) * C / 2;
+    /* cámara suave que mira un pouco cara a onde vai a furgoneta */
+    { const la = Math.max(-10, Math.min(46, van.v * .55)), tx = van.x + Math.sin(van.ang) * la, ty = van.y - Math.cos(van.ang) * la;
+      if (S.camX === undefined){ S.camX = tx; S.camY = ty; } const kc = Math.min(1, (S.dtC || .016) * 3.2); S.camX += (tx - S.camX) * kc; S.camY += (ty - S.camY) * kc; }
+    OX = VW / 2 - (S.camX - S.camY) * C + tr; OY = VH * .6 - (S.camX + S.camY) * C / 2;
+    S.vsx = OX + (van.x - van.y) * C; S.vsy = OY + (van.x + van.y) * C / 2;
     /* chan dobrado en isométrico */
     g.setTransform(2 * C, C, -2 * C, C, 2 * OX, 2 * OY);
     { const cs = [[0, 0], [VW, 0], [0, VH], [VW, VH]].map(([sx, sy]) => { const a = (sx - OX) / C, b = 2 * (sy - OY) / C; return [(a + b) / 2, (b - a) / 2]; });
@@ -1035,6 +1050,10 @@ const XOGO = F5 => function(cont, api){
     g.fillStyle = 'rgba(20,30,20,.3)';
     for (const v of F5 ? [van, ...(patr.perdida ? [] : [patr]), ...coches] : [van, ...coches]){ g.save(); g.translate(v.x + 2, v.y + 2); g.rotate(v.ang); g.fillRect(-6, -11, 12, 22); g.restore(); }
     for (const p of PROPS) if (!p.fora){ g.beginPath(); g.ellipse(p.x + 1.5, p.y + 1.5, p.r, p.r * .8, 0, 0, 7); g.fill(); }
+    /* a furgoneta: aro amarelo no chan para vela sempre, marcas das rodas e po que levanta ao acelerar */
+    { const pu = .5 + .5 * Math.sin(t * 5); g.strokeStyle = `rgba(255,214,60,${.55 + pu * .3})`; g.lineWidth = 1.6; g.beginPath(); g.arc(van.x, van.y, 15 + pu * 2, 0, 7); g.stroke();
+      g.fillStyle = 'rgba(255,214,60,.13)'; g.beginPath(); g.arc(van.x, van.y, 15 + pu * 2, 0, 7); g.fill();
+      for (const q of S.po || []){ const e = q.t / .8; g.fillStyle = `rgba(220,205,170,${.45 * (1 - e)})`; g.beginPath(); g.arc(q.x, q.y, 2 + e * 5, 0, 7); g.fill(); } }
     for (const v of S.voos){ const x = v.x0 + (v.x1 - v.x0) * v.t, y = v.y0 + (v.y1 - v.y0) * v.t; g.beginPath(); g.ellipse(x, y, 3, 2, 0, 0, 7); g.fill(); }
     /* a roupa no chan (fase 5) */
     for (const o of S.tirado){ g.save(); g.translate(o.x, o.y); g.rotate(o.ang); g.fillStyle = 'rgba(20,30,20,.25)'; g.fillRect(-3, -2.5 + o.z * .3, 7, 5); if (!o.z){ g.fillStyle = '#3a2418'; g.fillRect(-4, -3, 8, 6); g.fillStyle = o.cor; g.fillRect(-3.5, -2.5, 7, 5); if (o.k === 'bolsa'){ g.fillStyle = '#3fae4a'; g.fillRect(-1, -3.5, 2, 1.5); } else { g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(-3.5, -2.5, 7, 1); } } g.restore(); }
@@ -1089,6 +1108,8 @@ const XOGO = F5 => function(cont, api){
       if (!ok && !l.grande) continue;
       g.lineWidth = l.grande ? 3 : 2; g.strokeStyle = 'rgba(255,255,255,.92)'; g.fillStyle = l.grande ? '#4a2c20' : '#3a2a22'; g.strokeText(l.t, sx, sy); g.fillText(l.t, sx, sy); }
     g.textAlign = 'left';
+    /* marca sobre a furgoneta (sempre por riba de todo, por se a tapa un edificio) */
+    { const bo = Math.sin(t * 4) * 2, x = S.vsx, y = S.vsy - 30 + bo; g.fillStyle = '#4a2c20'; g.beginPath(); g.moveTo(x - 6, y - 5); g.lineTo(x + 6, y - 5); g.lineTo(x, y + 3); g.closePath(); g.fill(); g.fillStyle = '#ffd23a'; g.beginPath(); g.moveTo(x - 4, y - 4); g.lineTo(x + 4, y - 4); g.lineTo(x, y + 1); g.closePath(); g.fill(); }
     /* gaivotas que cruzan o ceo */
     g.strokeStyle = 'rgba(60,70,80,.75)'; g.lineWidth = 1; for (let i = 0; i < 3; i++){ const bx = ((t * (16 + i * 5) + i * 130) % (VW + 60)) - 30, by = 40 + i * 46 + Math.sin(t * 1.3 + i) * 8, a = (t * 5 + i) % 2 < 1 ? 2.5 : .5; g.beginPath(); g.moveTo(bx - 5, by - a); g.quadraticCurveTo(bx - 2, by - a - 1, bx, by); g.quadraticCurveTo(bx + 2, by - a - 1, bx + 5, by - a); g.stroke(); }
     { const vi = g.createRadialGradient(VW / 2, VH * .58, Math.min(VW, VH) * .4, VW / 2, VH * .58, Math.max(VW, VH) * .8); vi.addColorStop(0, 'rgba(255,240,200,0)'); vi.addColorStop(1, 'rgba(30,40,30,.2)'); g.fillStyle = vi; g.fillRect(0, 0, VW, VH); }
@@ -1097,7 +1118,7 @@ const XOGO = F5 => function(cont, api){
     for (const e of pend.slice(0, 1)){
       const sx = SX(e.x, e.y), sy = SY(e.x, e.y);
       if (sx > 10 && sx < VW - 10 && sy > 30 && sy < VH - 10) continue;
-      const a = Math.atan2(sy - VH * .6, sx - VW / 2);
+      const a = Math.atan2(sy - S.vsy, sx - S.vsx);
       const k = Math.min((VW / 2 - 18) / Math.abs(Math.cos(a) || 1e-6), (VH / 2 - 24) / Math.abs(Math.sin(a) || 1e-6)), qx = VW / 2 + Math.cos(a) * k, qy = VH / 2 + 6 + Math.sin(a) * k;
       g.save(); g.translate(Math.max(14, Math.min(VW - 14, qx)), Math.max(26, Math.min(VH - 14, qy))); g.rotate(a);
       g.fillStyle = '#4a2c20'; g.beginPath(); g.moveTo(12, 0); g.lineTo(-7, -9); g.lineTo(-7, 9); g.fill(); g.fillStyle = '#ffd23a'; g.beginPath(); g.moveTo(9, 0); g.lineTo(-5, -6); g.lineTo(-5, 6); g.fill(); g.restore();
@@ -1153,7 +1174,7 @@ const XOGO = F5 => function(cont, api){
   function loop(t){
     if (!run) return;
     const dt = Math.min(0.05, last ? (t - last) / 1000 : 0); last = t;
-    const q0 = performance.now(); if (!pausa && !S.fin) actualizar(dt); const q1 = performance.now();
+    S.dtC = dt; const q0 = performance.now(); if (!pausa && !S.fin) actualizar(dt); const q1 = performance.now();
     debuxar(t / 1000); if (window.__debug){ const T = window.__tp || (window.__tp = {a: 0, d: 0, n: 0}); T.a += q1 - q0; T.d += performance.now() - q1; T.n++; }
     raf = requestAnimationFrame(loop);
   }
@@ -1167,6 +1188,6 @@ const XOGO = F5 => function(cont, api){
   return {stop: limpar};
 };
 NP.xogos[4] = XOGO(false);   // (o modo F5 deste motor xa non se usa: a fase 5 vai en js/fase5.js)
-NP.xogos[4].axuda = 'Conducir é moi doado: <b>arrastra o dedo polo volante cara a onde queres ir</b> (tal e como o ves na pantalla, en vista isométrica) e a marca vermella apunta alí; a furgoneta vira e avanza mentres tes o dedo posto e frea cando o levantas. Tamén podes <b>tocar o mapa</b>: a furgoneta vai cara ao teu dedo (no ordenador, coas frechas). Segue a <b>liña de puntos amarelos</b>: é o GPS, que leva pola estrada á entrega máis próxima; se apuntas máis ou menos cara alí, a furgoneta colle soa o camiño. A <b>brúxula</b> da esquina sinala tamén por onde ir e canto falta. Abonda con pasar amodiño por enriba do <b>saco azul</b>. O xeo vaise derretendo: se a barra chega a cero, perdes. Ollo cos coches de Verónica e de Aurita: se chocas, perdes xeo. As casas e as árbores son de verdade (se as golpeas, rebotas) e os contedores, os conos e as caixas do peixe pódense empurrar… ata a ría!';
+NP.xogos[4].axuda = 'Conducir é moi doado: <b>arrastra o dedo polo volante cara a onde queres ir</b> (tal e como o ves na pantalla, en vista isométrica) e a marca vermella apunta alí; a furgoneta vira e avanza mentres tes o dedo posto e frea cando o levantas. <b>Canto máis lonxe do centro do volante poñas o dedo, máis rápido vai</b>; preto do centro vai amodiño, para manobrar. O aro amarelo e a frecha sinalan sempre onde está a furgoneta. Tamén podes <b>tocar o mapa</b>: a furgoneta vai cara ao teu dedo (no ordenador, coas frechas). Segue a <b>liña de puntos amarelos</b>: é o GPS, que leva pola estrada á entrega máis próxima; se apuntas máis ou menos cara alí, a furgoneta colle soa o camiño. A <b>brúxula</b> da esquina sinala tamén por onde ir e canto falta. Abonda con pasar amodiño por enriba do <b>saco azul</b>. O xeo vaise derretendo: se a barra chega a cero, perdes. Ollo cos coches de Verónica e de Aurita: se chocas, perdes xeo. As casas e as árbores son de verdade (se as golpeas, rebotas) e os contedores, os conos e as caixas do peixe pódense empurrar… ata a ría!';
 NP.xogos[4].niveis = {facil: 'Catro entregas en Cambados e na Illa, pouco tráfico', normal: 'Seis entregas (tamén o Saratoga e Baión) e máis tráfico', dificil: 'Nove entregas, ata Rubiáns, e coches rápidos'};
 }

@@ -6,9 +6,9 @@
    Patrucha "fai sitio no bolso" e vai botando trastes pola ventá. */
 {
 const NIV5 = {
-  facil:  {len1: 1250, len2: 1500, decae: 12, sustos: 4, tolo: 6.5, onc: 3.2, cousas: 5, vida: 7.5, vpol: 2.4, alcance: 75, empurre: 38, bolso: 16},
-  normal: {len1: 1400, len2: 1700, decae: 9, sustos: 3, tolo: 5.2, onc: 2.6, cousas: 7, vida: 6, vpol: 3.2, alcance: 60, empurre: 32, bolso: 14},
-  dificil:{len1: 1550, len2: 1900, decae: 7, sustos: 3, tolo: 4.2, onc: 2.1, cousas: 9, vida: 5, vpol: 4.1, alcance: 50, empurre: 28, bolso: 12},
+  facil:  {len1: 1250, len2: 1500, decae: 12, sustos: 4, tolo: 6.5, onc: 3.2, cousas: 5, vida: 7.5, vpol: 2.6, alcance: 75, empurre: 38, bolso: 5, mira: .8},
+  normal: {len1: 1400, len2: 1700, decae: 9, sustos: 3, tolo: 5.2, onc: 2.6, cousas: 7, vida: 6, vpol: 3.6, alcance: 60, empurre: 32, bolso: 3, mira: .6},
+  dificil:{len1: 1550, len2: 1900, decae: 7, sustos: 3, tolo: 4.2, onc: 2.1, cousas: 9, vida: 5, vpol: 4.6, alcance: 50, empurre: 28, bolso: 2, mira: .48},
 };
 const SEG = 200, RW = 2000, CAMH = 1000, DPROF = .84, PZ = CAMH * DPROF, DRAW = 170, VCRU = 5400;   // PZ: a cámara vai un pouco por detrás e por riba do capó   // VCRU: o paso tranquilo de Moncha (26 segmentos por segundo)
 const COUSAS = [   // o que Patrucha ten que levar no bolso para ir á praza
@@ -237,7 +237,7 @@ NP.xogos[5] = function(cont, api){
   /* ================= estado ================= */
   const S = {t: 0, fin: false, parte: 1, pos: 0, x: .42, v: VCRU, aten: 100, distr: null, drift: 0, sustos: 0, shake: 0, sustoT: 0,
     reloxo: 12 * 60 + 10, famVisto: {}, aExT: 0, polT: 3, peons: [], peonT: 4, vistos: [], pts: 0, berros: 0, perdidos: 0, cousas: [], bolso: [], pend: COUSAS.slice(0, N.cousas).map(c => c.k), spawnT: 2, voltas: 0,
-    lag: {on: false, k: 0, n: 0, prox: 0}, coches: [], toloT: 3, oncT: 1.5, transT: 0, pol: {gap: 115, on: false, freaT: 0, saidaT: 4.5, visto: false}, voos: [], trastes: N.bolso, lanT: 0, acertos: 0, bg: 0, ruido: 0};
+    lag: {on: false, k: 0, n: 0, prox: 0}, coches: [], toloT: 3, oncT: 1.5, transT: 0, pol: {gap: 115, on: false, freaT: 0, saidaT: 4.5, visto: false}, voos: [], trastes: 0, extra: [], lista: [], lanT: 0, acertos: 0, bg: 0, ruido: 0};
   construir(1);
   if (window.__debug) window.__f5 = {S, N, get segs(){ return segs; }, berrar, bolsazo, lanzar, tocar: (x, y) => tocar(x, y)};
 
@@ -290,7 +290,7 @@ NP.xogos[5] = function(cont, api){
     if (S.fin || S.transT > 0 || S.parte !== 2) return;
     if (S.trastes <= 0){ fala('patrucha', 'Xa non me queda nada no bolso!', 1.4); return; }
     if (S.lanT > 0) return; S.lanT = .55;
-    S.trastes--; const tr = TRASTES[(S.t * 7.3 + S.trastes * 5) % TRASTES.length | 0];
+    S.trastes--; const tr = S.lista.pop() || TRASTES[(S.t * 7.3 + S.trastes * 5) % TRASTES.length | 0];
     S.voos.push({tr, t: 0}); fala('patrucha', tr.n + '? ' + RISA_P[S.trastes % RISA_P.length], 1.6, '', 2);
     botons();
   }
@@ -304,7 +304,7 @@ NP.xogos[5] = function(cont, api){
     else if (k === 'c' || k === 'l' || k === 'arrowup'){ e.preventDefault(); if (S.parte === 2) lanzar(); } };
   addEventListener('keydown', kd);
   function botons(){
-    $h('b-lan-t').textContent = S.parte === 1 ? `Bolso ${S.bolso.length}/${N.cousas}` : S.trastes > 0 ? `Lanzar! (${S.trastes})` : 'Baleiro';
+    $h('b-lan-t').textContent = S.parte === 1 ? `Bolso ${S.bolso.length}/${N.cousas} +${S.extra.length}` : S.trastes > 0 ? `Lanzar! (${S.trastes})` : 'Baleiro';
     bLan.classList.toggle('espera', S.parte === 2 && (S.trastes <= 0 || S.lanT > 0));
     $h('b-ber').querySelector('span').innerHTML = (S.lag && S.lag.on ? 'Garda iso!' : 'Berrar!') + '<i class="tecla">X</i>'; $h('b-ber').classList.toggle('urxe', !!(S.lag && S.lag.on));
   }
@@ -314,6 +314,7 @@ NP.xogos[5] = function(cont, api){
     if (S.fin) return;
     const cy0 = VH - STRIP;
     if (S.parte === 1){ let mel = null, md = 24; for (const c of S.cousas){ if (c.ok) continue; const d = Math.hypot(c.x - x, c.y - y); if (d < md){ md = d; mel = c; } }
+      if (mel && mel.tr){ mel.ok = true; mel.t = 0; S.pts += 10; if (S.extra.length % 3 === 0) fala('patrucha', [mel.tr.n + '! Para o bolso, por se acaso.', 'Isto tamén vén connosco!', 'Nunca se sabe cando fai falta ' + mel.tr.n.toLowerCase() + '!'][S.extra.length % 3], 1.4, '', 0); return; }
       if (mel){ mel.ok = true; mel.t = 0; S.pts += 25; fala('patrucha', ['Ai, ' + nomeCousa(mel.k) + '! Grazas!', 'Isto ao bolso!', 'Mira ti onde estaba ' + nomeCousa(mel.k) + '!'][S.bolso.length % 3], 1.4, '', 1); return; } }
     if (y > cy0){ if (x < VW * .36) return bolsazo(); if (x > VW * .64) return berrar(); if (S.parte === 2) return lanzar(); }
   }
@@ -417,16 +418,21 @@ NP.xogos[5] = function(cont, api){
     const cy0 = VH - STRIP, x0 = 14, x1 = VW - 14, y0 = cy0 + 12, y1 = VH - 14, sg = segDe(S.pos);
     S.spawnT -= dt;
     const activas = S.cousas.filter(c => !c.ok).length;
-    if (S.spawnT <= 0 && S.pend.length && activas < 2){ S.spawnT = 2 + rnd(S.t * 7) * 1.8; const k = S.pend.shift();
-      S.cousas.push({k, x: x0 + 10 + rnd(S.t) * (x1 - x0 - 20), y: y0 + 4, vx: (rnd(S.t * 3) - .5) * 60, vy: -40, t: N.vida, ok: false});
+    /* ademais do que precisa para a praza, do bolso de Patrucha saen voando moitos trastes: os que se recollen gárdanse para botarllos á patrulla na volta */
+    const reqAct = S.cousas.filter(c => !c.ok && !c.tr).length;
+    if (S.spawnT <= 0 && activas < 3 && S.pos < LONX - 14 * SEG){
+      const req = S.pend.length && reqAct < 2 && (reqAct === 0 || rnd(S.t * 11) < .5);
+      S.spawnT = (req ? 1.3 : .9) + rnd(S.t * 7) * 1.1; const xx = x0 + 10 + rnd(S.t) * (x1 - x0 - 20), vx = (rnd(S.t * 3) - .5) * 60;
+      if (req) S.cousas.push({k: S.pend.shift(), x: xx, y: y0 + 4, vx, vy: -40, t: N.vida, ok: false});
+      else { const tr = TRASTES[(S.t * 13.7 + S.extra.length * 7) % TRASTES.length | 0]; S.cousas.push({k: tr.k, tr, x: xx, y: y0 + 4, vx: vx * 1.2, vy: -60, t: N.vida * .85, ok: false}); }
       if (S.bolso.length === 0 && !S.avisouBolso){ S.avisouBolso = true; aviso('Toca as cousas que voan pola cabina para metelas no bolso de Patrucha!', '', 2.6); } }
     for (const c of S.cousas){
-      if (c.ok){ c.t += dt; const bx = BOLSO.x, by = BOLSO.y; c.x += (bx - c.x) * Math.min(1, dt * 8); c.y += (by - c.y) * Math.min(1, dt * 8); if (c.t > .35 && !c.feito){ c.feito = true; S.bolso.push(c.k); botons(); if (S.bolso.length === N.cousas){ aviso('Patrucha xa ten todo no bolso!', 'ben', 2); fala('patrucha', 'Xa está todo! Que ben!', 1.6); } } continue; }
+      if (c.ok){ c.t += dt; const bx = BOLSO.x, by = BOLSO.y; c.x += (bx - c.x) * Math.min(1, dt * 8); c.y += (by - c.y) * Math.min(1, dt * 8); if (c.t > .35 && !c.feito){ c.feito = true; if (c.tr){ S.extra.push(c.tr); botons(); continue; } S.bolso.push(c.k); botons(); if (S.bolso.length === N.cousas){ aviso('Patrucha xa ten todo no bolso!', 'ben', 2); fala('patrucha', 'Xa está todo! Que ben!', 1.6); } } continue; }
       c.t -= dt; c.vy += 140 * dt; c.vx += -sg.curve * 14 * dt + (Math.abs(S.x) > 1.05 ? (rnd(S.t * 50) - .5) * 400 * dt : 0) + S.shake * (rnd(S.t * 30) - .5) * 300 * dt;
       c.x += c.vx * dt; c.y += c.vy * dt;
       if (c.x < x0){ c.x = x0; c.vx = Math.abs(c.vx) * .7; } if (c.x > x1){ c.x = x1; c.vx = -Math.abs(c.vx) * .7; }
       if (c.y > y1){ c.y = y1; c.vy = -Math.abs(c.vy) * .72 - 20; c.vx *= .9; } if (c.y < y0){ c.y = y0; c.vy = Math.abs(c.vy) * .5; }
-      if (c.t <= 0){ c.fora = true; S.pend.push(c.k); fala('patrucha', 'Ai! Caeu debaixo do asento ' + nomeCousa(c.k) + '!', 1.4); }
+      if (c.t <= 0){ c.fora = true; if (!c.tr){ S.pend.push(c.k); fala('patrucha', 'Ai! Caeu debaixo do asento ' + nomeCousa(c.k) + '!', 1.4); } }
     }
     S.cousas = S.cousas.filter(c => !c.fora && !(c.ok && c.t > .4));
   }
@@ -438,6 +444,9 @@ NP.xogos[5] = function(cont, api){
   }
   function comezarVolta(){
     S.lag.prox = S.t + 10 + Math.random() * 4; S.parte = 2; construir(2); S.pos = 0; S.v = VCRU * .4; S.x = .42; S.aten = 100; S.distr = null; S.coches = []; S.toloT = 4; S.oncT = 2; S.pol.saidaT = 4.5;
+    /* o que se recolleu na ida é o que Patrucha pode botar agora (máis uns poucos que xa levaba) */
+    S.lista = S.extra.slice(); for (let i = 0; i < N.bolso; i++) S.lista.unshift(TRASTES[(i * 5 + 3) % TRASTES.length]); S.trastes = S.lista.length;
+    fala('patrucha', `Levo ${S.trastes} trastes no bolso, por se fan falta!`, 2.2, '', 1);
     $h('h-parte').textContent = 'Volta a Orégano'; $h('h-rl').textContent = 'Policía';
     aviso('De volta a Orégano… mira polo espello!', '', 2.6); botons();
   }
@@ -446,6 +455,9 @@ NP.xogos[5] = function(cont, api){
     const P = S.pol;
     if (P.saidaT > 0){ P.saidaT -= dt; if (P.saidaT <= 0){ P.on = true; aviso('Ninoninooo! A patrulla vai detrás… e elas nin se decatan!', 'mal', 2.8); fala('policia', '¡Esa langosta está en veda!', 2.2); } return; }
     if (P.freaT > 0) P.freaT -= dt; else P.gap -= N.vpol * dt * (1 + Math.sin(S.t * .7) * .3);
+    /* a patrulla vai facendo eses detrás delas: os trastes só lle dan se está do lado da ventá de Patrucha (a marca do espello) */
+    P.lx = .78 * Math.sin(S.t * .95) + .26 * Math.sin(S.t * 2.3 + 1);
+    { const ok = P.gap < N.alcance && Math.abs(P.lx - .5) < N.mira; if (ok !== S.apunta){ S.apunta = ok; bLan.classList.toggle('agora', ok && S.trastes > 0); } }
     /* Aurita, orgullosa, quere ensinar a lagosta pola ventá: se a saca de todo coa patrulla preto, párannas */
     const L = S.lag;
     if (!L.on && S.t >= L.prox){ L.on = true; L.k = 0; fala('aurita', ['Mirade que lagosta! Que a vexa todo Cambados!', 'Vou ensinarlla aos do coche de atrás!', 'Unha lagosta así non se ve todos os días!'][L.n++ % 3], 2.2, '', 3); aviso('Aurita está sacando a lagosta pola ventá! Toca a Aurita para que a garde', 'mal', 2.4); botons(); }
@@ -458,11 +470,12 @@ NP.xogos[5] = function(cont, api){
     if (P.gap < 70 && !P.avisou){ P.avisou = true; aviso('A patrulla está preto! Toca «Lanzar!» para que Patrucha bote trastes pola ventá', 'mal', 2.6); }
     for (const v of S.voos){ v.t += dt / .75;
       if (v.t >= 1 && !v.feito){ v.feito = true;
-        if (P.gap < N.alcance){ P.gap += N.empurre * (1 + rnd(S.t) * .4); P.freaT = 1.2; S.acertos++; S.pts += 50; P.cego = v.tr; P.cegoT = 1.2; fala('policia', POL_DI[v.tr.k] || 'Que é isto?!', 1.6);
+        if (P.gap < N.alcance && Math.abs(P.lx - .5) >= N.mira){ S.fallos = (S.fallos || 0) + 1; P.fallo = v.tr; P.falloT = 1; fala('policia', ['¡Ja! ¡Por los pelos!', '¡Fallaste, señora!', '¡Uy, casi!'][S.fallos % 3], 1.4); fala('patrucha', 'Ai! Esquivouno!', 1.2, '', 1); }
+        else if (P.gap < N.alcance){ P.gap += N.empurre * (1 + rnd(S.t) * .4); P.freaT = 1.2; S.acertos++; S.pts += 50; P.cego = v.tr; P.cegoT = 1.2; fala('policia', POL_DI[v.tr.k] || 'Que é isto?!', 1.6);
           if (S.acertos % 3 === 1) fala('aurita', 'Que barullo fai ese coche de atrás!', 1.4); }
         else { if (!S.saudos_lonxe){ S.saudos_lonxe = 1; aviso('Moi lonxe! Bota as cousas cando a patrulla se vexa grande no espello', '', 2.2); } } } }
     S.voos = S.voos.filter(v => v.t < 1.4);
-    if (P.cegoT > 0) P.cegoT -= dt;
+    if (P.cegoT > 0) P.cegoT -= dt; if (P.falloT > 0) P.falloT -= dt;
     if (P.gap <= 0){ aviso('A patrulla pillounas coa lagosta!', 'mal', 3); return rematar(false, 'pol'); }
   }
 
@@ -483,20 +496,38 @@ NP.xogos[5] = function(cont, api){
   function pintaCabina(t, cy0){
     const CAB = VH - cy0;
     /* interior: teito, cristal de atrás, asentos beixes */
-    R(0, cy0, VW, CAB, '#d8c8a8'); R(0, cy0, VW, 4, '#1a120e');
+    { const tg = g.createLinearGradient(0, cy0, 0, cy0 + CAB); tg.addColorStop(0, '#e6d8bc'); tg.addColorStop(.5, '#d2c2a2'); tg.addColorStop(1, '#a8987a'); g.fillStyle = tg; g.fillRect(0, cy0, VW, CAB); } R(0, cy0, VW, 4, '#1a120e');
+    for (let x = 4; x < VW; x += 9) R(x, cy0 + 4, .6, 3, 'rgba(120,100,70,.25)');   /* teito de tea picada */
     poly([[VW * .18, cy0 + 6], [VW * .82, cy0 + 6], [VW * .74, cy0 + CAB * .3], [VW * .26, cy0 + CAB * .3]], '#9ac8e8');
     /* pola xanela de atrás vese a estrada que fica atrás: árbores e postes que se afastan */
     g.save(); g.beginPath(); g.moveTo(VW * .18, cy0 + 6); g.lineTo(VW * .82, cy0 + 6); g.lineTo(VW * .74, cy0 + CAB * .3); g.lineTo(VW * .26, cy0 + CAB * .3); g.closePath(); g.clip();
     { const wy = cy0 + CAB * .19, wy1 = cy0 + CAB * .3; R(0, wy, VW, wy1 - wy, '#7ab06a'); poly([[VW * .46, wy], [VW * .54, wy], [VW * .7, wy1], [VW * .3, wy1]], '#7a7a82');
       for (let i = 0; i < 4; i++){ const ph = ((S.pos / 1800 + i / 4) % 1), sc2 = 1 - ph, k2 = i % 2 ? 1 : -1, xx = VW / 2 + k2 * (VW * .12 + sc2 * VW * .22), yy = wy + sc2 * (wy1 - wy), hh = 3 + sc2 * 12;
         g.fillStyle = '#3a7a3a'; g.beginPath(); g.arc(xx, yy - hh, hh * .45, 0, 7); g.fill(); R(xx - .5, yy - hh * .6, 1.5, hh * .6, '#6a4a2a'); }
-      if (S.parte === 2 && S.pol.on){ const k3 = Math.max(0, Math.min(1, 1 - S.pol.gap / 150)), pw2 = 8 + k3 * 22, on = (t * 6 | 0) % 2; g.drawImage(policiaS(on, true), VW / 2 - pw2 / 2, wy1 - pw2 * .55 - (1 - k3) * 6, pw2, pw2 * 24 / 34); } }
+      if (S.parte === 2 && S.pol.on){ const k3 = Math.max(0, Math.min(1, 1 - S.pol.gap / 150)), pw2 = 8 + k3 * 22, on = (t * 6 | 0) % 2; g.drawImage(policiaS(on, true), VW / 2 + (S.pol.lx || 0) * VW * .08 - pw2 / 2, wy1 - pw2 * .55 - (1 - k3) * 6, pw2, pw2 * 24 / 34); } }
     g.restore();
     R(VW * .24, cy0 + CAB * .3, VW * .52, 3, '#8a7a5a');
     const ar = Math.sin(t * .6) * 2; for (let i = 0; i < 3; i++) R(VW * .3 + ((i * 60 + S.pos / 200 * 3) % (VW * .4)), cy0 + 10 + i * 4, 10, 1.5, 'rgba(255,255,255,.5)');
-    R(0, cy0 + 4, VW * .1, CAB, '#2a1e18'); R(VW * .9, cy0 + 4, VW * .1, CAB, '#2a1e18');   // columnas
+    /* fiestras laterais: a paisaxe pasa ao lado (en sentidos contrarios en cada lado), e debaixo os paneis das portas */
+    for (const k of [-1, 1]){ const x0 = k < 0 ? 0 : VW * .9, w = VW * .1, y0 = cy0 + 6, y1 = cy0 + CAB * .42, sg = segDe(S.pos), mar = sg.mar === k || sg.esc === 'ponte';
+      g.save(); g.beginPath(); g.rect(x0, y0, w, y1 - y0); g.clip();
+      R(x0, y0, w, (y1 - y0) * .5, '#a8d4f0'); R(x0, y0 + (y1 - y0) * .5, w, (y1 - y0) * .5, mar ? '#3a8ad0' : '#5aa04a');
+      for (let i = 0; i < 3; i++){ const ph = ((S.pos / 900 * k + i / 3) % 1 + 1) % 1, yy = y0 + ph * (y1 - y0) * 1.3 - 10; if (!mar){ g.fillStyle = '#3a7a3a'; g.beginPath(); g.arc(x0 + w / 2 + (i % 2 ? 3 : -3), yy, 6, 0, 7); g.fill(); R(x0 + w / 2 - .5, yy, 1.5, 10, '#6a4a2a'); } else { R(x0 + 2, yy, w - 4, .8, 'rgba(255,255,255,.6)'); } }
+      g.fillStyle = 'rgba(255,255,255,.15)'; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 + w * .6, y0); g.lineTo(x0, y0 + 20); g.fill(); g.restore();
+      R(x0, y0 - 2, w, 2, '#2a1e18'); R(x0 + (k < 0 ? w - 3 : 0), y0, 3, y1 - y0, '#2a1e18');
+      const dg = g.createLinearGradient(0, y1, 0, VH); dg.addColorStop(0, '#5a4636'); dg.addColorStop(1, '#3a2a20'); g.fillStyle = dg; g.fillRect(x0, y1, w, VH - y1);
+      R(x0 + 3, y1 + 10, w - 6, 2, '#7a6450'); R(x0 + (k < 0 ? 4 : w - 12), y1 + 20, 8, 3, '#c8ccd4'); R(x0 + 3, y1 + 34, w - 6, 14, '#4a382a'); R(x0 + 3, y1 + 34, w - 6, 1.4, '#6a5440'); }
     R(VW * .12, cy0 + CAB * .28, VW * .76, CAB * .5, '#b8a888');                            // asento de atrás
     for (let x = VW * .14; x < VW * .86; x += 12) R(x, cy0 + CAB * .3, 1, CAB * .46, '#a89878');
+    /* tea de cadros do asento (a de toda a vida) e funda de ganchillo no medio */
+    for (let x = VW * .12; x < VW * .88; x += 8) R(x, cy0 + CAB * .28, 1.6, CAB * .5, 'rgba(140,60,50,.16)');
+    for (let y = cy0 + CAB * .28; y < cy0 + CAB * .78; y += 8) R(VW * .12, y, VW * .76, 1.6, 'rgba(60,90,60,.14)');
+    R(VW * .12, cy0 + CAB * .28, VW * .76, 2, 'rgba(255,255,255,.25)');
+    /* bandexa de atrás: caixa de panos con funda de ganchillo e o can que move a cabeza */
+    { const sy = cy0 + CAB * .3, bx = VW * .3, cv2 = segDe(S.pos).curve || 0;
+      R(bx - 10, sy - 7, 20, 8, '#f4ecdc'); for (let x = bx - 10; x < bx + 10; x += 2) R(x, sy - 8 + (x / 2 % 2), 1.4, 1.4, '#fffaf0'); R(bx - 3, sy - 10, 6, 3, '#ffffff');
+      const dx = VW * .66, nod = Math.sin(t * 7) * (1.2 + S.shake * 3) + cv2 * -2; R(dx - 5, sy - 6, 10, 6, '#c89a5a'); R(dx - 4, sy - 2, 2, 2, '#8a6a3a'); R(dx + 2, sy - 2, 2, 2, '#8a6a3a');
+      g.save(); g.translate(dx, sy - 7); g.rotate(nod * .08); R(-4, -6 + nod * .3, 8, 7, '#d8aa6a'); R(-5, -6 + nod * .3, 2, 5, '#8a5a2a'); R(3, -6 + nod * .3, 2, 5, '#8a5a2a'); R(-2, -3 + nod * .3, 1, 1, '#1a120e'); R(1, -3 + nod * .3, 1, 1, '#1a120e'); R(-1, -1 + nod * .3, 2, 1.2, '#3a2418'); g.restore(); }
     for (let y = cy0 + CAB * .34; y < cy0 + CAB * .76; y += 8) R(VW * .12, y, VW * .76, 1, '#c8b898');
     /* teito: parasoles e luz de lectura */ R(VW * .12, cy0 + 4, VW * .22, 4, '#c8b898'); R(VW * .66, cy0 + 4, VW * .22, 4, '#c8b898'); R(VW * .47, cy0 + 4, VW * .06, 3, '#f8f0d8');
     /* escala enteira: cada pixel do sprite son varios pixeles reais da pantalla */
@@ -505,6 +536,8 @@ NP.xogos[5] = function(cont, api){
     const pisca = (id, cx, yTop, sc) => { const m = NPR.medidas(id), im = corpo(id), oy = Math.min(2, m.y0), ey = 15 + oy, sk = m.t.skin; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); const X = Math.round(cx * 2 - im.width * sc / 2), Y = Math.round(yTop * 2);
       for (const ox of [11, 20]){ g.fillStyle = sk; g.fillRect(X + ox * sc, Y + ey * sc, 3 * sc, 4 * sc); g.fillStyle = '#1d1410'; g.fillRect(X + ox * sc, Y + (ey + 2) * sc, 3 * sc, sc); } g.restore(); };
     const pintaPx = (img, cx, yTop, sc) => { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; const w = img.width * sc, h = img.height * sc; g.drawImage(img, Math.round(cx * 2 - w / 2), Math.round(yTop * 2), w, h); g.restore(); return [w / 2, h / 2]; };
+    /* cinto de seguridade cruzado: do ombreiro de fóra á cadeira de dentro */
+    const cinto = (cx, yTop, w, h, k) => { const x0 = cx + k * w * .36, y0 = yTop + h * .66, x1 = cx - k * w * .08, y1 = yTop + h * 1.04; g.strokeStyle = '#3a3a44'; g.lineWidth = 3.4; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.strokeStyle = '#5a5a68'; g.lineWidth = 1; g.beginPath(); g.moveTo(x0 + .8, y0); g.lineTo(x1 + .8, y1); g.stroke(); R(x0 - 2 * k - 1.5, y0 - 2, 3, 3, '#c8ccd4'); };
     /* Patrucha, no medio do asento de atrás */
     const pEx = S.parte === 2 && S.lanT > 0 ? 'risa' : FALA.patrucha && FALA.patrucha._t > 0 ? 'risa' : undefined;
     if (S.parte === 2){ /* caixa de porexán coas centolas no asento, ao lado de Patrucha: algunha asoma as patas */
@@ -518,12 +551,14 @@ NP.xogos[5] = function(cont, api){
     BOLSO.x = VW / 2; BOLSO.y = cy0 + CAB * .2 + phP * .95;
     { const bx = BOLSO.x, by = BOLSO.y, w = 30, h = 20; R(bx - w / 2 - 1, by - h / 2 - 1, w + 2, h + 2, '#2a1a12'); R(bx - w / 2, by - h / 2, w, h, S.parte === 1 ? '#8a4ac8' : '#6a3aa0'); R(bx - w / 2, by - h / 2, w, 3, '#a86ae0');
       R(bx - 10, by - h / 2 - 8, 2, 8, '#2a1a12'); R(bx + 8, by - h / 2 - 8, 2, 8, '#2a1a12'); R(bx - 10, by - h / 2 - 8, 20, 2, '#2a1a12'); R(bx - 2, by - 2, 4, 3, '#f2c14e');
-      if (S.parte === 2 && S.trastes > 0){ const tr = TRASTES[(t * 1.5 | 0) % TRASTES.length]; pintaPx(icona(tr.k), bx, by - h / 2 - 12 + Math.sin(t * 4) * 1.5, 2); } }
+      /* o bolso vaise enchendo: asoman os trastes recollidos */
+      const vis2 = S.parte === 1 ? S.extra : S.lista; for (let i = 0; i < Math.min(4, vis2.length); i++){ const tr = vis2[vis2.length - 1 - i]; pintaPx(icona(tr.k), bx - 10 + i * 7, by - h / 2 - 9 - (i % 2) * 3 + Math.sin(t * 3 + i) * .8, 1); }
+      if (vis2.length > 4){ g.font = 'bold 7px sans-serif'; g.textAlign = 'center'; g.lineWidth = 2.5; g.strokeStyle = '#2a1a12'; g.fillStyle = '#fff'; g.strokeText('+' + vis2.length, bx + w / 2 + 4, by - h / 2); g.fillText('+' + vis2.length, bx + w / 2 + 4, by - h / 2); g.textAlign = 'left'; } }
     /* Moncha ao volante (esquerda) */
     const mEx = S.sustoT > 0 ? 'susto' : S.aten < 32 ? (S.distr === 'sono' ? 'aburrido' : S.distr === 'conversa' ? 'risa' : S.distr === 'mar' ? 'risa' : 'normal') : undefined;
     const mx = VW * .27 + (S.aten < 32 && S.distr === 'conversa' ? 4 : 0), my = cy0 + CAB * .34 + (S.aten < 32 && S.distr === 'sono' ? 3 + Math.sin(t * 2) * 1.5 : 0);
     R(mx - 22, my - 6, 44, 10, '#4a4a56'); R(mx - 20, my - 5, 40, 2, '#6a6a76');
-    pintaPx(corpo('moncha', mEx), mx, my + Math.round(Math.sin(t * 1.8) * .6), sF); if (!mEx && ((t + .4) % 4.1) < .13) pisca('moncha', mx, my + Math.round(Math.sin(t * 1.8) * .6), sF);
+    const [mW, mH] = pintaPx(corpo('moncha', mEx), mx, my + Math.round(Math.sin(t * 1.8) * .6), sF); cinto(mx, my, mW, mH, -1); if (!mEx && ((t + .4) % 4.1) < .13) pisca('moncha', mx, my + Math.round(Math.sin(t * 1.8) * .6), sF);
     if (S.aten < 32){ g.font = 'bold 12px sans-serif'; g.lineWidth = 3; g.strokeStyle = '#fff';
       if (S.distr === 'sono'){ for (let i = 0; i < 3; i++){ const ph = (t * .7 + i / 3) % 1; g.globalAlpha = 1 - ph; g.fillStyle = '#4a3a8a'; g.strokeText('z', mx + 22 + ph * 12, my + 6 - ph * 18); g.fillText('z', mx + 22 + ph * 12, my + 6 - ph * 18); } g.globalAlpha = 1; }
       else if (S.distr === 'movil'){ R(mx + 14, my + 22, 9, 14, '#2a2a30'); R(mx + 15, my + 23, 7, 10, (t * 3 | 0) % 2 ? '#5fd8ff' : '#7ae08a'); }
@@ -532,7 +567,7 @@ NP.xogos[5] = function(cont, api){
     /* Aurita de copiloto (dereita), co bolso */
     const aEx = S.zasT > 0 ? 'berro' : S.aExT > 0 ? S.aEx : FALA.aurita && FALA.aurita._t > 0 && FALA.aurita.classList.contains('berro') ? 'enfado' : undefined;
     { const ay2 = cy0 + CAB * .34 + Math.round(Math.sin(t * 1.6 + 1) * .6); R(VW * .73 - 22, ay2 - 6, 44, 10, '#4a4a56'); R(VW * .73 - 20, ay2 - 5, 40, 2, '#6a6a76');
-      pintaPx(corpo('aurita', S.lag.on ? 'risa' : aEx, S.zasT > 0 || S.lag.on ? 'bolsoArriba' : undefined), VW * .73, ay2, sF); if (!aEx && ((t + 2.2) % 3.7) < .13) pisca('aurita', VW * .73, ay2, sF);
+      { const [aW, aH] = pintaPx(corpo('aurita', S.lag.on ? 'risa' : aEx, S.zasT > 0 || S.lag.on ? 'bolsoArriba' : undefined), VW * .73, ay2, sF); cinto(VW * .73, ay2, aW, aH, 1); } if (!aEx && ((t + 2.2) % 3.7) < .13) pisca('aurita', VW * .73, ay2, sF);
       if (S.lag.on){ const li = spr('lagosta' + ((t * 4) | 0) % 2, S_['lagosta' + ((t * 4) | 0) % 2]), k = S.lag.k, lw = 60, lh = lw * li.height / li.width;   /* a lagosta, cada vez máis fóra da ventá */
         g.save(); g.translate(VW * .86 + k * 22, ay2 + 6 - k * 22); g.rotate(-.5 + Math.sin(t * 6) * .08); g.drawImage(li, -lw / 2, -lh / 2, lw, lh); g.restore();
         R(VW * .6, ay2 - 22, VW * .32, 5, 'rgba(0,0,0,.45)'); R(VW * .6 + 1, ay2 - 21, (VW * .32 - 2) * k, 3, k > .7 ? '#ff4a3a' : '#ffb03a'); } }
@@ -547,12 +582,16 @@ NP.xogos[5] = function(cont, api){
       /* radio co dial que corre */ R(VW * .52, dy + 4, VW * .07, 6, '#14141a'); R(VW * .52 + 1 + ((t * 6 | 0) % 8), dy + 6, 2, 2, '#5af08a'); }
     /* letreiros e barra de atención de Moncha sobre o salpicadeiro */
     g.font = 'bold 9px sans-serif'; g.textAlign = 'center'; g.fillStyle = '#fff4dc';
-    g.fillText('Moncha', VW * .2, VH - 6); g.fillText('Aurita', VW * .8, VH - 6); g.fillText(S.parte === 1 ? `Bolso ${S.bolso.length}/${N.cousas}` : `Trastes ${S.trastes}`, VW / 2, VH - 6); g.textAlign = 'left';
+    g.fillText('Moncha', VW * .2, VH - 6); g.fillText('Aurita', VW * .8, VH - 6); g.fillText(S.parte === 1 ? `Bolso ${S.bolso.length}/${N.cousas} · Trastes ${S.extra.length}` : `Trastes ${S.trastes}`, VW / 2, VH - 6); g.textAlign = 'left';
     { const bw = VW * .26, bx = VW * .07, by = VH - 24; R(bx, by, bw, 7, '#1a120e'); R(bx + 1, by + 1, (bw - 2) * S.aten / 100, 5, S.aten > 50 ? '#3fae4a' : S.aten > 32 ? '#e8b32a' : '#e0443a'); }
     if (S.aten < 32 && (t * 4 | 0) % 2){ g.strokeStyle = '#e0443a'; g.lineWidth = 2; g.strokeRect(2, cy0 + 6, VW * .5 - 4, CAB - 10); }
+    /* luz do sol que entra pola fiestra e corre polo interior coas curvas */
+    { const lx = ((S.bg * 40 + t * 4) % (VW * 1.6) + VW * 1.6) % (VW * 1.6) - VW * .3; g.save(); g.globalCompositeOperation = 'lighter'; const lg = g.createLinearGradient(lx - 30, 0, lx + 30, 0); lg.addColorStop(0, 'rgba(255,230,170,0)'); lg.addColorStop(.5, 'rgba(255,230,170,.1)'); lg.addColorStop(1, 'rgba(255,230,170,0)'); g.fillStyle = lg;
+      g.beginPath(); g.moveTo(lx - 20, cy0); g.lineTo(lx + 30, cy0); g.lineTo(lx + 60, VH); g.lineTo(lx + 10, VH); g.fill(); g.restore();
+      const vg = g.createRadialGradient(VW / 2, cy0 + CAB * .5, CAB * .3, VW / 2, cy0 + CAB * .5, CAB * .9); vg.addColorStop(0, 'rgba(30,20,10,0)'); vg.addColorStop(1, 'rgba(30,20,10,.25)'); g.fillStyle = vg; g.fillRect(0, cy0, VW, CAB); }
     /* as cousas que voan pola cabina */
     for (const c of S.cousas){ if (!c.ok && c.t < 1.5 && (t * 8 | 0) % 2) continue; const sc = c.ok ? Math.max(1, Math.round(3 - c.t * 6)) : 3, w = 14 * sc / 2;
-      if (!c.ok){ g.fillStyle = 'rgba(255,244,220,.85)'; g.beginPath(); g.arc(c.x, c.y, w * .72 + 2, 0, 7); g.fill(); g.strokeStyle = '#e8b32a'; g.lineWidth = 1.5; g.stroke(); }
+      if (!c.ok){ g.fillStyle = c.tr ? 'rgba(236,224,255,.85)' : 'rgba(255,244,220,.85)'; g.beginPath(); g.arc(c.x, c.y, w * .72 + 2, 0, 7); g.fill(); g.strokeStyle = c.tr ? '#8a4ac8' : '#e8b32a'; g.lineWidth = 1.5; g.stroke(); }
       pintaPx(icona(c.k), c.x, c.y - w / 2, sc); }
   }
   function debuxar(t){
@@ -562,7 +601,7 @@ NP.xogos[5] = function(cont, api){
     g.save(); g.beginPath(); g.rect(0, 0, VW, RY); g.clip(); g.translate(sx, sy);
     /* ceo, nubes e montes ao fondo */
     const sg0p = segDe(S.pos);
-    const ceo = g.createLinearGradient(0, 0, 0, HOR); ceo.addColorStop(0, '#6ab8f0'); ceo.addColorStop(1, '#cfeaff'); g.fillStyle = ceo; g.fillRect(-4, -4, VW + 8, HOR + 8);
+    const ceo = g.createLinearGradient(0, 0, 0, HOR); ceo.addColorStop(0, '#5aa8e6'); ceo.addColorStop(.75, '#c8e4f8'); ceo.addColorStop(1, '#f4ead8');   /* mediodía de decembro: o sol vai baixo e o horizonte quenta un pouco */ g.fillStyle = ceo; g.fillRect(-4, -4, VW + 8, HOR + 8);
     { const sx2 = VW * .8 - S.bg * 4 % 40, sy2 = HOR * .28, sg2 = g.createRadialGradient(sx2, sy2, 3, sx2, sy2, 34); sg2.addColorStop(0, 'rgba(255,250,210,.9)'); sg2.addColorStop(1, 'rgba(255,250,210,0)'); g.fillStyle = sg2; g.fillRect(sx2 - 40, sy2 - 40, 80, 80);
       g.fillStyle = '#fff6c0'; g.beginPath(); g.arc(sx2, sy2, 7, 0, 7); g.fill(); }
     for (let i = 0; i < 5; i++){ const x = ((i * 97 - S.bg * 30 - t * 3) % (VW + 80) + VW + 80) % (VW + 80) - 40, y = 10 + (i * 37) % 40, sc = .8 + (i % 3) * .2;
@@ -596,8 +635,14 @@ NP.xogos[5] = function(cont, api){
       poly([[p1.X - p1.W - rb1, p1.Y], [p1.X + p1.W + rb1, p1.Y], [p2.X + p2.W + rb2, p2.Y], [p2.X - p2.W - rb2, p2.Y]], s.acera ? (alt ? '#f0f0ec' : '#9a9a9e') : s.esc === 'ponte' ? '#c8c2b8' : alt ? '#f4f4f0' : '#c8302a');
       poly([[p1.X - p1.W, p1.Y], [p1.X + p1.W, p1.Y], [p2.X + p2.W, p2.Y], [p2.X - p2.W, p2.Y]], alt ? '#6a6a72' : '#646470');
       if (alt){ const l1 = p1.W / 40, l2 = p2.W / 40; poly([[p1.X - l1, p1.Y], [p1.X + l1, p1.Y], [p2.X + l2, p2.Y], [p2.X - l2, p2.Y]], '#f4f4f0'); }
+      /* liñas continuas dos bordos e parches de asfalto */
+      for (const k of [-1, 1]){ const a1 = p1.X + k * p1.W * .9, a2 = p2.X + k * p2.W * .9, l1 = p1.W / 60, l2 = p2.W / 60; poly([[a1 - l1, p1.Y], [a1 + l1, p1.Y], [a2 + l2, p2.Y], [a2 - l2, p2.Y]], 'rgba(244,244,240,.85)'); }
+      if (rnd(i * 1.7) < .18){ const u = rnd(i * 2.3) * 1.2 - .6, pw = .14 + rnd(i * 3.1) * .1; poly([[p1.X + (u - pw) * p1.W, p1.Y], [p1.X + (u + pw) * p1.W, p1.Y], [p2.X + (u + pw) * p2.W, p2.Y], [p2.X + (u - pw) * p2.W, p2.Y]], 'rgba(40,40,48,.18)'); }
+      if ((s.mar === 1 || s.mar === -1 || s.esc === 'ponte') && p1.Y - p2.Y > .5){ for (let q = 0; q < 2; q++){ const ph = rnd(i * 7 + q * 13), on = Math.sin(t * 4 + i + q * 2) > .55; if (!on) continue; const k = s.mar || (q ? 1 : -1), xx = p1.X + k * p1.W * (1.8 + ph * 4); g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(xx, p1.Y - 1, Math.max(1, p1.W * .06), 1); } }
       maxy = p2.Y; vis.push(s);
     }
+    /* calima suave cara ao horizonte */
+    { const hz = g.createLinearGradient(0, HOR - 4, 0, HOR + (RY - HOR) * .22); hz.addColorStop(0, 'rgba(232,240,246,.55)'); hz.addColorStop(1, 'rgba(232,240,246,0)'); g.fillStyle = hz; g.fillRect(0, HOR - 4, VW, (RY - HOR) * .22 + 4); }
     /* obxectos e coches, de lonxe a preto */
     const debuxa = (img, X, Y, w, clip) => { if (w < .6) return; const h = w * img.height / img.width; if (Y - h > clip) return; g.save(); g.beginPath(); g.rect(-10, -10, VW + 20, clip + 10); g.clip(); g.drawImage(img, Math.round(X - w / 2), Math.round(Y - h), Math.round(w), Math.round(h)); g.restore(); };
     const globosRua = [];
@@ -607,10 +652,19 @@ NP.xogos[5] = function(cont, api){
         for (const k of [-1, 1]){ const xa = a.X + k * a.W * 1.24, xb = b.X + k * b.W * 1.24, ha = a.W * .2, hb = b.W * .2;
           poly([[xa, a.Y], [xa, a.Y - ha], [xb, b.Y - hb], [xb, b.Y]], (s.i % 2) ? '#c8c2b8' : '#b8b2a8'); R(Math.min(xa, xb) - .5, a.Y - ha - 1, Math.abs(xb - xa) + 1, 1.5, '#e0dad0'); } }
       for (const o of s.spr){ const img = spr(o.k, S_[o.k]), w = ONDE[o.k] * s.P.W * .9; debuxa(img, s.P.X + o.of * s.P.W, s.P.Y, w, s.clip); }
+      /* arcos de luces de Nadal que cruzan a rúa nas vilas */
+      if ((s.esc === 'vila' || s.esc === 'praza' || s.esc === 'aldea') && s.i % 18 === 9 && s.P.W > 2){ const P1 = s.P, xa = P1.X - P1.W * 1.5, xb = P1.X + P1.W * 1.5, hh = P1.W * 1.05, yt = P1.Y - hh;
+        if (yt < s.clip){ g.save(); g.beginPath(); g.rect(-10, -10, VW + 20, s.clip + 10); g.clip(); const lw = Math.max(.6, P1.W * .025);
+          g.strokeStyle = '#3a3a42'; g.lineWidth = lw * 1.6; g.beginPath(); g.moveTo(xa, P1.Y); g.lineTo(xa, yt); g.moveTo(xb, P1.Y); g.lineTo(xb, yt); g.stroke();
+          g.strokeStyle = '#2a6a3a'; g.lineWidth = lw; g.beginPath(); g.moveTo(xa, yt); g.quadraticCurveTo(P1.X, yt + hh * .28, xb, yt); g.stroke();
+          const n = 14; for (let k = 0; k <= n; k++){ const u = k / n, lx = xa + (xb - xa) * u, ly = yt + hh * .28 * 2 * u * (1 - u) * 2 * .5 * 2, on = ((t * 3 | 0) + k + s.i) % 3; g.fillStyle = on ? ['#ff4a3a', '#ffd34d', '#5fd8ff', '#7ae08a'][k % 4] : '#556'; g.beginPath(); g.arc(lx, ly, Math.max(.7, lw * 1.4), 0, 7); g.fill(); }
+          const st = Math.max(1.4, P1.W * .09), sy3 = yt + hh * .14 - st * .2; g.fillStyle = '#ffe27a'; g.beginPath(); for (let k = 0; k < 10; k++){ const a = k / 10 * 6.283 - Math.PI / 2, r = k % 2 ? st * .45 : st; g.lineTo(P1.X + Math.cos(a) * r, sy3 + Math.sin(a) * r); } g.fill();
+          g.fillStyle = 'rgba(255,230,140,.25)'; g.beginPath(); g.arc(P1.X, sy3, st * 2, 0, 7); g.fill(); g.restore(); } }
       for (const p of S.peons){ if (Math.floor(p.z / SEG) !== s.i) continue; const fr = [0, 1, 0, 2][((t + p.t0) * 6 | 0) % 4], img = NPR.sprite(p.id, fr, p.globoT > 0 ? 'risa' : undefined, 0, p.globoT > 0 && p.lider ? 'saudo' : undefined) , w = s.P.W * .36 * NPR.kw(p.id), X = s.P.X + p.of * s.P.W;
         debuxa(img, X, s.P.Y, w, s.clip);
         if (p.globoT > 0 && w > 4) globosRua.push([p.txt, X, s.P.Y - w * img.height / img.width]); }
       for (const c of S.coches){ if (Math.floor(c.z / SEG) !== s.i) continue; const img = c.tipo === 'onc' ? cocheFronte(c.cor) : c.furg ? furgaTras() : cocheTras(c.cor), w = s.P.W * (c.furg ? .7 : .62), X = s.P.X + c.x * s.P.W;
+        if (s.P.Y < s.clip + 2 && w > 2){ g.fillStyle = 'rgba(20,20,30,.3)'; g.beginPath(); g.ellipse(X, s.P.Y, w * .58, Math.max(.6, w * .07), 0, 0, 7); g.fill(); }
         debuxa(img, X, s.P.Y, w, s.clip);
         if (c.tipo === 'tolo' && !c.berrado && enXanela(c)){ const h = w * img.height / img.width, on = (t * 6 | 0) % 2;   // este é o momento de berrar
           g.strokeStyle = on ? '#ffd23a' : '#e0443a'; g.lineWidth = 3; g.beginPath(); g.ellipse(X, s.P.Y - h / 2, w * .75, h * .95, 0, 0, 7); g.stroke();
@@ -635,6 +689,8 @@ NP.xogos[5] = function(cont, api){
     for (let i = 0; i < 3; i++){ const ph = ((S.pos / 2600 + i / 3) % 1), xx = cx - VW * .4 + ph * VW * .8; g.fillStyle = 'rgba(160,200,240,.18)'; g.beginPath(); g.moveTo(xx, hy); g.lineTo(xx + 10, hy); g.lineTo(xx + 26, RY); g.lineTo(xx + 12, RY); g.fill(); }
     g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(cx - VW * .18, hy, VW * .36, 1.5); g.restore();
     R(cx - VW * .45, RY - 6, VW * .9, 6, '#101014');
+    /* escintila do sol no capó, que corre coas curvas */
+    { const gx = cx + Math.sin(S.bg * 2 + t * .3) * VW * .15, gy = hy + 3, a = .5 + .4 * Math.sin(t * 3); g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = `rgba(255,250,220,${a * .6})`; g.fillRect(gx - 6, gy, 12, .8); g.fillRect(gx - .4, gy - 4, .8, 8.8); g.fillStyle = `rgba(255,250,220,${a * .25})`; g.beginPath(); g.arc(gx, gy, 4, 0, 7); g.fill(); g.restore(); }
     /* limpaparabrisas */ g.strokeStyle = '#0a0a0e'; g.lineWidth = 2; g.beginPath(); g.moveTo(cx - VW * .34, RY - 5); g.lineTo(cx - VW * .06, RY - 9); g.moveTo(cx + VW * .06, RY - 5); g.lineTo(cx + VW * .32, RY - 9); g.stroke();
     g.restore();
 
@@ -647,19 +703,24 @@ NP.xogos[5] = function(cont, api){
       g.drawImage(im, mx + mw * (.5 - .3 * k) - w / 2, my + mh * .45 + k * mh * .45 - w * .3, w, w * im.height / im.width); }   // veñen polo carril da esquerda
     const P = S.pol;
     if (S.parte === 2 && P.on){ const k = Math.max(0, Math.min(1, 1 - P.gap / 150)), w = 7 + k * 40, on = (t * 6 | 0) % 2;
-      const px = mx + mw / 2 + Math.sin(t * 1.3) * 3 * k, py = my + mh * .45 + k * mh * .4;
+      const lxM = P.lx || 0, px = mx + mw / 2 + lxM * mw * .2 * (.4 + .6 * k), py = my + mh * .45 + k * mh * .4;
+      /* marca de onde caen os trastes: verde se a patrulla está alí e ao alcance */
+      if (P.gap < N.alcance * 1.4){ const tx = mx + mw / 2 + .5 * mw * .2 * (.4 + .6 * k), ok = S.apunta, ty = py + w * .3; g.strokeStyle = ok ? '#5af08a' : 'rgba(255,214,60,.8)'; g.lineWidth = 1.2; g.setLineDash([2, 2]); g.beginPath(); g.ellipse(tx, ty, 9 + k * 6, 2.5 + k * 1.5, 0, 0, 7); g.stroke(); g.setLineDash([]); }
       g.drawImage(policiaS(on, true), px - w / 2, py - w * .32, w, w * 24 / 34);
+      if (P.falloT > 0 && P.fallo){ const im = icona(P.fallo.k), q = 1 - P.falloT; g.globalAlpha = P.falloT; g.drawImage(im, px + mw * .12 + q * 10, py + q * 6, 7, 7); g.globalAlpha = 1; }
       if (P.cegoT > 0 && P.cego){ const im = icona(P.cego.k), w2 = w * .55; g.drawImage(im, px - w2 / 2, py - w * .3, w2, w2); }
-      for (const v of S.voos){ const q = Math.min(1, v.t), w3 = 12 - q * 8, vx = mx + mw * (.75 - .25 * q), vy = my + mh - q * mh * (.55 - .1 * k) - Math.sin(q * Math.PI) * 10; g.drawImage(icona(v.tr.k), vx - w3 / 2, vy - w3 / 2, w3, w3); }
+      for (const v of S.voos){ const q = Math.min(1, v.t), w3 = 12 - q * 8, vx = mx + mw * (.75 - .25 * q) + q * .5 * mw * .2 * (.4 + .6 * k), vy = my + mh - q * mh * (.55 - .1 * k) - Math.sin(q * Math.PI) * 10; g.drawImage(icona(v.tr.k), vx - w3 / 2, vy - w3 / 2, w3, w3); }
       if (on && P.gap < 90){ g.fillStyle = 'rgba(58,122,255,.18)'; g.fillRect(mx, my, mw, mh); } }
     g.restore();
     R(mx - 3, my - 3, mw + 6, 2, '#3a3a46');
     { const rf = g.createLinearGradient(mx, my, mx + mw, my + mh); rf.addColorStop(0, 'rgba(255,255,255,.16)'); rf.addColorStop(.4, 'rgba(255,255,255,0)'); g.fillStyle = rf; g.fillRect(mx, my, mw, mh); }
     R(VW / 2 - 3, my + mh + 3, 6, 4, '#1c1c22');
+    /* espumillón de Nadal enriba do espello */
+    for (let x = mx - 4, i = 0; x < mx + mw + 4; x += 3, i++){ const y = my - 4 + Math.sin(i * .9 + t * 2) * .8; g.fillStyle = i % 2 ? '#e8303a' : '#f2c14e'; g.fillRect(x, y, 2.4, 2.4); if ((i + (t * 4 | 0)) % 7 === 0){ g.fillStyle = '#fff'; g.fillRect(x + .6, y + .6, 1, 1); } }
     /* ambientador de piñeiro colgado do espello, que abanea coas curvas */
     { const ax = VW / 2 + 1, ay = my + mh + 6, ang = Math.sin(t * 2.3) * .2 + (segDe(S.pos).curve || 0) * -.8, L2 = 16;
       const ex = ax + Math.sin(ang) * L2, ey = ay + Math.cos(ang) * L2; g.strokeStyle = '#e8e0d0'; g.lineWidth = 1; g.beginPath(); g.moveTo(ax, ay); g.lineTo(ex, ey); g.stroke();
-      g.save(); g.translate(ex, ey); g.rotate(-ang); g.fillStyle = '#2a8a3a'; g.beginPath(); g.moveTo(0, 0); g.lineTo(6, 8); g.lineTo(3, 8); g.lineTo(7, 14); g.lineTo(-7, 14); g.lineTo(-3, 8); g.lineTo(-6, 8); g.closePath(); g.fill(); R(-1, 14, 2, 3, '#6a4a2a'); R(-2, 4, 1, 1, '#5ac06a'); g.restore(); }
+      g.save(); g.translate(ex, ey); g.rotate(-ang); g.fillStyle = '#2a8a3a'; g.beginPath(); g.moveTo(0, 0); g.lineTo(6, 8); g.lineTo(3, 8); g.lineTo(7, 14); g.lineTo(-7, 14); g.lineTo(-3, 8); g.lineTo(-6, 8); g.closePath(); g.fill(); R(-1, 14, 2, 3, '#6a4a2a'); R(-2, 4, 1, 1, '#5ac06a'); R(2, 10, 1.2, 1.2, '#e8303a'); R(-4, 12, 1.2, 1.2, '#ffd34d'); g.fillStyle = '#ffe27a'; g.fillRect(-1, -2, 2, 2); g.restore(); }
     if (S.piiT > 0 && (t * 8 | 0) % 2){ g.font = 'bold 9px sans-serif'; g.fillStyle = '#e0443a'; g.strokeStyle = '#fff'; g.lineWidth = 3; g.textAlign = 'left'; g.strokeText('◂ PIIII!', 4, 50); g.fillText('◂ PIIII!', 4, 50); }
     if (S.parte === 2 && P.on && P.gap < 60 && (t * 4 | 0) % 2){ g.fillStyle = (t * 8 | 0) % 2 ? 'rgba(58,122,255,.12)' : 'rgba(255,58,58,.12)'; g.fillRect(0, 0, VW, RY); }
 
@@ -726,6 +787,6 @@ NP.xogos[5] = function(cont, api){
   raf = requestAnimationFrame(loop);
   return {stop: limpar};
 };
-NP.xogos[5].axuda = 'Vai en dúas partes, mirando a estrada desde o capó do coche negro de Aurita. <b>Ida desde a casa de Aurita, en Orégano, á praza de abastos de Cambados</b> (por Castrelo, a ponte do Umia, as viñas e Santo Tomé): Moncha conduce, pero despístase (durme, mira o móbil, o mar…) e o coche vaise cara á cuneta: toca <b>«Moncha!»</b> (ou a súa cara) para que Aurita a espabile. Vades polo carril da dereita e os tolos adiantan pola esquerda: primeiro vense no espello e fan <b>PIIII!</b>; cando pasan ao lado sae <b>«BÉRRALLE!»</b> enriba do coche e o botón <b>«Berrar!»</b> ponse vermello: tócao nese momento. Ás veces quen adianta é Verónica ou Guillermo… e Aurita ten algo que dicir. E as cousas que Patrucha precisa voan pola cabina: <b>tócaas</b> para metelas no bolso antes de que pechen a praza ás 13:00. <b>Volta a Orégano:</b> levan unha lagosta en veda e unha patrulla vai detrás, pero elas nin se enteran. E ollo con Aurita: de cando en vez quere ensinar a lagosta pola ventá. <b>Tócaa</b> (botón «Garda iso!») para que a garde: se a saca de todo coa patrulla preto, mándanas parar. Cando a patrulla se vexa grande no espello, toca <b>«Lanzar!»</b>: Patrucha "fai sitio no bolso" e bota pola ventá bragas, tostadoras, andadores… Se acerta, a patrulla queda atrás. No ordenador: Z (Moncha, botón azul), X (Aurita, botón vermello) e C (Patrucha).';
+NP.xogos[5].axuda = 'Vai en dúas partes, mirando a estrada desde o capó do coche negro de Aurita. <b>Ida desde a casa de Aurita, en Orégano, á praza de abastos de Cambados</b> (por Castrelo, a ponte do Umia, as viñas e Santo Tomé): Moncha conduce, pero despístase (durme, mira o móbil, o mar…) e o coche vaise cara á cuneta: toca <b>«Moncha!»</b> (ou a súa cara) para que Aurita a espabile. Vades polo carril da dereita e os tolos adiantan pola esquerda: primeiro vense no espello e fan <b>PIIII!</b>; cando pasan ao lado sae <b>«BÉRRALLE!»</b> enriba do coche e o botón <b>«Berrar!»</b> ponse vermello: tócao nese momento. Ás veces quen adianta é Verónica ou Guillermo… e Aurita ten algo que dicir. E as cousas que Patrucha precisa voan pola cabina: <b>tócaas</b> para metelas no bolso antes de que pechen a praza ás 13:00. Ademais, do bolso de Patrucha saen voando moitos <b>trastes</b> (cun aro morado): recolle todos os que poidas, porque son os que Patrucha poderá botarlle á patrulla na volta. <b>Volta a Orégano:</b> levan unha lagosta en veda e unha patrulla vai detrás, pero elas nin se enteran. E ollo con Aurita: de cando en vez quere ensinar a lagosta pola ventá. <b>Tócaa</b> (botón «Garda iso!») para que a garde: se a saca de todo coa patrulla preto, mándanas parar. Cando a patrulla se vexa grande no espello, toca <b>«Lanzar!»</b>: Patrucha "fai sitio no bolso" e bota pola ventá bragas, tostadoras, andadores… A patrulla vai facendo eses: os trastes caen na <b>marca do espello</b>, así que lanza cando a patrulla estea enriba dela (a marca e o botón ponse verdes); se non, esquívaos. Se acerta, a patrulla queda atrás. No ordenador: Z (Moncha, botón azul), X (Aurita, botón vermello) e C (Patrucha).';
 NP.xogos[5].niveis = {facil: 'Moncha aguanta bastante, cinco cousas no bolso e a patrulla vai amodo', normal: 'Sete cousas no bolso, máis tolos na estrada e a patrulla máis rápida', dificil: 'Nove cousas, Moncha despístase axiña e a patrulla vai que voa'};
 }

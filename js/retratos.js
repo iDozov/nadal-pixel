@@ -163,7 +163,7 @@ function debuxar(g, t){
   }
   /* pendentes */
   if (t.aros){ P(5, 13, t.aros); P(4, 14, t.aros); P(5, 15, t.aros); P(18, 13, t.aros); P(19, 14, t.aros); P(18, 15, t.aros); }
-  if (t.brinco){ P(5, 13, t.brinco); P(5, 14, t.brinco); }
+  if (t.brinco){ for (const x of [5, 18]){ P(x, 13, t.brinco); P(x, 14, t.brinco); } }   // dous brincos
 }
 NPR.T = T;
 NPR.TAM = 24;

@@ -17,9 +17,9 @@ const hash = n => { n = (n ^ 61) ^ (n >>> 16); n = n + (n << 3); n = n ^ (n >>> 
 const COR_COCHES = ['#d0453a', '#e8e2d4', '#3a3f4a', '#5b8f4a', '#c9a227', '#8a4fa0'];
 
 const NIV = {
-  facil:   {ini: 10, tol: 10, traf: 1.6, maxT: 2, vmax: 26, avisa: true,  extra: []},
-  normal:  {ini: 15, tol: 5,  traf: 1,   maxT: 3, vmax: 30, avisa: false, extra: []},
-  dificil: {ini: 20, tol: 2,  traf: .7,  maxT: 4, vmax: 32, avisa: false, extra: [1900, 3100, 4600]},
+  facil:   {ini: 40, rit: .2, tol: 10, traf: 1.6, maxT: 2, vmax: 26, avisa: true,  extra: []},
+  normal:  {ini: 40, rit: .222, tol: 5,  traf: 1,   maxT: 3, vmax: 30, avisa: false, extra: []},
+  dificil: {ini: 40, rit: .25, tol: 2,  traf: .7,  maxT: 4, vmax: 32, avisa: false, extra: [1900, 3100, 4600]},
 };
 NP.xogos[1] = function(cont, api){
   const N = NIV[api.nivel] || NIV.normal;
@@ -28,7 +28,7 @@ NP.xogos[1] = function(cont, api){
   const RAD = RADARES.concat(N.extra).filter(r => !enObras(r)).concat(MOVIL).sort((a, b) => a - b), avisados = new Set();
   cont.innerHTML = `
     <div class="hud">
-      <div><small>Hora</small><b id="h-hora">8:15</b></div>
+      <div><small>Hora</small><b id="h-hora">7:40</b></div>
       <div><small>Velocidade</small><b id="h-vel">0</b><small class="kmh">km/h</small></div>
       <div class="lim"><span id="h-lim">50</span></div>
       <div><small>Multas</small><b id="h-mul" class="mul"><i></i><i></i><i></i></b></div>
@@ -37,15 +37,14 @@ NP.xogos[1] = function(cont, api){
     <div class="ruta"><span>Casa</span><div class="barra"><i id="h-bar"></i></div><span>Caldas</span></div>
     <div class="pantalla"><div class="lenzo"><canvas width="${W * 4}" height="${H * 4}" aria-label="Estrada camiño de Caldas de Reis"></canvas><div class="aviso" id="h-aviso" aria-live="polite"></div>
       <div class="globo" id="h-globo" aria-hidden="true"><img class="px" alt=""><b class="dito"></b></div></div></div>
-    <div class="mandos2">
-      <div class="pad volante" id="p-vol" aria-label="Volante: toca á esquerda ou á dereita"><span class="z" data-z="l">◀</span><span class="z" data-z="r">▶</span><small>Máis lonxe do centro, máis xira</small></div>
-      <div class="pad pedais" id="p-ped" aria-label="Pedais: arriba acelera, abaixo frea"><span class="z acel" data-z="a">Acelerar ▲<i class="tecla">Z</i></span><span class="z freo" data-z="b">Frear ▼<i class="tecla">X</i></span></div>
+    <div class="mandos2 cruz1">
+      <div class="dpad" id="p-cruz" aria-label="Cruceta: arriba acelera, abaixo frea, esquerda e dereita xiran"><i class="u"></i><i class="r"></i><i class="d"></i><i class="l"></i><span class="c"></span></div>
     </div>`;
   const cv = cont.querySelector('canvas'), g = cv.getContext('2d');
   const $h = id => cont.querySelector('#' + id);
   const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
 
-  const LXO = 54;
+  const LXO = 54; const noite = document.createElement('canvas'); noite.width = W * 2; noite.height = H * 2; const lerpN = (a, b, k) => a + (b - a) * k;
   const S = {fumes: [], fumeT: 0, d: 0, v: 0, x: 96, min: N.ini, multas: 0, golpes: 0, cafes: 0, radar: 0, golpeT: 0, flash: 0, fin: false,
     trafico: [], contra: [], marcas: [], spawnT: 1.2, contraT: 1, moncha: false, guillermo: false, cafesTomados: new Set()};
   const k = {l: false, r: false, a: false, b: false};
@@ -60,25 +59,17 @@ NP.xogos[1] = function(cont, api){
   const kd = e => { const m = teclas[e.key]; if (m){ k[m] = true; e.preventDefault(); } };
   const ku = e => { const m = teclas[e.key]; if (m){ k[m] = false; e.preventDefault(); } };
   addEventListener('keydown', kd); addEventListener('keyup', ku);
-  /* dous dedos: cada pad segue o seu propio dedo e decide pola posición dentro del */
-  function pad(el, eixo, menos, mais){
-    let id = null;
-    const zonas = el.querySelectorAll('.z');
-    const pon = e => {
-      const r = el.getBoundingClientRect();
-      const f = eixo === 'x' ? (e.clientX - r.left) / r.width : (e.clientY - r.top) / r.height;
-      k[menos] = f < .5; k[mais] = f >= .5;
-      if (eixo === 'x'){ const a = (f - .5) / .38, m = Math.abs(a); k.dir = m < .12 ? 0 : Math.sign(a) * Math.min(1, (m - .12) / .88); }
-      zonas[0].classList.toggle('on', k[menos]); zonas[1].classList.toggle('on', k[mais]);
-    };
-    const solta = () => { id = null; k[menos] = k[mais] = false; if (eixo === 'x') k.dir = null; zonas.forEach(z => z.classList.remove('on')); };
+  /* unha soa cruceta de 8 direccións: ▲ acelera, ▼ frea, ◀ ▶ xiran e as diagonais combinan; as diagonais son anchas para collelas ben */
+  { const el = $h('p-cruz'); let id = null;
+    const pon = e => { const r = el.getBoundingClientRect(), dx = (e.clientX - r.left) / r.width - .5, dy = (e.clientY - r.top) / r.height - .5, m = Math.hypot(dx, dy);
+      const h = m > .1 && Math.abs(dx) > Math.abs(dy) * .42, v = m > .1 && Math.abs(dy) > Math.abs(dx) * .42;
+      k.l = h && dx < 0; k.r = h && dx > 0; k.a = v && dy < 0; k.b = v && dy > 0; k.dir = null;
+      el.className = 'dpad' + (k.a ? ' u' : '') + (k.b ? ' d' : '') + (k.l ? ' l' : '') + (k.r ? ' r' : ''); };
+    const solta = () => { id = null; k.l = k.r = k.a = k.b = false; el.className = 'dpad'; };
     el.addEventListener('pointerdown', e => { e.preventDefault(); id = e.pointerId; try { el.setPointerCapture(id); } catch(_){} pon(e); });
     el.addEventListener('pointermove', e => { if (e.pointerId === id) pon(e); });
     for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(ev, e => { if (e.pointerId === id) solta(); });
-    el.addEventListener('contextmenu', e => e.preventDefault());
-  }
-  pad($h('p-vol'), 'x', 'l', 'r');
-  pad($h('p-ped'), 'y', 'a', 'b');
+    el.addEventListener('contextmenu', e => e.preventDefault()); }
   /* globo coa cara de Verónica tras cada multa (no lado do carril contrario, sen tapar o coche) */
   let globoT = 0, globoFr = [], globoI = 0, globoAc = 0;
   const calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -240,7 +231,7 @@ NP.xogos[1] = function(cont, api){
     /* marcas de freada */
     for (const m of S.marcas){ const y = sy(m.d), a = Math.max(0, .4 - m.t * .02); if (y < -2 || y > H + 2 || a <= 0) continue; g.fillStyle = `rgba(20,16,16,${a})`; g.fillRect(m.x + 2, y, 1.4, 1.5); g.fillRect(m.x + 11, y, 1.4, 1.5); }
     // decoración, coa súa sombra
-    const seg = 18, d0 = Math.floor((S.d - 60) / seg), d1 = Math.floor((S.d + 220) / seg);
+    const seg = 18, d0 = Math.floor((S.d - 60) / seg), d1 = Math.floor((S.d + 220) / seg), luzes = [];
     for (let i = d0; i <= d1; i++){
       const yy = sy(i * seg) - 14;
       for (const lado of [0, 1]){
@@ -251,7 +242,7 @@ NP.xogos[1] = function(cont, api){
         if (tipo === 6 && hash(i * 5 + lado) > .2) tipo = z === 50 ? 4 : 1;   /* os cruceiros, só de cando en vez */
         const sp = decS(tipo), x = lado ? ROAD.r + 3 + (22 - sp.w2) / 2 : (ROAD.l - 2 - sp.w2) / 2;
         g.fillStyle = 'rgba(30,50,20,.22)'; g.beginPath(); g.ellipse(x + sp.w2 / 2 + 1.5, yy + sp.h2 - 1, sp.w2 * .45, 2.2, 0, 0, 7); g.fill();
-        D(sp, x, yy);
+        D(sp, x, yy); if (tipo === 7 || tipo === 4) luzes.push({tipo, x, y: yy, w: sp.w2, h: sp.h2});
       }
     }
     for (const z of ZONAS){ const y = sy(z[0] + 40); if (y > -30 && y < H + 10){ g.fillStyle = 'rgba(30,50,20,.25)'; g.fillRect(ROAD.r + 10, y + 21, 5, 1.5); D(sinalS(z[2]), ROAD.r + 4, y); } }
@@ -322,9 +313,55 @@ NP.xogos[1] = function(cont, api){
       raio(cx - 10 - k, y + 1, false); raio(cx + 17 + k, y + 5, true);
       enfado(cx - 1, y - 14 - k); if (c.enfado > .5) enfado(cx + 10, y - 8 + k);
     }
+    /* de noite a amencer: ás 7:40 de decembro aínda é noite; vai clareando ata as 8:00 */
+    { const k = Math.max(0, Math.min(1, (S.min - 40) / 20)), n = .66 * Math.pow(1 - k, 1.15) + .04;
+      const NC = noite.getContext('2d'); NC.setTransform(1, 0, 0, 1, 0, 0); NC.globalCompositeOperation = 'source-over'; NC.clearRect(0, 0, W * 2, H * 2); NC.scale(2, 2);
+      const r0 = Math.round(lerpN(8, 60, k)), g0 = Math.round(lerpN(14, 44, k)), b0 = Math.round(lerpN(44, 70, k)); NC.fillStyle = `rgba(${r0},${g0},${b0},${n})`; NC.fillRect(0, 0, W, H);
+      NC.globalCompositeOperation = 'destination-out';
+      const burato = (x, y, r, a) => { const gr = NC.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(0,0,0,${a})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); NC.fillStyle = gr; NC.fillRect(x - r, y - r, r * 2, r * 2); };
+      const cono = (x, y, dir, l, a) => { const gr = NC.createLinearGradient(x, y, x, y + dir * l); gr.addColorStop(0, `rgba(0,0,0,${a})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); NC.fillStyle = gr; NC.beginPath(); NC.moveTo(x - 4, y); NC.lineTo(x + 4, y); NC.lineTo(x + 13, y + dir * l); NC.lineTo(x - 13, y + dir * l); NC.closePath(); NC.fill(); };
+      cono(S.x + 7, PY, -1, 62, .95); burato(S.x + 7, PY + 10, 13, .5);   /* os faros de Verónica */
+      for (const c of S.trafico){ const y = sy(c.d); if (y > -70 && y < H + 20) cono(c.x + 7, y, -1, 46, .8); }
+      for (const c of S.contra){ const y = sy(c.d); if (y > -60 && y < H + 70) cono(36.5, y + 22, 1, 50, .85); }
+      for (const l of luzes){ if (l.tipo === 7){ burato(l.x + l.w / 2, l.y + l.h - 2, 20, .9); burato(l.x + l.w / 2, l.y + 3, 6, 1); } else burato(l.x + l.w / 2, l.y + l.h * .55, 9, .55); }
+      for (const r of RAD) { const y = sy(r); if (y > -20 && y < H + 10) burato(ROAD.r + 7.5, y + 6.5, 5, .8); }
+      NC.globalCompositeOperation = 'source-over';
+      g.drawImage(noite, 0, 0, W * 2, H * 2, 0, 0, W, H);
+      /* brillo cálido de farolas, fiestras e faros enriba da escuridade */
+      if (n > .1){ g.save(); g.globalCompositeOperation = 'lighter'; const v = (n - .1) / .6;
+        const glow = (x, y, r, col) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); };
+        for (const l of luzes){ if (l.tipo === 7){ glow(l.x + l.w / 2, l.y + 3, 7, `rgba(255,210,120,${.7 * v})`); glow(l.x + l.w / 2, l.y + l.h - 2, 16, `rgba(255,190,90,${.22 * v})`); }
+          else { const fx = l.x + l.w * .3, fy = l.y + l.h * .5; g.fillStyle = `rgba(255,200,110,${.55 * v})`; g.fillRect(fx, fy, 2, 2); g.fillRect(fx + l.w * .35, fy, 2, 2); glow(fx + l.w * .2, fy + 1, 6, `rgba(255,190,90,${.25 * v})`); } }
+        for (const xx of [S.x + 3, S.x + 11]) glow(xx, PY + 1, 3.5, `rgba(255,250,220,${.9 * v})`);
+        for (const c of S.trafico){ const y = sy(c.d); if (y > -10 && y < H + 10){ for (const xx of [c.x + 3, c.x + 11]){ glow(xx, y + 1, 3, `rgba(255,250,220,${.7 * v})`); glow(xx, y + 21.5, 2.6, `rgba(255,40,30,${.6 * v})`); } } }
+        for (const c of S.contra){ const y = sy(c.d); if (y > -30 && y < H + 10) for (const xx of [32, 41]) glow(xx, y + 21, 3.2, `rgba(255,250,220,${.8 * v})`); }
+        glow(S.x + 2.5, PY + 21.5, 2.8, `rgba(255,40,30,${.55 * v})`); glow(S.x + 11.5, PY + 21.5, 2.8, `rgba(255,40,30,${.55 * v})`);
+        g.restore(); }
+      /* amencer: o ceo do leste tínguese de rosa e laranxa pola parte de arriba */
+      if (k > .35){ const a = Math.min(1, (k - .35) / .4) * (1 - Math.max(0, (k - .85) / .15) * .6); const am = g.createLinearGradient(0, 0, 0, H * .6); am.addColorStop(0, `rgba(255,150,110,${.22 * a})`); am.addColorStop(.5, `rgba(255,200,150,${.1 * a})`); am.addColorStop(1, 'rgba(255,200,150,0)'); g.fillStyle = am; g.fillRect(0, 0, W, H * .6); }
+    }
     /* luz de mañá: un pouco de sol morno por arriba e as beiras algo máis escuras */
-    { const lu = g.createLinearGradient(0, 0, 0, H); lu.addColorStop(0, 'rgba(255,222,170,.16)'); lu.addColorStop(.45, 'rgba(255,222,170,0)'); g.fillStyle = lu; g.fillRect(0, 0, W, H);
+    { const lu = g.createLinearGradient(0, 0, 0, H); lu.addColorStop(0, `rgba(255,222,170,${.16 * Math.max(0, Math.min(1, (S.min - 52) / 8))})`); lu.addColorStop(.45, 'rgba(255,222,170,0)'); g.fillStyle = lu; g.fillRect(0, 0, W, H);
       const vi = g.createLinearGradient(0, 0, W, 0); vi.addColorStop(0, 'rgba(20,30,20,.18)'); vi.addColorStop(.14, 'rgba(20,30,20,0)'); vi.addColorStop(.86, 'rgba(20,30,20,0)'); vi.addColorStop(1, 'rgba(20,30,20,.18)'); g.fillStyle = vi; g.fillRect(0, 0, W, H); }
+    /* vida da mañá: fume das chemineas, luces de Nadal nas casas, néboa baixa, paxaros ao amencer e sombras de nubes de día */
+    { const k = Math.max(0, Math.min(1, (S.min - 40) / 20)), esc = .66 * Math.pow(1 - k, 1.15);
+      for (const l of luzes){ if (l.tipo !== 4) continue; const cx = l.x + l.w * .74, cy = l.y + 3;
+        for (let j = 0; j < 4; j++){ const ph = (t * .35 + j * .25 + (l.y * .013 % 1)) % 1; g.fillStyle = `rgba(${esc > .3 ? '150,150,170' : '225,225,230'},${.42 * (1 - ph)})`; g.beginPath(); g.arc(cx + Math.sin(ph * 5 + j) * 1.4 + ph * 4, cy - ph * 16, 1.4 + ph * 3.2, 0, 7); g.fill(); }
+        /* ristra de luces de cores no beirado */
+        const cores = ['#ff4a3a', '#ffd23a', '#4ab8ff', '#6aff7a'];
+        for (let j = 0; j < 6; j++){ const x = l.x + 2 + j * (l.w - 4) / 5, y = l.y + l.h * .34 + Math.sin(j * 1.7) * .6, on = Math.sin(t * 3 + j * 1.3 + l.y) > -.3;
+          if (!on) continue; g.fillStyle = cores[(j + (l.y | 0)) % 4]; g.globalAlpha = .55 + esc; g.fillRect(x - .5, y - .5, 1.2, 1.2);
+          if (esc > .15){ g.globalCompositeOperation = 'lighter'; g.globalAlpha = esc * .8; g.beginPath(); g.arc(x, y, 2.4, 0, 7); g.fill(); g.globalCompositeOperation = 'source-over'; } g.globalAlpha = 1; } }
+      /* néboa galega: bandas brancas que esvaran devagar e se levantan co día */
+      const nb = .13 * (1 - k * .7);
+      for (let j = 0; j < 4; j++){ const y = ((j * 71 + S.d * .55) % (H + 80)) - 40, x = Math.sin(t * .15 + j * 2) * 18 - 10; const gr = g.createRadialGradient(W / 2 + x, y, 4, W / 2 + x, y, W * .7);
+        gr.addColorStop(0, `rgba(235,235,245,${nb})`); gr.addColorStop(1, 'rgba(235,235,245,0)'); g.save(); g.translate(W / 2 + x, y); g.scale(1, .28); g.translate(-(W / 2 + x), -y); g.fillStyle = gr; g.fillRect(-20, y - W, W + 40, W * 2); g.restore(); }
+      /* paxaros que cruzan ao amencer */
+      if (k > .4){ for (let j = 0; j < 5; j++){ const ph = ((t * .06 + j * .13) % 1), x = -10 + ph * (W + 20), y = 30 + j * 7 + Math.sin(ph * 9 + j) * 3, ab = Math.sin(t * 9 + j) * 1.6;
+        g.strokeStyle = `rgba(40,36,50,${.6 * Math.min(1, (k - .4) * 3)})`; g.lineWidth = .7; g.beginPath(); g.moveTo(x - 2.6, y - ab); g.lineTo(x, y); g.lineTo(x + 2.6, y - ab); g.stroke(); } }
+      /* xa de día, sombras de nubes que pasan pola estrada */
+      if (k > .75){ const a = (k - .75) * 4 * .12; for (let j = 0; j < 2; j++){ const y = ((j * 160 + S.d * 1.0 + t * 6) % (H + 140)) - 70; g.fillStyle = `rgba(20,30,50,${a})`; g.beginPath(); g.ellipse(30 + j * 70, y, 46, 26, .2, 0, 7); g.fill(); } }
+    }
     if (S.flash > 0){ g.fillStyle = `rgba(255,255,255,${S.flash})`; g.fillRect(0, 0, W, H); }
     g.restore();
   }
@@ -344,7 +381,7 @@ NP.xogos[1] = function(cont, api){
     S.fumes = S.fumes.filter(f => f.t < f.vida);
 
     /* dirección suave: velocidade lateral con inercia */
-    /* volante analóxico: canto máis lonxe do centro do pad, máis xira; o teclado entra aos poucos */
+    /* xiro progresivo: canto máis tempo mantés ◀ ou ▶, máis xira; ao soltar volve ao centro */
     S.tecla = S.tecla || 0;
     const tk = (k.r ? 1 : 0) - (k.l ? 1 : 0);
     S.tecla += (tk - S.tecla) * Math.min(1, (tk ? 2.2 : 6) * dt);
@@ -359,7 +396,7 @@ NP.xogos[1] = function(cont, api){
     /* marcas de freada cando se frea forte a moita velocidade */
     if (S.freo > .6 && S.v > 45) S.marcas.push({d: S.d - 18, x: S.x, t: 0});
     for (const m of S.marcas) m.t += dt; if (S.marcas.length > 260) S.marcas.splice(0, S.marcas.length - 260); S.marcas = S.marcas.filter(m => m.t < 20 && m.d > S.d - 80);
-    S.min += dt / 2;
+    S.min += dt * N.rit;   /* sae ás 7:40 e entra ás 8:00: 20 minutos de reloxo */
     if (S.flash > 0) S.flash = Math.max(0, S.flash - dt * 2);
     if (S.conosT > 0) S.conosT -= dt;
 
@@ -372,7 +409,7 @@ NP.xogos[1] = function(cont, api){
     for (const r of RAD){
       if (dAnt < r && S.d >= r){
         const lim = limite(r);
-        if (S.v > lim + N.tol){ S.multas++; S.min += 3; S.flash = 0.9; aviso(MOVIL.includes(r) ? `Flash do radar móbil! ${Math.round(S.v)} nunha zona de ${lim}` : `Flash! Multa: ${Math.round(S.v)} nunha zona de ${lim}`, 'mal'); globo(S.multas); }
+        if (S.v > lim + N.tol){ S.multas++; S.min += 1.5; S.flash = 0.9; aviso(MOVIL.includes(r) ? `Flash do radar móbil! ${Math.round(S.v)} nunha zona de ${lim}` : `Flash! Multa: ${Math.round(S.v)} nunha zona de ${lim}`, 'mal'); globo(S.multas); }
         else aviso('Radar superado!', 'ben');
       }
     }
@@ -489,7 +526,7 @@ NP.xogos[1] = function(cont, api){
 
     // HUD
     const hm = Math.floor(S.min);
-    $h('h-hora').textContent = hm >= 60 ? '9:00' : '8:' + String(hm).padStart(2, '0');
+    $h('h-hora').textContent = hm >= 60 ? '8:00' : '7:' + String(hm).padStart(2, '0');
     const lim = limite(S.d);
     const vr = Math.round(S.v), estado = S.v > lim + N.tol ? 'pasado' : S.v > lim - 1 ? 'xusto' : 'ben';
     $h('h-vel').textContent = vr;
@@ -506,7 +543,7 @@ NP.xogos[1] = function(cont, api){
     // fin
     if (S.d >= TOTAL) rematar(true);
     else if (S.multas >= 3) rematar(false, 'Tres multas! Hoxe Verónica vai volver en bus…');
-    else if (S.min >= 60) rematar(false, 'Son as 9:00 e Verónica aínda non chegou a Caldas.');
+    else if (S.min >= 60) rematar(false, 'Son as 8:00 e Verónica aínda non chegou a Caldas.');
   }
   function rematar(ok, motivo){
     if (S.fin) return; S.fin = true;
@@ -521,9 +558,9 @@ NP.xogos[1] = function(cont, api){
         api.fin({ok: false, titulo: motivo, extra, detalle: [`Multas: ${S.multas}`, `Choques: ${S.golpes}`]}); return;
       }
       const sobra = Math.max(0, 60 - S.min);
-      const puntos = Math.max(100, Math.round(500 + sobra * 20 + S.cafes * 50 - S.multas * 150 - S.golpes * 30));
+      const puntos = Math.max(100, Math.round(500 + sobra * 45 + S.cafes * 50 - S.multas * 150 - S.golpes * 30));
       const hm = Math.floor(S.min);
-      api.fin({ok: true, puntos, titulo: `Verónica chegou a Caldas ás 8:${String(hm).padStart(2, '0')}`,
+      api.fin({ok: true, puntos, cafes: S.cafes, titulo: `Verónica chegou a Caldas ás 7:${String(hm).padStart(2, '0')}`,
         detalle: [`Minutos de marxe: ${Math.floor(sobra)}`, `Cafés: ${S.cafes}`, `Multas: ${S.multas}`, `Choques: ${S.golpes}`]});
     }, 700);
   }
@@ -542,11 +579,11 @@ NP.xogos[1] = function(cont, api){
     document.removeEventListener('visibilitychange', vis);
     roP.disconnect(); removeEventListener('resize', encaixar);
   }
-  aviso('Dedo dereito arriba para acelerar. Ollo cos límites!');
+  aviso('Cruceta arriba para acelerar. Ollo cos límites!');
   raf = requestAnimationFrame(loop);
   return {stop: limpar};
 };
-NP.xogos[1].axuda = 'Conduce con dous dedos: co <b>esquerdo</b> toca á esquerda ou á dereita do volante para xirar (canto máis lonxe do centro, máis xira); co <b>dereito</b> preme arriba para acelerar e abaixo para frear (no teclado: ← → para xirar, ↑ ou Z para acelerar e ↓ ou X para frear). Chega a Caldas antes das 9:00 e respecta o límite cando vexas un radar: tres multas e acabouse. Ollo coas <b>obras</b>: o carril dereito está cortado con conos e o límite baixa a 50. E pode haber un <b>radar móbil</b>: un coche patrulla aparcado no arcén. Os cafés dan puntos extra.';
+NP.xogos[1].axuda = 'Conduce cunha soa <b>cruceta</b>: <b>arriba</b> acelera, <b>abaixo</b> frea e <b>esquerda</b> ou <b>dereita</b> xiran (canto máis tempo mantés, máis xira). As diagonais combinan: por exemplo, arriba e á esquerda acelera xirando. Se soltas, o coche vai perdendo velocidade aos poucos. No teclado, as frechas (tamén Z acelera e X frea). Saes ás 7:40: chega a Caldas antes das 8:00, que entras a traballar e respecta o límite cando vexas un radar: tres multas e acabouse. Ollo coas <b>obras</b>: o carril dereito está cortado con conos e o límite baixa a 50. E pode haber un <b>radar móbil</b>: un coche patrulla aparcado no arcén. Os cafés dan puntos extra.';
 }
 
 NP.xogos[1].niveis = {facil: 'Máis tempo, menos tráfico e avisos antes dos radares', normal: 'O reto tal e como foi pensado: tráfico normal e radares sen aviso', dificil: 'Menos marxe de tempo, máis tráfico e radares extra'};
