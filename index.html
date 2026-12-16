@@ -494,6 +494,11 @@ body.xogando .final-esc{height:100%;min-height:0;flex:1}
 
 .lim9{display:flex;gap:3px;justify-content:center}.lim9 i{width:16px;height:14px;border-radius:50%;background:#5a4a3a;border:2px solid var(--lin);opacity:.5}.lim9 i.ok{background:radial-gradient(circle at 35% 35%,#fff27a,#f2d02a 60%,#c8a018);opacity:1}
 
+/* conta atrás ao entrar en pantalla completa */
+.conta-fs{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#fff;text-align:center}
+.conta-fs p{margin:0;font:800 22px/1.2 'Baloo 2',system-ui,sans-serif;text-shadow:0 2px 0 #2a1a12}
+.conta-fs b{font:800 96px/1 'Baloo 2',system-ui,sans-serif;color:#ffd23a;text-shadow:0 4px 0 #a8401a,0 0 24px rgba(255,210,58,.6);animation:conta-fs .9s ease-out infinite}
+@keyframes conta-fs{from{transform:scale(1.35);opacity:.3}30%{transform:scale(1);opacity:1}}
 /* introdución animada */
 .intro-ov{position:fixed;inset:0;z-index:100;background:#000;display:flex;align-items:center;justify-content:center}
 .intro-ov canvas{display:block;image-rendering:auto}

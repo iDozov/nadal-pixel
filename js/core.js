@@ -306,19 +306,32 @@ function intro(n){
   $('#comezar').focus();
   animaFicha(el.querySelector('.tela .escenario > .corpo'), fam.id);
 }
+/* instalada na pantalla de inicio: xa ocupa toda a pantalla, e así o navegador non amosa o aviso de «saír da pantalla completa» */
+const instalada = () => { try { return matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true; } catch(e){ return false; } };
 function modoXogo(on){
   document.body.classList.toggle('xogando', on);
-  const m = document.querySelector('.marco');
+  const m = document.querySelector('.marco'); let pediu = false;
   if (on){
-    try { const r = m && m.requestFullscreen ? m.requestFullscreen({navigationUI: 'hide'}) : null; if (r && r.catch) r.catch(() => {}); } catch(e){}
+    if (!instalada() && !document.fullscreenElement) try { const r = m && m.requestFullscreen ? m.requestFullscreen({navigationUI: 'hide'}) : null; if (r){ pediu = true; if (r.catch) r.catch(() => {}); } } catch(e){}
     try { screen.orientation && screen.orientation.lock && screen.orientation.lock('portrait').catch(() => {}); } catch(e){}
   } else if (document.fullscreenElement){ try { document.exitFullscreen().catch(() => {}); } catch(e){} }
   dispatchEvent(new Event('resize'));
+  return pediu;
 }
 function comezar(n){
   const el = $('#xogo');
-  if (!document.body.classList.contains('xogando')) modoXogo(true);
-  $('#sair').onclick = () => { if (st.xogo){ st.xogo.stop(); st.xogo = null; } modoXogo(false); intro(n); };
+  const pediu = !document.body.classList.contains('xogando') && modoXogo(true);
+  let espera = null;
+  $('#sair').onclick = () => { if (espera){ clearInterval(espera); espera = null; } if (st.xogo){ st.xogo.stop(); st.xogo = null; } modoXogo(false); intro(n); };
+  /* ao entrar en pantalla completa, o navegador amosa uns segundos o seu aviso para saír (non se pode quitar):
+     facemos unha conta atrás curta para que desapareza antes de que comece a fase */
+  if (pediu){ let k = 3; const fam0 = FAM.find(x => x.fase === n);
+    el.innerHTML = `<div class="conta-fs"><p>${esc(fam0 ? fam0.nome : '')}, preparad${fam0 && ['veronica', 'atenea', 'aurita', 'sofia', 'iris', 'isa', 'aurea'].includes(fam0.id) ? 'a' : 'o'}?</p><b>${k}</b></div>`;
+    espera = setInterval(() => { k--; const b = el.querySelector('.conta-fs b'); if (k > 0){ if (b) b.textContent = k; return; } clearInterval(espera); espera = null; if (document.body.classList.contains('xogando')) arranca(n, el); }, 900);
+    return; }
+  arranca(n, el);
+}
+function arranca(n, el){
   const nivel = NIVEIS.find(v => v.id === st.nivel) || NIVEIS[1];
   st.xogo = (vistaDe(n) === '2d' && NP.xogos2d && NP.xogos2d[n] ? NP.xogos2d[n] : NP.xogos[n])(el, {
     nivel: nivel.id, modo: modoDe(n),
