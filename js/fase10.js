@@ -267,6 +267,13 @@ NP.xogos[10] = function(cont, api){
       for (const o of cars){ if (o === c || (o.vd !== undefined && o.vd < 0)) continue; const d = o.z - c.z; if (d > 0 && d < gap && Math.abs(o.x - c.x) < .45){ gap = d; ah = o; } }
       const dp = S.z - c.z; if (dp > 0 && dp < gap && Math.abs(S.x - c.x) < .45){ gap = dp; ah = {z: S.z, v: S.v}; }
       let alvo = c.vd; if (ah && gap < 2800) alvo = Math.min(alvo, ah.v * (gap < 1000 ? .8 : 1));
+      /* ao rematar a autovía, quen ía polo carril da esquerda volve ao da dereita (se hai oco) para non quedar no carril contrario */
+      if (c.x < 0 && !segDe(c.z).tramo.dobre && !c.alf){ const oco = !cars.some(o => o !== c && o.vd > 0 && o.x > 0 && Math.abs(o.z - c.z) < 1400) && !(S.x > 0 && Math.abs(S.z - c.z) < 1400);
+        if (oco) c.x = Math.min(.5, c.x + dt * 1.2); else alvo = Math.min(alvo, c.vd * .75); }
+      /* se un vehículo queda case parado moito tempo (atascado detrás doutro), colle un desvío e sae da estrada */
+      if (c.v < Math.max(80, Math.abs(c.vd) * .3) && S.parado <= 0) c.atasco = (c.atasco || 0) + dt; else c.atasco = 0;
+      if (c.atasco > 3 && !c.alf && !c.sae){ c.sae = true; }
+      if (c.sae){ c.x += dt * 1.4 * (c.x >= 0 ? 1 : -1); alvo = Math.max(alvo, c.vd * .4); }
       const v0 = c.v; c.v += Math.sign(alvo - c.v) * Math.min(Math.abs(alvo - c.v), (alvo < c.v ? 1.8 : .55) * Math.abs(c.vd) * dt);
       c.frea = c.v < v0 - .5 || (ah && gap < 1200);
       c.z += c.v * dt; if (ah && ah.z - c.z < 460) c.z = ah.z - 460;
@@ -384,7 +391,8 @@ NP.xogos[10] = function(cont, api){
       S.x += ix * dt * 1.5 * (S.manda > 0 ? 1.5 : 1); S.x = Math.max(-1.6, Math.min(1.6, S.x));
       const ac = iy < 0 ? 1 : iy > 0 ? -2.2 : -.25; S.v += ac * L * .45 * dt * (S.manda > 0 && iy >= 0 ? 0 : 1); if (S.manda > 0) S.v = Math.max(S.v, L * 1.2);
       if (Math.abs(S.x) > 1.05) S.v -= S.v * .9 * dt; S.v = Math.max(0, Math.min(L * 1.55, S.v));
-      for (const c of cars){ const d = c.z - S.z; if (d > -100 && d < 420 && Math.abs(c.x - S.x) < .4){ S.v = Math.max(0, Math.min(S.v, Math.abs(c.v) * .4)); S.treme = .4; S.nerv += 18; S.z = c.z - 450; di('veronica', 'Aaai! Case lle dou!', 1.6); } }
+      for (const c of cars){ const d = c.z - S.z; if (d > -100 && d < 420 && Math.abs(c.x - S.x) < .4){ S.treme = .4; S.nerv += 18; di('veronica', 'Aaai! Case lle dou!', 1.6);
+        if (c.vd < 0){ S.x = c.x > 0 ? -.5 : .5; S.v *= .5; } else { S.v = Math.max(0, Math.min(S.v, Math.abs(c.v) * .4)); S.z = c.z - 450; } } }
     } else {
       S.v += Math.sign(alvo - S.v) * Math.min(Math.abs(alvo - S.v), (alvo < S.v ? 2.2 : .8) * L * dt);
       S.x += (S.xT - S.x) * Math.min(1, dt * 2.2);
@@ -397,6 +405,10 @@ NP.xogos[10] = function(cont, api){
     S.z += S.v * dt;
     if (!S.dosX) for (const c of cars){ if (c.vd !== undefined && c.vd < 0) continue; const d = c.z - S.z; if (d > 0 && d < 480 && Math.abs(c.x - S.x) < .45){ S.z = c.z - 480; S.v = Math.min(S.v, c.v); } }
     if (tapon) S.nerv += 2.5 * dt * N.nerv;
+    /* seguro contra atascos: se o noso coche leva un anaco case parado detrás doutro, ese vehículo colle un desvío */
+    if (S.fase === 'xogo' && S.parado <= 0 && S.v < L * .3){ S.atasco = (S.atasco || 0) + dt;
+      if (S.atasco > 2.5){ S.atasco = 0; const c = cars.filter(c => c.vd >= 0 && !c.furgo && !c.alf && c.z > S.z && c.z - S.z < 3500 && Math.abs(c.x - S.x) < .55).sort((a, b) => a.z - b.z)[0]; if (c) c.sae = true; } }
+    else S.atasco = 0;
     /* nervios de Verónica */
     S.nerv += (.6 + (S.radio === S.odia ? 2 : 0)) * dt * N.nerv - (S.radio === S.fav ? 2.4 : 0) * dt;
     S.nerv = Math.max(0, Math.min(100, S.nerv));
@@ -417,7 +429,7 @@ NP.xogos[10] = function(cont, api){
       if (e === C.ok){ S.pts += C.elixe ? 80 : 20; if (C.elixe) pop('+80', '#9affc0'); }
       else { S.pen += 4; S.nerv += 20; S.recalc = 2.6; S.banner = {txt: 'RECALCULANDO… +4 min', t: 2.4, cor: '#ffb04a'}; setTimeout(() => !S.fin && di('veronica', ch(['Adri! Por aí non era!', 'Agora toca dar a volta na rotonda...']), 2.2), 400); } }
     /* --- xeo e a furgoneta de Guillermo --- */
-    if (!XEO.feito && !XEO.on && XEO.z - S.z < 16000){ XEO.on = true; cars.push(XEO.car = {z: XEO.z, x: .5, v: 0, sp: FURGO, w: 0, furgo: true}); }
+    if (!XEO.feito && !XEO.on && XEO.z - S.z < 16000){ XEO.on = true; for (let i = cars.length - 1; i >= 0; i--){ const o = cars[i]; if (o.vd > 0 && o.x > 0 && Math.abs(o.z - XEO.z) < 1500) cars.splice(i, 1); } cars.push(XEO.car = {z: XEO.z, x: .5, v: 0, sp: FURGO, w: 0, furgo: true}); }
     if (XEO.on && !XEO.feito){ const c = XEO.car; c.v = L * .55; c.wv = c.wv || 0;
       if ((c.kick = (c.kick || 0) - dt) <= 0){ c.kick = .9 + Math.random() * 1.2; c.wv += (Math.random() < .5 ? -1 : 1) * (.6 + Math.random() * .5); }
       c.wv += (-14 * c.w - 1.6 * c.wv) * dt; c.w += c.wv * dt; c.w = Math.max(-.3, Math.min(.3, c.w)); c.x = .5 + c.w; c.ang = Math.max(-.35, Math.min(.35, c.wv * .28)); const d = c.z - S.z;
@@ -425,7 +437,7 @@ NP.xogos[10] = function(cont, api){
       if (d < 2100 && !XEO.avisado && !XEO.susto){ XEO.susto = true; S.treme = .8; S.v *= .5; S.nerv += 30; S.pen += 1; di('veronica', 'Aaaai! Guillermo! Que esvara!', 2); S.banner = {txt: 'Uf! Por pouco!', t: 1.6, cor: '#ffb04a'}; if (!S.dosX) S.xT = -.5; }
       if (d < -800){ XEO.feito = true; XEO.on = false; cars.splice(cars.indexOf(c), 1); di('guillermo', XEO.avisado ? 'Pi, pi! Ollo co xeo, rapaces!' : 'Perdón, perdón! Que xeo!', 2); } }
     /* --- Alfonso chega tarde á casa (como lle dixo a Iris) e vén con présa por detrás --- */
-    if (!ALF.feito && !ALF.on && S.z > ALF.z){ ALF.on = true; ALF.t = 0; if (ALF.n) di('adrian', ALF.n > 1 ? 'Outra vez o das ráfagas! É Alfonso, seguro!' : 'Volve estar aí o das ráfagas!', 1.8); if (!S.dosX) S.xT = -.5; cars.push({z: S.z + 2600, x: .5, v: L * .72, vd: L * .72, sp: CAMION, w: 0});
+    if (!ALF.feito && !ALF.on && S.z > ALF.z){ ALF.on = true; ALF.t = 0; if (ALF.n) di('adrian', ALF.n > 1 ? 'Outra vez o das ráfagas! É Alfonso, seguro!' : 'Volve estar aí o das ráfagas!', 1.8); if (!S.dosX) S.xT = -.5; if (!cars.some(o => o.vd > 0 && o.x > 0 && Math.abs(o.z - (S.z + 2600)) < 1800)) cars.push({z: S.z + 2600, x: .5, v: L * .72, vd: L * .72, sp: CAMION, w: 0});
       cars.push(ALF.car = {z: S.z - 2600, x: -.5, v: S.v + L * .2, vd: L * 1.35, sp: ALFCOCHE, w: 0, alf: true}); S.banner = {txt: 'Alguén fai ráfagas por detrás…', t: 1.8, cor: '#ffe680'}; }
     if (ALF.on){ ALF.t += dt; const a = ALF.car;
       if (ALF.avisado && !S.dosX && !cars.some(c => c.v > 0 && c.x > 0 && Math.abs(c.z - S.z) < 700)) S.xT = .5;
@@ -443,7 +455,7 @@ NP.xogos[10] = function(cont, api){
     poboa();
     fisica(dt, L);
     for (let i = cars.length - 1; i >= 0; i--){ const c = cars[i];
-      if (c.z < S.z - 3000 || c.z > S.z + 40000) cars.splice(i, 1); }
+      if (c.z < S.z - 3000 || c.z > S.z + 40000 || (c.sae && Math.abs(c.x) > 2.2)) cars.splice(i, 1); }
     /* --- chegada a Trivi --- */
     if (S.fase === 'xogo' && S.z > META - 9000){ S.fase = 'chega'; di('veronica', 'Trivi á vista!', 2); }
     if (S.fase === 'chega' && (S.v < 420 || S.z >= META - 150)) remata();
