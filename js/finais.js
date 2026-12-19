@@ -661,7 +661,7 @@ const ESC = {
     if (res.tarta){ const x = W * .82; g.fillStyle = '#fff'; g.beginPath(); g.ellipse(x, my + 1, 10, 2.4, 0, 0, 7); g.fill(); R(x - 8, my - 6, 16, 6, '#e8b860'); R(x - 8, my - 7, 16, 1.6, '#f6f0e4'); g.fillStyle = '#c8302a'; g.font = '900 3px system-ui'; g.textAlign = 'center'; g.fillText('✠', x, my - 2.6); }   /* a tarta de améndoa coa cruz */
     else { const x = W * .82; g.fillStyle = '#fff'; g.beginPath(); g.ellipse(x - 4, my + 1, 7, 2, 0, 0, 7); g.fill(); g.fillStyle = '#f2c050'; g.beginPath(); g.moveTo(x - 9, my); g.lineTo(x + 1, my); g.lineTo(x - 1, my - 6); g.lineTo(x - 7, my - 6); g.fill(); R(x - 7, my - 7, 6, 1.6, '#8a4a1a'); R(x + 4, my - 6, 6, 6, '#f4ecdc'); R(x + 4, my - 7, 6, 2, '#f0d8e0'); }   /* flan e xeado */
     if (!foto11 && t >= 2.85 && t < 3.3){ try { const cv = g.canvas, sx = cv.width / W; foto11 = document.createElement('canvas'); foto11.width = Math.round(W * .9 * sx / 2); foto11.height = Math.round(W * .9 * .78 * sx / 2);
-      foto11.getContext('2d').drawImage(cv, W * .05 * sx, (yb - 112) * sx, W * .9 * sx, W * .9 * .78 * sx, 0, 0, foto11.width, foto11.height); } catch (e){ foto11 = null; } }
+      foto11.getContext('2d').drawImage(cv, W * .05 * sx, (yb - 112) * sx, W * .9 * sx, W * .9 * .78 * sx, 0, 0, foto11.width, foto11.height); NP.foto11 = foto11; } catch (e){ foto11 = null; } }
     /* visor da cámara durante a conta atrás */
     if (t > 2 && t < 3.05){ const a = Math.min(1, (t - 2) * 4); g.strokeStyle = `rgba(255,255,255,${a})`; g.lineWidth = 2; const m = 14, l = 16;
       for (const [x, y, sx, sy] of [[m, m + 16, 1, 1], [W - m, m + 16, -1, 1], [m, yb + 22, 1, -1], [W - m, yb + 22, -1, -1]]){ g.beginPath(); g.moveTo(x, y + sy * l); g.lineTo(x, y); g.lineTo(x + sx * l, y); g.stroke(); }

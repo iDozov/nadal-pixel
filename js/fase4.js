@@ -353,7 +353,7 @@ const XOGO = F5 => function(cont, api){
   const S = {charcos: [], patinan: 0, t: 0, xeo: 100, pts: 0, golpes: 0, fin: false, temblor: 0, entregas: F5 ? [{...META5, feito: false}] : N.entregas.map(k => ({k, ...DEST[k], feito: false})), voos: [], golpeT: 0, saudos: {},
     aten: 100, dorme: false, rebuscaT: 0, bolsas: N.bolsas, bolsoT: 0, tirado: [], rasto: [], rastoD: 0, bocexo: false};
   const van = F5 ? {x: PRAZA.x, y: PRAZA.y, ang: Math.PI * .96, v: 0, ix: 0, iy: 0} : {x: CASA.x, y: CASA.y, ang: -Math.PI / 2, v: 0, ix: 0, iy: 0};
-  /* fase 5: a patrulla vai polo mesmo camiño ca o coche de Aurita (segue o seu rastro) */
+  /* fase 5: a patrulla vai polo mesmo camiño ca o coche de Moncha (segue o seu rastro) */
   const patr = {x: PRAZA.x - 4, y: PRAZA.y - 30, ang: Math.PI, d: 0, paraT: N.saida || 0, sirena: false};
   if (F5){ S.rasto.push({x: patr.x, y: patr.y, d: 0}); S.rastoD = Math.hypot(van.x - patr.x, van.y - patr.y); S.rasto.push({x: van.x, y: van.y, d: S.rastoD}); }
   const enRasto = d => { const A = S.rasto; let lo = 0, hi = A.length - 1; while (hi - lo > 1){ const m = (lo + hi) >> 1; if (A[m].d <= d) lo = m; else hi = m; } const a = A[lo], b = A[hi], k = b.d > a.d ? Math.max(0, Math.min(1, (d - a.d) / (b.d - a.d))) : 0; return [a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k, Math.atan2(b.x - a.x, -(b.y - a.y))]; };
@@ -610,7 +610,7 @@ const XOGO = F5 => function(cont, api){
       const dx = b.x - a.x, dy = b.y - a.y, dd = Math.hypot(dx, dy), mn = a.r + b.r; if (dd >= mn || !dd) continue;
       const n1 = dx / dd, n2 = dy / dd, pen = mn - dd, tot = a.m + b.m; a.x -= n1 * pen * b.m / tot; a.y -= n2 * pen * b.m / tot; b.x += n1 * pen * a.m / tot; b.y += n2 * pen * a.m / tot;
       const rel = (a.vx - b.vx) * n1 + (a.vy - b.vy) * n2; if (rel > 0){ const jj = 1.6 * rel / (1 / a.m + 1 / b.m); a.vx -= jj / a.m * n1; a.vy -= jj / a.m * n2; b.vx += jj / b.m * n1; b.vy += jj / b.m * n2; } }
-    /* coches de Verónica, Aurita e Moncha... polas estradas */
+    /* coches de Verónica e de Moncha (con Aurita)... polas estradas */
     for (const c of coches){
       c.s += c.dir * N.vCoche * dt * (c.patina > 0 ? .55 : 1); if (c.s > c.lonx){ c.s = c.lonx; c.dir = -1; } if (c.s < 0){ c.s = 0; c.dir = 1; }
       ponCoche(c);

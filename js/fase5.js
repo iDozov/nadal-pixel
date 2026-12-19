@@ -1,5 +1,5 @@
 /* Fase 5 — Aurita: as centolas da praza.
-   Vista desde o capó do coche negro de Aurita (estrada en pseudo-3D, á maneira dos xogos de carreiras clásicos).
+   Vista desde o capó do coche negro de Moncha (estrada en pseudo-3D, á maneira dos xogos de carreiras clásicos).
    Parte 1 (ida de Orégano, pasando por Castrelo e a ponte do Umia, á praza de abastos de Cambados): espabilar a Moncha, berrarlle aos tolos que adiantan pola dereita
    e axudar a Patrucha a meter no bolso todo o que precisa.
    Parte 2 (volta a Orégano coas centolas e unha lagosta, que está en veda): a patrulla vai detrás e elas nin se enteran;
@@ -80,7 +80,7 @@ NP.xogos[5] = function(cont, api){
       <div><small>Sustos</small><b id="h-sus" class="sus5"></b></div>
     </div>
     <div class="faixa2"><div class="aviso" id="h-aviso" aria-live="polite"></div></div>
-    <div class="pantalla"><div class="lenzo"><canvas width="${VW * 2}" height="${VH * 2}" style="aspect-ratio:${VW}/${VH}" aria-label="A estrada vista desde o capó do coche de Aurita"></canvas><div class="falas5"></div></div></div>
+    <div class="pantalla"><div class="lenzo"><canvas width="${VW * 2}" height="${VH * 2}" style="aspect-ratio:${VW}/${VH}" aria-label="A estrada vista desde o capó do coche de Moncha"></canvas><div class="falas5"></div></div></div>
     <div class="mando1 mando5">
       <button class="b5 az" id="b-mon" aria-label="Moncha: bolsazo para espabilala (botón azul, tecla Z)"><img alt="" src="${NPR.cara('moncha', 'aburrido', 0).toDataURL()}"><span>Moncha!<i class="tecla">Z</i></span></button>
       <button class="b5" id="b-lan" aria-label="Patrucha: o bolso"><img alt="" src="${NPR.cara('patrucha', 'risa', 0).toDataURL()}"><span><b id="b-lan-t" style="font:inherit">Bolso 0/${N.cousas}</b><i class="tecla">C</i></span></button>
@@ -677,7 +677,7 @@ NP.xogos[5] = function(cont, api){
       R(bx - 1, by - 1, tw + 10, 17, '#3a2418'); R(bx, by, tw + 8, 15, '#fff'); poly([[Math.max(bx + 4, Math.min(bx + tw, X - 3)), by + 15], [Math.max(bx + 10, Math.min(bx + tw + 6, X + 3)), by + 15], [X, Math.min(Y - 2, by + 22)]], '#fff'); g.fillStyle = '#2a1a12'; g.fillText(txt, bx + 4, by + 11); }
     g.restore();
 
-    /* capó do coche negro de Aurita */
+    /* capó do coche negro de Moncha */
     g.save(); g.translate(sx * .5, sy * .5);
     const hy = RY - 30, cx = VW / 2 + (S.x - .42) * -6;
     poly([[cx - VW * .52, RY + 2], [cx - VW * .34, hy + 6], [cx - VW * .18, hy], [cx + VW * .18, hy], [cx + VW * .34, hy + 6], [cx + VW * .52, RY + 2]], '#1c1c22');
