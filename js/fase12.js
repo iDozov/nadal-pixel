@@ -38,7 +38,7 @@ NP.xogos[12] = function(cont, api){
   const N = NIV12[api.nivel] || NIV12.normal;
   const W0 = 320, H0 = 280; let W = W0, H = H0;
   cont.innerHTML = `
-    <div class="hud hud11"><div><small>Cea</small><b id="h-cea">Entrantes</b></div><div><small>Agasallos</small><b id="h-ag">0</b></div><div><small>Puntos</small><b id="h-pts">0</b></div></div>
+    <div class="hud hud11 hud12"><div><small>Cea</small><b id="h-cea">Entrantes</b></div><div><small>Agasallos</small><b id="h-ag">0</b></div><div><small>Puntos</small><b id="h-pts">0</b></div></div>
     <div class="pantalla"><div class="lenzo"><canvas width="${W * 3}" height="${H * 3}" style="aspect-ratio:${W}/${H}" aria-label="O piso de Trivi"></canvas></div></div>
     <div class="pad8 arcade">
       <div class="dpad" aria-label="Mando de dirección"><i class="u"></i><i class="r"></i><i class="d"></i><i class="l"></i><span class="c"></span></div>
@@ -53,6 +53,7 @@ NP.xogos[12] = function(cont, api){
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--){ const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
   /* ---------- reparto dos agasallos ---------- */
+  const F5 = api.feita ? api.feita(5) : false, F9 = api.feita ? api.feita(9) : false;   /* sorpresas na casa: a lagosta da praza e a galiña da bodega */
   const todos = []; for (const [k, c] of Object.entries(CUARTOS)) c.esc.forEach((e, i) => todos.push({cuarto: k, i, ...e, mirado: false, ag: null, broma: ch(DESCUBRE)}));
   const quen = shuffle(QUEN.slice()).slice(0, N.agas);
   /* polo menos un agasallo fóra do corredor e da sala, e repartidos por cuartos distintos se se pode */
@@ -142,6 +143,13 @@ NP.xogos[12] = function(cont, api){
       S.pts += 50; pop('+50', e.x); aviso(`Un agasallo para ${NOMES[a.id]}!${a.tam === 2 ? ' Que grande, pesa moito!' : ''}`, 'ben', 2.4); fala('leo', ch(['Atopeino!', 'Bieeen!', 'Papá Noel estivo aquí!']), 1.6); }
     else if (e.bib){ e.bib = false; aviso('Un biberón de Superatenea! Atenea vén correndo coma un foguete!', 'ben', 2.6); fala('leo', 'ATENEAAA! Axúdame!', 1.8);
       S.trastos.push({x: e.x, y: e.y - 8, vx: (S.x < e.x ? -1 : 1) * 30, vy: -110, t: 2.2, tipo: 'bib', cuarto: S.cuarto, rot: 0}); setTimeout12(1.1, superAtenea); }
+    else if (e.n === 'a bañeira' && F5 && !S.viuLagosta){ e.ag = null; S.viuLagosta = true; S.pts += 30; pop('+30', e.x);
+      aviso('Unha lagosta viva na bañeira! E fálalle a Leo: «Shhh! Non fagas ruído, que non me atope Aurita!»', 'ben', 3.8); fala('leo', 'Unha lagosta que fala?!', 2.2);
+      S.trastos.push({x: e.x, y: e.y - 10, vx: 14, vy: -70, t: 3.8, tipo: 'lagosta', cuarto: S.cuarto, rot: 0}); }
+    else if (/armario/.test(e.n) && F9 && !S.viuGalina){ e.ag = null; S.viuGalina = true; S.pts += 30; pop('+30', e.x);
+      aviso('Cocoroco! Unha galiña no armario! Colouse no coche de Isidro na bodega de Aurita…', 'ben', 3.4); fala('leo', 'Unha galiñaaa!', 1.8);
+      S.trastos.push({x: e.x, y: e.y - 14, vx: (S.x < e.x ? 1 : -1) * 70, vy: -150, t: 4, tipo: 'galina', cuarto: S.cuarto, rot: 0});
+      for (let i = 0; i < 10; i++) S.faiscas.push({x: e.x + rnd(10) - 5, y: e.y - 10, vx: (Math.random() - .5) * 60, vy: -40 - Math.random() * 30, t: 1.2, c: 'rgba(245,240,230,.95)'}); }
     else { e.ag = null; aviso(`${e.n[0].toUpperCase() + e.n.slice(1)}: ${e.broma}.`, '', 1.8); fala('leo', ch(['Aquí non…', 'Nada!', 'Hmmm…']), 1.4);
       if (!e.broma.startsWith('nada') && !e.broma.startsWith('pelusas')) S.trastos.push({x: e.x, y: e.y - 8, vx: (Math.random() - .5) * 70, vy: -100 - Math.random() * 40, t: 2.4, tipo: DESCUBRE.indexOf(e.broma), cuarto: S.cuarto, rot: 0});
       else for (let i = 0; i < 6; i++) S.faiscas.push({x: e.x + rnd(10) - 5, y: e.y - 4, vx: (Math.random() - .5) * 30, vy: -10, t: 1, c: 'rgba(180,170,160,.8)'}); }
@@ -373,6 +381,18 @@ NP.xogos[12] = function(cont, api){
   }
   function trasto(o){ const x = o.x, y = o.y; g.save(); g.translate(x, y); g.rotate(o.rot);
     switch (o.tipo){
+      case 'lagosta': { g.rotate(-o.rot); g.scale(1.4, 1.4); const m = Math.sin(S.t * 14) * .25; g.scale(o.vx < 0 ? -1 : 1, 1); g.fillStyle = '#c8302a';
+        g.beginPath(); g.ellipse(0, -3, 7, 2.6, 0, 0, 7); g.fill(); for (let i = 0; i < 3; i++){ g.beginPath(); g.ellipse(-7 - i * 2.4, -3 + i * .4, 1.8, 2 - i * .3, 0, 0, 7); g.fill(); } g.beginPath(); g.moveTo(-13, -3); g.lineTo(-16, -6); g.lineTo(-16, 0); g.fill();
+        g.save(); g.translate(6, -4); g.rotate(-.5 + m); g.fillRect(0, -.6, 5, 1.2); g.beginPath(); g.ellipse(6.5, 0, 2.6, 1.6, 0, 0, 7); g.fill(); g.restore(); g.save(); g.translate(6, -2); g.rotate(.3 - m); g.fillRect(0, -.6, 5, 1.2); g.beginPath(); g.ellipse(6.5, 0, 2.6, 1.6, 0, 0, 7); g.fill(); g.restore();
+        g.strokeStyle = '#a82020'; g.lineWidth = .5; g.beginPath(); g.moveTo(7, -5); g.quadraticCurveTo(14, -12, 18, -9 + m * 4); g.moveTo(7, -5); g.quadraticCurveTo(12, -13, 16, -13 - m * 4); g.stroke(); for (let i = 0; i < 4; i++){ g.beginPath(); g.moveTo(-2 + i * 2.4, -1); g.lineTo(-3 + i * 2.4 + Math.sin(S.t * 20 + i) , 1.4); g.stroke(); }
+        g.fillStyle = '#111'; g.beginPath(); g.arc(6, -5.4, .7, 0, 7); g.fill(); break; }
+      case 'galina': { g.rotate(-o.rot); g.scale(1.3, 1.3); const p2 = Math.sin(S.t * 18), ab = Math.abs(Math.sin(S.t * 9)); g.scale(o.vx < 0 ? -1 : 1, 1);
+        g.strokeStyle = '#e8a020'; g.lineWidth = .8; g.beginPath(); g.moveTo(-1, -3); g.lineTo(-1 + p2 * 1.6, 0); g.moveTo(1.4, -3); g.lineTo(1.4 - p2 * 1.6, 0); g.stroke();
+        g.fillStyle = '#f6f2ea'; g.beginPath(); g.ellipse(0, -6, 5, 3.6, -.1, 0, 7); g.fill(); g.beginPath(); g.moveTo(-4, -7); g.lineTo(-7, -10); g.lineTo(-5, -5); g.fill();
+        g.save(); g.translate(-.5, -7); g.rotate(-.6 - ab * .5); g.fillStyle = '#e4ddd0'; g.beginPath(); g.ellipse(0, 0, 3, 1.6, 0, 0, 7); g.fill(); g.restore();
+        g.fillStyle = '#f6f2ea'; g.beginPath(); g.arc(4, -9.4, 2.2, 0, 7); g.fill(); g.fillStyle = '#d8302a'; g.beginPath(); g.arc(3.6, -11.8, 1, 0, 7); g.arc(4.6, -11.6, .9, 0, 7); g.fill(); g.fillRect(4.6, -8.6, .9, 1.6);
+        g.fillStyle = '#e8a020'; g.beginPath(); g.moveTo(6, -9.6); g.lineTo(8, -9); g.lineTo(6, -8.4); g.fill(); g.fillStyle = '#111'; g.beginPath(); g.arc(4.8, -9.8, .45, 0, 7); g.fill();
+        for (let i = 0; i < 3; i++){ g.fillStyle = 'rgba(240,236,228,.8)'; g.fillRect(-6 - i * 3 - (S.t * 30 % 3), -8 + Math.sin(S.t * 7 + i) * 3, 1.2, .6); } break; }
       case 'bib': g.fillStyle = 'rgba(240,250,255,.95)'; g.fillRect(-2.4, -8, 4.8, 8); g.fillStyle = '#f2a8c8'; g.fillRect(-2.6, -9.6, 5.2, 2); g.fillStyle = '#f8d0a0'; g.beginPath(); g.ellipse(0, -11, 1.6, 2, 0, 0, 7); g.fill(); g.fillStyle = '#ffffff'; g.fillRect(-1.8, -6, 3.6, 4); break;
       case 0: g.fillStyle = '#c8302a'; g.fillRect(-2, -8, 4, 6); g.fillRect(-2, -3, 6, 3); g.fillStyle = '#fff'; g.fillRect(-2, -8, 4, 1.4); break;
       case 1: g.fillStyle = '#2a2a30'; g.fillRect(-1.6, -9, 3.2, 9); g.fillStyle = '#c8302a'; g.fillRect(-.8, -8, 1.6, 1.2); break;
@@ -402,7 +422,8 @@ NP.xogos[12] = function(cont, api){
     const ax = ARBORE, ay = FY; g.fillStyle = '#c8302a'; g.fillRect(ax - 7, ay - 11, 14, 11); g.fillStyle = '#5a3a20'; g.fillRect(ax - 1.5, ay - 15, 3, 5);
     for (let k = 0; k < 5; k++){ const w = 28 - k * 5.4, y = ay - 15 - k * 18; g.fillStyle = k % 2 ? '#1e6a2e' : '#2a7a3a'; g.beginPath(); g.moveTo(ax - w, y); g.lineTo(ax, y - 25); g.lineTo(ax + w, y); g.closePath(); g.fill(); }
     for (let k = 0; k < 16; k++){ const by = ay - 22 - k * 6, bx = ax + Math.sin(k * 2.3) * (22 - k * 1.3); g.fillStyle = k % 3 ? '#e8c050' : '#c8ccd4'; g.beginPath(); g.arc(bx, by, 2.2, 0, 7); g.fill();
-      g.fillStyle = `rgba(255,240,170,${.4 + .6 * Math.max(0, Math.sin(tt * 3 + k * 1.7))})`; g.beginPath(); g.arc(ax + Math.cos(k * 1.7) * (20 - k * 1.1), by - 3, 1, 0, 7); g.fill(); }
+      { const lx = ax + Math.cos(k * 1.7) * (20 - k * 1.1), ly = by - 3, c = ['#ff5a4a', '#ffd23a', '#5ab8ff', '#7aff8a', '#ff9ad8'][k % 5]; g.globalAlpha = .3 + .7 * Math.max(0, Math.sin(tt * 3 + k * 1.7)); const gr = g.createRadialGradient(lx, ly, .3, lx, ly, 3.6); gr.addColorStop(0, c + 'bb'); gr.addColorStop(1, c + '00'); g.fillStyle = gr; g.fillRect(lx - 4, ly - 4, 8, 8); g.fillStyle = c; g.beginPath(); g.arc(lx, ly, 1, 0, 7); g.fill(); g.globalAlpha = 1; } }
+    { const gr = g.createRadialGradient(ax, ay + 4, 2, ax, ay + 4, 60); gr.addColorStop(0, `rgba(255,200,120,${.2 + .05 * Math.sin(tt * 3)})`); gr.addColorStop(1, 'rgba(255,200,120,0)'); g.fillStyle = gr; g.fillRect(ax - 60, ay - 40, 120, 60); }   /* o brillo da árbore no chan */
     g.fillStyle = '#ffe27a'; g.beginPath(); for (let k = 0; k < 10; k++){ const r = k % 2 ? 2.2 : 5.4, a = k * Math.PI / 5 - Math.PI / 2; g.lineTo(ax + Math.cos(a) * r, ay - 106 + Math.sin(a) * r); } g.fill();
     { const fl = clamp(1 - (S.t - S.arbFlash) / 1.2, 0, 1), gl = .25 + .1 * Math.sin(tt * 2) + fl * .6; const gr = g.createRadialGradient(ax, ay - 106, 1, ax, ay - 106, 14 + fl * 30); gr.addColorStop(0, `rgba(255,236,150,${gl})`); gr.addColorStop(1, 'rgba(255,236,150,0)'); g.fillStyle = gr; g.fillRect(ax - 50, ay - 160, 100, 100);
       if (fl > 0) for (let k = 0; k < 8; k++){ const an = k * Math.PI / 4 + tt, r = 8 + (1 - fl) * 30; g.fillStyle = `rgba(255,240,180,${fl})`; g.beginPath(); g.arc(ax + Math.cos(an) * r, ay - 106 + Math.sin(an) * r, 1.4, 0, 7); g.fill(); } }
@@ -447,6 +468,7 @@ NP.xogos[12] = function(cont, api){
     g.drawImage(fondo(S.cuarto), camX * BS, 0, Math.min(vw, c.w) * BS, WH * BS, camX, 0, Math.min(vw, c.w), WH);
     if (S.cuarto === 'corredor' || S.cuarto === 'sala'){ for (let x = Math.floor(camX / 3) * 3; x < camX + vw && x < c.w; x += 3){ const y = 13 + Math.sin(x / 26 * Math.PI) ** 2 * 7; g.fillStyle = (x / 3) % 2 ? '#2a6a3a' : '#3a8a4a'; g.fillRect(x, y, 3, 3);
         if (x % 18 === 0){ g.fillStyle = ['#ff5a4a', '#ffd23a', '#5ab8ff', '#7aff8a'][(x / 18) % 4] ; g.globalAlpha = .45 + .55 * Math.max(0, Math.sin(tt * 3 + x * .3)); g.beginPath(); g.arc(x + 1.5, y + 4, 1.3, 0, 7); g.fill(); g.globalAlpha = 1; } } }   /* grilanda con luces */
+    if (S.cuarto === 'corredor') for (let k2 = 0; k2 < 10; k2++){ const an = k2 / 10 * Math.PI * 2 + .3, c = ['#ff5a4a', '#ffd23a', '#5ab8ff', '#ffffff'][k2 % 4]; g.globalAlpha = .3 + .7 * Math.max(0, Math.sin(tt * 3.4 + k2 * 1.9)); g.fillStyle = c; g.beginPath(); g.arc(1035 + Math.cos(an) * 10.5, 82 + Math.sin(an) * 10.5, .9, 0, 7); g.fill(); g.globalAlpha = 1; }   /* luces na coroa da porta */
     /* escondites: o que se está remexendo abanea; os xa mirados, cun visto */
     for (const e of todos.filter(t => t.cuarto === S.cuarto)){
       if (e.ag && e.ag.estado === 'agochado'){ const dd = Math.abs(S.x - e.x), k = clamp(1 - dd / 90, 0, 1); if (k > 0){ const gr = g.createRadialGradient(e.x, e.y - 8, 1, e.x, e.y - 8, 10 + k * 14); gr.addColorStop(0, `rgba(255,230,140,${(.12 + .22 * k) * (.7 + .3 * Math.sin(tt * 4))})`); gr.addColorStop(1, 'rgba(255,230,140,0)'); g.fillStyle = gr; g.fillRect(e.x - 30, e.y - 38, 60, 60); } }
@@ -478,6 +500,10 @@ NP.xogos[12] = function(cont, api){
     /* fiestras: estrelas que escintilan e, ás veces, os renos de Papá Noel cruzando o ceo */
     for (const [fx, fy, fw, fh] of (c.fiestras || [])){ g.save(); g.beginPath(); g.rect(fx, fy, fw, fh); g.clip();
       for (let i = 0; i < 8; i++){ const sx = fx + ((i * 47 + 13) % fw), sy = fy + ((i * 29 + 7) % Math.max(10, fh - 10)), k = Math.max(0, Math.sin(tt * (1.5 + i * .3) + i * 2)); g.fillStyle = `rgba(255,250,210,${k})`; g.fillRect(sx - .5, sy - .5, 1, 1); if (k > .9){ g.fillRect(sx - 2, sy - .25, 4, .5); g.fillRect(sx - .25, sy - 2, .5, 4); } }
+      { const eh0 = fh * .38; for (let b = 0; b * 22 < fw; b++){ const bx = fx + b * 22 - 4, bh = eh0 * (.7 + ((b * 37 + fx) % 10) / 22), by = fy + fh - bh; g.fillStyle = b % 2 ? '#141a34' : '#11162c'; g.fillRect(bx, by, 20, bh);
+          for (let r = 0; r * 7 + 4 < bh; r++) for (let q = 0; q < 3; q++){ const on = ((b * 13 + r * 7 + q * 5 + fx) % 9) > 3; g.fillStyle = on ? '#f8d088' : '#1c2440'; g.fillRect(bx + 2 + q * 6, by + 4 + r * 7, 3, 3); }
+          for (let i = 0; i < 8; i++){ g.fillStyle = ['#ff5a4a', '#ffd23a', '#5ab8ff', '#7aff8a'][i % 4]; g.globalAlpha = .3 + .7 * Math.max(0, Math.sin(tt * 3 + i * 1.3 + b * 2)); g.fillRect(bx + 1 + i * 2.4, by + 2 + Math.sin(i) * .5, 1, 1); } g.globalAlpha = 1; } }   /* os edificios de enfronte, con luces de Nadal */
+        g.fillStyle = S.cuarto === 'hab4' ? '#f4f2ee' : '#e8e6e0'; if (S.cuarto === 'hab4'){ for (let x = 310; x <= 420; x += 22) g.fillRect(x, 8, 2.4, FY - 8); g.fillRect(310, 96, 110, 2.4); } else if (S.cuarto !== 'sala') g.fillRect(fx + fw / 2 - .8, fy, 1.6, fh);   /* os marcos, por diante */
       if (S.renos && S.renos.f[0] === fx){ const k = S.renos.t / 2.4, rx = fx - 30 + k * (fw + 60), ry = fy + fh * .35 - Math.sin(k * Math.PI) * 8; g.fillStyle = 'rgba(20,16,30,.9)';
         for (let r = 0; r < 3; r++){ const xx = rx - r * 9, yy = ry + Math.sin(tt * 10 + r) * .8; g.fillRect(xx - 3, yy - 1, 6, 2.4); g.fillRect(xx + 2, yy - 3, 1.4, 2.4); g.fillRect(xx + 3, yy - 4, 2, 1); g.fillRect(xx - 3, yy + 1.4, .8, 1.6 + Math.sin(tt * 12 + r)); g.fillRect(xx + 2, yy + 1.4, .8, 1.6 - Math.sin(tt * 12 + r)); }
         g.fillRect(rx - 34, ry - 1, 9, 3); g.fillRect(rx - 35, ry - 3, 2, 3); g.strokeStyle = 'rgba(20,16,30,.8)'; g.lineWidth = .4; g.beginPath(); g.moveTo(rx - 25, ry); g.lineTo(rx - 21, ry); g.stroke();
@@ -567,5 +593,5 @@ NP.xogos[12] = function(cont, api){
   hud(); raf = requestAnimationFrame(loop);
   return {stop: limpar};
 };
-NP.xogos[12].axuda = 'Papá Noel chegou a Trivi durante a cea e deixou os agasallos agochados por toda a casa. Leo ten que atopalos e levalos debaixo da <b>árbore da sala</b> antes de que remate a cea (a barra de arriba: entrantes, principais e sobremesa). Achégate aos mobles e preme o <b>azul</b> para buscar; as <b>escintilas</b> sinalan onde hai algo. Para cambiar de cuarto, colócate nunha porta e preme <b>azul</b> (ou a frecha arriba). O mapa de arriba marca cun ✓ os cuartos onde xa non queda nada. Cando che chamen para comer, volve á túa cadeira da sala ou <b>agóchate</b> mantendo o <b>vermello</b> xunto a un moble ata que se esquezan. Teclas: frechas, <b>Z</b> (azul) e <b>X</b> (vermello).';
+NP.xogos[12].axuda = '<b>Obxectivo:</b> levar todos os agasallos á árbore da sala antes da sobremesa.<br><b>Como:</b> achégate aos mobles e preme o azul para buscar (as escintilas dan pistas). Nunha porta, o azul ou a frecha arriba entra ou sae.<br><b>Ollo:</b> se te chaman para comer, volve á túa cadeira ou agóchate mantendo o vermello.<br><b>Teclado:</b> frechas, Z (azul) e X (vermello).';
 }

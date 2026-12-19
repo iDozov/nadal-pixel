@@ -369,7 +369,7 @@ NP.xogos[5] = function(cont, api){
         if (dz > 16 * SEG) c.x += (.45 - c.x) * Math.min(1, dt * 1.5);   // xa adiantou: volve ao carril da dereita
         if (c.tipo === 'tolo' && !c.berrado && !c.perdido && dz > 18 * SEG){ c.perdido = true; S.perdidos++; fala('aurita', ['Xa se foi… e nin lle berrei!', 'Mecachis, escapouse!', 'Ese escapou!'][S.perdidos % 3], 1.3, '', 0); }
         if (c.tipo === 'familia' && !c.dito && dz > -1 * SEG){ c.dito = true; S.pts += 30;
-          if (c.quen === 'veronica'){ const k = (S.t * 7 | 0) % 2; fala('aurita', k ? 'Esa non é Verónica?' : 'Debe ir tarde e vaille berrar o amo…', 2.6, '', 2); S.aEx = k ? 'susto' : 'risa'; S.aExT = 2.6; }
+          if (c.quen === 'veronica'){ const k = (S.t * 7 | 0) % 2; fala('aurita', k ? 'Esa non é Verónica? Non estaba en Caldas?' : 'Seguro que esqueceu o portátil na casa…', 2.6, '', 2); S.aEx = k ? 'susto' : 'risa'; S.aExT = 2.6; }
           else { const k = (S.t * 7 | 0) % 2; fala('aurita', k ? 'Anda sempre con présa! Pero nesta vida hai que traballar!' : 'Na terra daquel home, o que non traballa non come!', 3, '', 2); S.aEx = 'risa'; S.aExT = 3; } }
         if (Math.abs(dz) < SEG * 1.2 && S.x < .05 && Math.abs(S.x - c.x) < .4 && !c.roce){ c.roce = true; S.x = .4; susto(c.tipo === 'familia' ? 'Ai! Case nos dá!' : 'Que nos leva por diante o tolo ese!'); } }
       else if (c.tipo === 'onc'){ const dz = c.z - S.pos; if (Math.abs(dz) < SEG * 1.3 && S.x < .1 && Math.abs(S.x - c.x) < .55 && !c.roce){ c.roce = true; S.x = .35; susto('PIIIIII! Que vén un coche!'); } } }
@@ -453,7 +453,7 @@ NP.xogos[5] = function(cont, api){
   /* parte 2: a patrulla vai detrás (elas non se enteran); Patrucha bota trastes pola ventá */
   function policia(dt){
     const P = S.pol;
-    if (P.saidaT > 0){ P.saidaT -= dt; if (P.saidaT <= 0){ P.on = true; aviso('Ninoninooo! A patrulla vai detrás… e elas nin se decatan!', 'mal', 2.8); fala('policia', '¡Esa langosta está en veda!', 2.2); } return; }
+    if (P.saidaT > 0){ P.saidaT -= dt; if (P.saidaT <= 0){ P.on = true; aviso('Ninoninooo! A patrulla que multou a Verónica pola mañá vai detrás… e elas nin se decatan!', 'mal', 3.2); fala('policia', '¡Esa langosta está en veda!', 2.2); } return; }
     if (P.freaT > 0) P.freaT -= dt; else P.gap -= N.vpol * dt * (1 + Math.sin(S.t * .7) * .3);
     /* a patrulla vai facendo eses detrás delas: os trastes só lle dan se está do lado da ventá de Patrucha (a marca do espello) */
     P.lx = .78 * Math.sin(S.t * .95) + .26 * Math.sin(S.t * 2.3 + 1);
@@ -787,6 +787,6 @@ NP.xogos[5] = function(cont, api){
   raf = requestAnimationFrame(loop);
   return {stop: limpar};
 };
-NP.xogos[5].axuda = 'Vai en dúas partes, mirando a estrada desde o capó do coche negro de Aurita. <b>Ida desde a casa de Aurita, en Orégano, á praza de abastos de Cambados</b> (por Castrelo, a ponte do Umia, as viñas e Santo Tomé): Moncha conduce, pero despístase (durme, mira o móbil, o mar…) e o coche vaise cara á cuneta: toca <b>«Moncha!»</b> (ou a súa cara) para que Aurita a espabile. Vades polo carril da dereita e os tolos adiantan pola esquerda: primeiro vense no espello e fan <b>PIIII!</b>; cando pasan ao lado sae <b>«BÉRRALLE!»</b> enriba do coche e o botón <b>«Berrar!»</b> ponse vermello: tócao nese momento. Ás veces quen adianta é Verónica ou Guillermo… e Aurita ten algo que dicir. E as cousas que Patrucha precisa voan pola cabina: <b>tócaas</b> para metelas no bolso antes de que pechen a praza ás 13:00. Ademais, do bolso de Patrucha saen voando moitos <b>trastes</b> (cun aro morado): recolle todos os que poidas, porque son os que Patrucha poderá botarlle á patrulla na volta. <b>Volta a Orégano:</b> levan unha lagosta en veda e unha patrulla vai detrás, pero elas nin se enteran. E ollo con Aurita: de cando en vez quere ensinar a lagosta pola ventá. <b>Tócaa</b> (botón «Garda iso!») para que a garde: se a saca de todo coa patrulla preto, mándanas parar. Cando a patrulla se vexa grande no espello, toca <b>«Lanzar!»</b>: Patrucha "fai sitio no bolso" e bota pola ventá bragas, tostadoras, andadores… A patrulla vai facendo eses: os trastes caen na <b>marca do espello</b>, así que lanza cando a patrulla estea enriba dela (a marca e o botón ponse verdes); se non, esquívaos. Se acerta, a patrulla queda atrás. No ordenador: Z (Moncha, botón azul), X (Aurita, botón vermello) e C (Patrucha).';
+NP.xogos[5].axuda = '<b>Ida, ata a praza de Cambados:</b> toca «Moncha!» cando se despiste e «Berrar!» cando se poña vermello ao adiantarvos. Toca as cousas que voan para metelas no bolso e recolle os trastes do aro morado: serán a munición da volta.<br><b>Volta, a Orégano:</b> toca «Garda iso!» cando Aurita saque a lagosta e «Lanzar!» cando a patrulla estea enriba da marca verde do espello.<br><b>Teclado:</b> Z (Moncha), X (Aurita) e C (Patrucha).';
 NP.xogos[5].niveis = {facil: 'Moncha aguanta bastante, cinco cousas no bolso e a patrulla vai amodo', normal: 'Sete cousas no bolso, máis tolos na estrada e a patrulla máis rápida', dificil: 'Nove cousas, Moncha despístase axiña e a patrulla vai que voa'};
 }

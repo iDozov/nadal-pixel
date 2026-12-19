@@ -1,8 +1,8 @@
-/* Fase 10 — Adri e Verónica: «Manda quen conduce»
-   Verónica recolle a Adri na estación de buses de Pontevedra e van a Cambados para a cea.
-   Xógase como copiloto: Verónica conduce soa (manda quen conduce!) e Adri, co móbil na man,
+/* Fase 10 — Adrián e Verónica: «Manda quen conduce»
+   Verónica recolle a Adrián na estación de buses de Pontevedra e van a Cambados para a cea.
+   Xógase como copiloto: Verónica conduce soa (manda quen conduce!) e Adrián, co móbil na man,
    ten que avisar dos radares, levar o GPS, aguantar os WhatsApps da familia e manter a Verónica tranquila.
-   Con dous xogadores, un leva o volante de Verónica e o outro o móbil de Adri.
+   Con dous xogadores, un leva o volante de Verónica e o outro o móbil de Adrián.
    Vista desde dentro do coche, con estrada en pseudo-3D, pola tarde: comeza ao solpor e chegan a Trivi xa de noite. */
 {
 const NIV10 = {
@@ -33,10 +33,10 @@ NP.xogos[10] = function(cont, api){
   cont.innerHTML = `
     <div class="hud hud10"><div><small>Hora</small><b id="h-hora">20:15</b></div><div><small>Multas</small><b id="h-mul">0</b></div><div><small>Puntos</small><b id="h-pts">0</b></div></div>
     <div class="pantalla"><div class="lenzo"><canvas width="${W * 3}" height="${H * 3}" style="aspect-ratio:${W}/${H}" aria-label="A estrada de Pontevedra a Cambados vista desde dentro do coche"></canvas>
-      <div class="modo10"><p>Quen xoga?</p><button data-m="1"><b>1 xogador</b><small>Ti es Adri. Verónica conduce soa</small></button><button data-m="2"><b>2 xogadores</b><small>Un leva o volante e o outro o móbil</small></button></div></div></div>
+      <div class="modo10"><p>Quen xoga?</p><button data-m="1"><b>1 xogador</b><small>Ti es Adrián. Verónica conduce soa</small></button><button data-m="2"><b>2 xogadores</b><small>Un leva o volante e o outro o móbil</small></button></div></div></div>
     <div class="pad10">
       <div class="dpad v10" aria-label="Volante de Verónica"><i class="u"></i><i class="r"></i><i class="d"></i><i class="l"></i><span class="c"></span></div>
-      <div class="movil10" aria-label="O móbil de Adri">
+      <div class="movil10" aria-label="O móbil de Adrián">
         <div class="pant10">
           <div class="wa10" hidden><div class="wa-cab"><canvas width="60" height="50"></canvas><b></b></div><p></p><div class="wa-bt"><button data-r="0"></button><button data-r="1"></button></div></div>
           <div class="gps10" hidden><p></p><div><button data-g="-1">◀</button><button data-g="1">▶</button></div></div>
@@ -222,7 +222,7 @@ NP.xogos[10] = function(cont, api){
     {z: zDe('meis', .95), esq: 'CAMBADOS CENTRO', der: 'VILANOVA', ok: -1, azul: false}];
   CRUCES.forEach((C, k) => { if (Math.random() < .5 && k !== 1){ [C.esq, C.der] = [C.der, C.esq]; C.ok = -C.ok; } pon(Math.floor(C.z / SEG) - 2, PORTICO(k, C.esq, C.der, C.azul), 0, 2 * ROADW * 1.25, {span: 1}); C.elixe = 0; C.feito = false; });
   const XEO = {z: zDe('autovia', .42), feito: false, avisado: false, on: false}; pon(Math.floor((XEO.z - 9000) / SEG), SINAL_XEO, 1.25, 560); pon(Math.floor((XEO.z - 9000) / SEG) + 1, SINAL_XEO, -1.25, 560);
-  /* Alfonso: se Adri non avisa e non o deixan pasar, desiste un anaco… e volve aparecer máis adiante (ata tres veces) */
+  /* Alfonso: se Adrián non avisa e non o deixan pasar, desiste un anaco… e volve aparecer máis adiante (ata tres veces) */
   const ALFZ = [zDe('autovia', .76), zDe('meis', .55), zDe('cambados', .12)];
   const ALF = {z: ALFZ[0], n: 0, on: false, t: 0, avisado: false, feito: false};
   const FROIT = {z: zDe('cambados', .32), pedido: false, feito: false}; pon(Math.floor((FROIT.z + 2200) / SEG), FROITARIA, 1.6, 2600);
@@ -280,7 +280,7 @@ NP.xogos[10] = function(cont, api){
       c.bote = (c.bote || Math.random() * 6) + dt * (6 + c.v / 900);
     }
   }
-  /* ---------- accións de Adri ---------- */
+  /* ---------- accións de Adrián ---------- */
   function avisar(){
     if (S.fase !== 'xogo') return;
     if (S.ocupado > 0){ di('adrian', 'Agarda, que estou co audio!', 1.4); return; }
@@ -294,20 +294,20 @@ NP.xogos[10] = function(cont, api){
       di('adrian', R.mobil ? 'Radar móbil á dereita!' : bo ? 'Radar! Radar! Que vén radar!' : 'Ollo, o radar!', 1.6); setTimeout(() => !S.fin && di('veronica', ch(['Vale, vale, xa freo.', 'Uf, grazas!', 'Visto!']), 1.6), 900); pop(bo ? '+90' : '+60', '#9affc0'); return; }
     if (xeoOk){ XEO.avisado = true; S.pts += 70; di('adrian', 'Ollo, a furgoneta de Guillermo esvara!', 1.8); pop('+70', '#9affc0'); return; }
     if (alfOk){ ALF.avisado = true; S.pts += 70; di('adrian', 'Vén alguén facendo ráfagas! Déixao pasar!', 1.8); pop('+70', '#9affc0'); return; }
-    S.nerv += 9; S.pts = Math.max(0, S.pts - 10); di('veronica', ch(['Onde?! Non me asustes!', 'Adri! Non hai nada!', 'Ai, que susto me deches!']), 1.8);
+    S.nerv += 9; S.pts = Math.max(0, S.pts - 10); di('veronica', ch(['Onde?! Non me asustes!', 'Adrián! Non hai nada!', 'Ai, que susto me deches!']), 1.8);
   }
   function calma(k){
     if (S.fase !== 'xogo') return;
     if (k === 'radio'){ S.radio = (S.radio + 1) % RADIOS.length; const r = S.radio;
       if (r === S.fav){ di('veronica', ch(['Uh, esta encántame!', 'Esa, esa! Sube!', 'Ai, que boa!']), 2); S.nerv -= 10; }
-      else if (r === S.odia){ di('veronica', ch(['Quita iso, por favor!', 'No meu coche, a miña música!', 'Iso non, Adri!']), 2); S.nerv += 6; }
+      else if (r === S.odia){ di('veronica', ch(['Quita iso, por favor!', 'No meu coche, a miña música!', 'Iso non, Adrián!']), 2); S.nerv += 6; }
       else di('veronica', ch(['Bueno...', 'Pse...', 'Vale.']), 1.4);
       return; }
     if (k === 'polvoron'){ if (S.polv <= 0){ di('adrian', 'Xa non quedan polvoróns!', 1.6); return; }
       if (S.nerv < 20){ di('veronica', 'Agora non, que me mancho!', 1.6); return; }
-      S.polv--; S.nerv -= 26; di('veronica', 'Mmm... grazas, Adri.', 1.8); cont.querySelector('[data-c="polvoron"] i').textContent = S.polv; return; }
+      S.polv--; S.nerv -= 26; di('veronica', 'Mmm... grazas, Adrián.', 1.8); cont.querySelector('[data-c="polvoron"] i').textContent = S.polv; return; }
     if (k === 'broma'){ if (S.bromaT > 0){ di('veronica', 'Outra? Agarda un pouco...', 1.4); return; } S.bromaT = 10; di('adrian', ch(BROMAS), 2.8);
-      setTimeout(() => { if (S.fin) return; if (Math.random() < .62){ S.nerv -= 18; di('veronica', ch(['Hahaha! Que parvo!', 'Jajaja, ai, para!', 'Hahaha, boa esa!']), 1.8); } else { S.nerv += 6; di('veronica', ch(['Adri, non estou para bromas.', 'Moi malo...', 'Ufff...']), 1.8); } }, 2600); }
+      setTimeout(() => { if (S.fin) return; if (Math.random() < .62){ S.nerv -= 18; di('veronica', ch(['Hahaha! Que parvo!', 'Jajaja, ai, para!', 'Hahaha, boa esa!']), 1.8); } else { S.nerv += 6; di('veronica', ch(['Adrián, non estou para bromas.', 'Moi malo...', 'Ufff...']), 1.8); } }, 2600); }
   }
   function elixe(d){
     if (S.fase !== 'xogo') return; const C = CRUCES.find(C => !C.feito && C.z - S.z < S.v * 7 + 3000 && C.z > S.z); if (!C) return;
@@ -371,7 +371,7 @@ NP.xogos[10] = function(cont, api){
     /* --- condución --- */
     let alvo;
     if (S.fase === 'chega'){ alvo = Math.max(0, (META - S.z) / 2.2); }
-    else if (S.parado > 0){ alvo = 0; S.parado -= dt; if (S.parado <= 0){ di('veronica', 'Tarta a bordo! Con coidadiño, Adri!', 2); } }
+    else if (S.parado > 0){ alvo = 0; S.parado -= dt; if (S.parado <= 0){ di('veronica', 'Tarta a bordo! Con coidadiño, Adrián!', 2); } }
     else if (S.dosX){ alvo = null; }
     else { const R = RADARES.find(R => !R.feito && R.z > S.z); const freo = R && R.avisado && R.z - S.z < 9000;
       alvo = L * (S.manda > 0 ? 1.32 : freo ? .9 : 1.18);
@@ -418,7 +418,7 @@ NP.xogos[10] = function(cont, api){
     for (const R of RADARES){ if (R.feito || R.z > S.z) continue; R.feito = true;
       const kmh = S.v * KMH;
       if (kmh > R.lim * 1.06){ S.multas++; S.flash = .5; S.nerv += 28; S.pts = Math.max(0, S.pts - 100); pop('MULTA! −100', '#ff8a7a'); S.banner = {txt: `FLASH! ${Math.round(kmh)} km/h nun ${R.lim}`, t: 1.8, cor: '#ffd23a'};
-        setTimeout(() => !S.fin && di('veronica', ch(['Adri!! Non me avisaches!', 'Unha multa! Isto vai na túa conta!', 'Pero ti non estabas atento?']), 2.2), 600); }
+        setTimeout(() => !S.fin && di('veronica', ch(['Adrián!! Non me avisaches!', 'Unha multa! Isto vai na túa conta!', 'Pero ti non estabas atento?']), 2.2), 600); }
       else if (!R.avisado) S.pts += 20; }
     /* --- cruces do GPS --- */
     const C = CRUCES.find(C => !C.feito && C.z > S.z);
@@ -427,7 +427,7 @@ NP.xogos[10] = function(cont, api){
     for (const C of CRUCES){ if (C.feito || C.z > S.z) continue; C.feito = true; gpsEl.hidden = true; gpsEl.querySelectorAll('button').forEach(b => b.classList.remove('sel'));
       let e = C.elixe || (Math.random() < .5 ? -1 : 1); if (!C.elixe) di('veronica', 'Por onde era?! Bueno, por aquí!', 1.8);
       if (e === C.ok){ S.pts += C.elixe ? 80 : 20; if (C.elixe) pop('+80', '#9affc0'); }
-      else { S.pen += 4; S.nerv += 20; S.recalc = 2.6; S.banner = {txt: 'RECALCULANDO… +4 min', t: 2.4, cor: '#ffb04a'}; setTimeout(() => !S.fin && di('veronica', ch(['Adri! Por aí non era!', 'Agora toca dar a volta na rotonda...']), 2.2), 400); } }
+      else { S.pen += 4; S.nerv += 20; S.recalc = 2.6; S.banner = {txt: 'RECALCULANDO… +4 min', t: 2.4, cor: '#ffb04a'}; setTimeout(() => !S.fin && di('veronica', ch(['Adrián! Por aí non era!', 'Agora toca dar a volta na rotonda...']), 2.2), 400); } }
     /* --- xeo e a furgoneta de Guillermo --- */
     if (!XEO.feito && !XEO.on && XEO.z - S.z < 16000){ XEO.on = true; for (let i = cars.length - 1; i >= 0; i--){ const o = cars[i]; if (o.vd > 0 && o.x > 0 && Math.abs(o.z - XEO.z) < 1500) cars.splice(i, 1); } cars.push(XEO.car = {z: XEO.z, x: .5, v: 0, sp: FURGO, w: 0, furgo: true}); }
     if (XEO.on && !XEO.feito){ const c = XEO.car; c.v = L * .55; c.wv = c.wv || 0;
@@ -464,7 +464,7 @@ NP.xogos[10] = function(cont, api){
   function remata(){ if (S.fin) return; S.fin = true; S.fase = 'fin'; S.v = 0;
     const ok = S.hora <= N.limite;
     S.banner = {txt: ok ? 'Chegamos á cea!' : 'Chegamos tarde…', t: 4, cor: ok ? '#9affc0' : '#ff8a7a'};
-    di(ok ? 'veronica' : 'aurea', ok ? 'Ves, Adri? Manda quen conduce!' : 'Xa vos estabamos esperando! A cea está fría!', 3);
+    di(ok ? 'veronica' : 'aurea', ok ? 'Ves, Adrián? Manda quen conduce!' : 'Xa vos estabamos esperando! A cea está fría!', 3);
     if (ok && S.limons){ try { localStorage.setItem('np-f10-tarta', '1'); } catch (_){} }
     setTimeout(() => rematar(ok), 3000); }
 
@@ -582,7 +582,7 @@ NP.xogos[10] = function(cont, api){
     g.fillStyle = 'rgba(255,255,255,.045)'; g.beginPath(); g.moveTo(W * .55, 0); g.lineTo(W * .75, 0); g.lineTo(W * .4, base); g.lineTo(W * .2, base); g.closePath(); g.fill(); g.restore();
   }
   /* o interior do coche: teito tapizado, parasoles, pilares, retrovisor, salpicadoiro con cadro analóxico,
-     consola central, volante de coiro coas mans de Verónica e o brazo de Adri co móbil */
+     consola central, volante de coiro coas mans de Verónica e o brazo de Adrián co móbil */
   function interior(base, tt){
     const tr = S.treme > 0 ? (Math.random() - .5) * S.treme * 4 : 0;
     const LG = (x0, y0, x1, y1, st) => { const gr = g.createLinearGradient(x0, y0, x1, y1); st.forEach(([o, c]) => gr.addColorStop(o, c)); return gr; };
@@ -678,7 +678,7 @@ NP.xogos[10] = function(cont, api){
       if (s > 0){ g.strokeStyle = '#f2c14e'; g.lineWidth = 1.2; g.beginPath(); g.arc(0, 7.5, 6, Math.PI * .15, Math.PI * .85); g.stroke(); }   /* pulseira dourada */
       g.restore(); }
     g.restore();
-    /* Adri: xeonllo co pantalón azul e brazo co traxe, puño branco e o móbil na man */
+    /* Adrián: xeonllo co pantalón azul e brazo co traxe, puño branco e o móbil na man */
     const px = W * .86, py = base + (H - base) * .6;
     g.fillStyle = LG(W * .7, H, W, H - 30, [[0, '#1e2e70'], [1, '#2f52c0']]); g.beginPath(); g.moveTo(W * .66, H); g.quadraticCurveTo(W * .74, H - (H - base) * .32, W * .9, H - (H - base) * .3); g.lineTo(W, H - (H - base) * .28); g.lineTo(W, H); g.closePath(); g.fill();
     g.strokeStyle = 'rgba(255,255,255,.12)'; g.lineWidth = .8; g.beginPath(); g.moveTo(W * .7, H - 2); g.quadraticCurveTo(W * .76, H - (H - base) * .28, W * .9, H - (H - base) * .27); g.stroke();
@@ -719,7 +719,7 @@ NP.xogos[10] = function(cont, api){
     const h = Math.max(30, lns.length * 10 + 14);
     g.fillStyle = F.quen === 'veronica' ? 'rgba(255,240,228,.95)' : F.quen === 'adrian' ? 'rgba(228,238,255,.95)' : 'rgba(236,255,236,.95)'; g.strokeStyle = 'rgba(30,20,40,.8)'; g.lineWidth = .8; g.beginPath(); g.roundRect(x0, y0, w, h, 7); g.fill(); g.stroke();
     g.imageSmoothingEnabled = false; g.drawImage(NPR.cara(F.quen, null, Math.floor(S.t * 4) % 4), x0 + 4, y0 + 4, 28, 23); g.imageSmoothingEnabled = true;
-    const nome = {veronica: 'VERÓNICA', adrian: 'ADRI', iris: 'IRIS', aurea: 'ÁUREA', guillermo: 'GUILLERMO', isidro: 'ISIDRO', sofia: 'SOFÍA', alfonso: 'ALFONSO'}[F.quen] || '';
+    const nome = {veronica: 'VERÓNICA', adrian: 'ADRIÁN', iris: 'IRIS', aurea: 'ÁUREA', guillermo: 'GUILLERMO', isidro: 'ISIDRO', sofia: 'SOFÍA', alfonso: 'ALFONSO'}[F.quen] || '';
     txt(g, nome, x0 + 36, y0 + 7, 5.4, '#8a5a3a', 'left', 900);
     g.font = 'bold 8.5px "Atkinson Hyperlegible", system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillStyle = '#1a1420'; lns.forEach((s, i) => g.fillText(s, x0 + 36, y0 + 18 + i * 10));
   }
@@ -777,6 +777,6 @@ NP.xogos[10] = function(cont, api){
   raf = requestAnimationFrame(loop);
   return {stop: limpar};
 };
-NP.xogos[10].axuda = 'Xogas como <b>Adri</b>, de copiloto: Verónica conduce soa (manda quen conduce!) e ti levas o móbil. Preme <b>AVISAR</b> cando vexas un sinal de radar, a furgoneta de Guillermo esvarando no xeo, ou un coche que fai ráfagas polo retrovisor (é Alfonso, que vai tarde). Nos cruces, o <b>GPS</b> do móbil di por onde ir: preme a frecha boa a tempo. Responde aos <b>WhatsApps</b> da familia e mantén tranquila a Verónica coa <b>radio</b> (descobre a súa emisora favorita), os <b>polvoróns</b> e as <b>bromas</b>. Se a barra de nervios se enche, Verónica xa non che fai caso un anaco! Se Áurea vos pide a tarta, parade na Confitería Montse (Cambados). Se non avisas cando Alfonso fai ráfagas, desiste… e volve aparecer máis adiante. Chegar <b>sen multas e coa tarta</b> dá o premio de copiloto perfecto. Vai anoitecendo: hai que chegar a Trivi antes da hora. <br><br>Con <b>2 xogadores</b>, un leva o volante de Verónica (mando: dirección, acelerar e frear) e o outro o móbil de Adri. Teclado: Z avisar, frechas no GPS, R radio, P polvorón, B broma, 1 e 2 para responder.';
+NP.xogos[10].axuda = '<b>Obxectivo:</b> chegar a Trivi a tempo, sen multas e coa Verónica tranquila (e coa tarta, se a piden).<br><b>Como:</b> preme AVISAR cos radares, coa furgoneta no xeo e coas ráfagas de Alfonso. No GPS, preme a frecha boa. Responde aos WhatsApps e calma a Verónica coa radio, os polvoróns e as bromas.<br><b>2 xogadores:</b> un conduce e o outro leva o móbil.<br><b>Teclado:</b> Z (avisar), frechas (GPS), R (radio), P (polvorón), B (broma), 1 e 2 (responder).';
 NP.xogos[10].niveis = {facil: 'Ata as 21:05, pouco tráfico e radares fáciles de ver', normal: 'Ata as 21:00, tráfico de Nadal', dificil: 'Ata as 20:57, máis tráfico e radares móbiles sen sinal'};
 }

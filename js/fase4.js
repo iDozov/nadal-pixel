@@ -627,7 +627,7 @@ const XOGO = F5 => function(cont, api){
         van.x = c.x + dx / d * 15; van.y = c.y + dy / d * 15;
         if (S.golpeT <= 0){
           S.golpeT = 1.6; S.golpes++; S.xeo -= 4; S.temblor = 1; van.v *= .25; van.ix += dx / d * 90; van.iy += dy / d * 90; hud();
-          if (F5){ globo(c.quen === 'guillermo' ? [urlsCara('guillermo', 'berro')] : c.quen === 'veronica' ? [urlsCara('veronica', 'susto')] : [urlsCara('aurita', 'berro', 'bolsoArriba')], c.quen === 'guillermo' ? 'Aurita! Que me levas a furgoneta!' : c.quen === 'veronica' ? 'Avoa! Que vou tarde!' : 'Moncha, que nos mata!', 2, 'm2'); aviso('Pum! Coidado coas centolas!', 'mal', 1.4); }
+          if (F5){ globo(c.quen === 'guillermo' ? [urlsCara('guillermo', 'berro')] : c.quen === 'veronica' ? [urlsCara('veronica', 'susto')] : [urlsCara('aurita', 'berro', 'bolsoArriba')], c.quen === 'guillermo' ? 'Aurita! Que me levas a furgoneta!' : c.quen === 'veronica' ? 'Avoa! Que levo o portátil!' : 'Moncha, que nos mata!', 2, 'm2'); aviso('Pum! Coidado coas centolas!', 'mal', 1.4); }
           else if (c.quen === 'aurita') globo([urlsCara('aurita', 'berro', 'bolsoArriba')], 'Pola dereita, Guillermo!', 2, 'm2');
           else if (c.quen.startsWith('veronica')) globo([urlsCara('veronica', 'susto')], 'Ai, que vou tarde!', 2, 'm3');
           else globo([urlsCara('guillermo', 'berro')], 'Onde vaaaas!', 2, 'm2');
@@ -635,9 +635,9 @@ const XOGO = F5 => function(cont, api){
         }
       } else if (d < 60 && !S.saudos[c.quen]){
         S.saudos[c.quen] = 1;
-        if (F5){ if (c.quen === 'guillermo') globo([urlsCara('guillermo', 'risa')], 'Ola, Aurita! Que levades aí?', 2.2); else if (c.quen === 'veronica') globo([urlsCara('veronica', 'nervioso')], 'Ola, avoa! Vou tarde, vou tarde!', 2.2); }
+        if (F5){ if (c.quen === 'guillermo') globo([urlsCara('guillermo', 'risa')], 'Ola, Aurita! Que levades aí?', 2.2); else if (c.quen === 'veronica') globo([urlsCara('veronica', 'nervioso')], 'Avoa! Esquecín o portátil na casa!', 2.2); }
         else if (c.quen === 'aurita') globo([urlsCara('aurita', 'chisca')], 'Adeus, Guillermo! Imos á praza!', 2.2);
-        else if (c.quen.startsWith('veronica')) globo([urlsCara('veronica', 'nervioso')], 'Ola! Non me pares, que vou tarde!', 2.2);
+        else if (c.quen.startsWith('veronica')) globo([urlsCara('veronica', 'nervioso')], 'Esquecín o portátil! Non me pares!', 2.2);
       }
     }
     /* vida: barcos, mariscadoras, podadores e o tractor */
@@ -1188,6 +1188,6 @@ const XOGO = F5 => function(cont, api){
   return {stop: limpar};
 };
 NP.xogos[4] = XOGO(false);   // (o modo F5 deste motor xa non se usa: a fase 5 vai en js/fase5.js)
-NP.xogos[4].axuda = 'Conducir é moi doado: <b>arrastra o dedo polo volante cara a onde queres ir</b> (tal e como o ves na pantalla, en vista isométrica) e a marca vermella apunta alí; a furgoneta vira e avanza mentres tes o dedo posto e frea cando o levantas. <b>Canto máis lonxe do centro do volante poñas o dedo, máis rápido vai</b>; preto do centro vai amodiño, para manobrar. O aro amarelo e a frecha sinalan sempre onde está a furgoneta. Tamén podes <b>tocar o mapa</b>: a furgoneta vai cara ao teu dedo (no ordenador, coas frechas). Segue a <b>liña de puntos amarelos</b>: é o GPS, que leva pola estrada á entrega máis próxima; se apuntas máis ou menos cara alí, a furgoneta colle soa o camiño. A <b>brúxula</b> da esquina sinala tamén por onde ir e canto falta. Abonda con pasar amodiño por enriba do <b>saco azul</b>. O xeo vaise derretendo: se a barra chega a cero, perdes. Ollo cos coches de Verónica e de Aurita: se chocas, perdes xeo. As casas e as árbores son de verdade (se as golpeas, rebotas) e os contedores, os conos e as caixas do peixe pódense empurrar… ata a ría!';
+NP.xogos[4].axuda = '<b>Obxectivo:</b> repartir todos os sacos de xeo antes de que se derrita.<br><b>Como:</b> arrastra o dedo polo volante cara a onde queres ir: canto máis lonxe do centro, máis rápido. Segue a liña de puntos amarelos (o GPS) e pasa amodo por riba do saco azul.<br><b>Ollo:</b> se chocas cos coches de Verónica ou de Aurita, perdes xeo.<br><b>Teclado:</b> frechas.';
 NP.xogos[4].niveis = {facil: 'Catro entregas en Cambados e na Illa, pouco tráfico', normal: 'Seis entregas (tamén o Saratoga e Baión) e máis tráfico', dificil: 'Nove entregas, ata Rubiáns, e coches rápidos'};
 }

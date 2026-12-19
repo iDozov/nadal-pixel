@@ -79,7 +79,7 @@ const SC = {
     for (const x of [4, 70]){ circ(x + 13, 62, 13, '#7a4a26'); circ(x + 13, 62, 10, '#8a5a34'); R(x, 52, 26, 2, '#3a2a22'); R(x, 70, 26, 2, '#3a2a22'); circ(x + 13, 62, 2, '#3a2a22'); }
     R(0, 90, W, H - 90, '#6a5a48'); for (let x = 0; x < W; x += 10) R(x, 90, 9, 30, '#5e4e3e');
     for (const x of [16, 74]){ R(x - 9, 96, 18, 10, '#b8904a'); for (let k = 0; k < 18; k += 3) R(x - 9 + k, 96, 1, 10, '#8a6a30'); for (const d of [-4, 0, 4]) circ(x + d, 95, 2.6, '#ffe03a'); } },
-  /* 10 · Adri: a estrada de Pontevedra a Cambados, anoitecendo */
+  /* 10 · Adrián: a estrada de Pontevedra a Cambados, anoitecendo */
   10: ({g, R, ceo, circ, estrelas}) => { ceo('#1e2856', '#f0a078', 66); estrelas(14, 36); circ(80, 14, 5, '#fff6d8'); circ(78, 13, 1, '#e8e0c0'); circ(26, 64, 8, '#ffb070'); circ(26, 64, 5, '#ffd8a0');
     for (const [x, y] of [[56, 30], [92, 40]]){ circ(x, y, 4, '#6a5a7a'); circ(x + 5, y + 1, 3, '#6a5a7a'); circ(x - 5, y + 1, 3, '#5e5070'); }
     g.fillStyle = '#4a5a78'; g.beginPath(); g.moveTo(0, 66); for (let x = 0; x <= W; x += 6) g.lineTo(x, 58 + Math.sin(x * .07) * 4); g.lineTo(W, 74); g.lineTo(0, 74); g.fill();

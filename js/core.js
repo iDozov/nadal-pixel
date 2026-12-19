@@ -35,7 +35,7 @@ const FASES = [
   {n:9,  titulo:'Ao lado da columna', tipo:'Seguir instrucións', listo:true,
    historia:'Isidro baixa á bodega de Castrelo a por limóns para o marisco. Desde a escaleira, Aurita dille que están «no capacho ao lado da columna»… pero arredor da columna hai un fato de capachos negros! Hai que entender as súas indicacións (que ás veces son desde onde está ela) e atopar os limóns antes de que remate de baixar. E ollo, que nalgún capacho hai unha galiña!'},
   {n:10, titulo:'Manda quen conduce', tipo:'O copiloto perfecto', listo:true,
-   historia:'Verónica recolle a Adri na estación de buses de Pontevedra e van a Cambados para a cea. Adri leva o móbil: ten que avisar dos radares, seguir o GPS, aguantar os WhatsApps da familia e manter tranquila a Verónica… porque, no coche, manda quen conduce!'},
+   historia:'Verónica recolle a Adrián na estación de buses de Pontevedra e van a Cambados para a cea. Adrián leva o móbil: ten que avisar dos radares, seguir o GPS, aguantar os WhatsApps da familia e manter tranquila a Verónica… porque, no coche, manda quen conduce!'},
   {n:11, titulo:'Este ano, un picoteo', tipo:'Cociña caótica', listo:true,
    historia:'«Este ano, un picoteo», di Áurea… e logo saca entrantes para un regimento! Soa na cociña de Trivi, ten que preparalos todos e levalos á mesa de Nadal á vez, coidar que non se queimen os dous principais do forno e abrir a porta á familia, que vai chegando. Isidro pon o limón no marisco e Guillermo abre as ostras.'},
   {n:12, titulo:'Atopareite!', tipo:'Busca', listo:true,
@@ -68,18 +68,43 @@ function fasesDe(id){
   for (const k in rem) if (!r[k] || rem[k].p > r[k].p) r[k] = rem[k];
   return r;
 }
+/* ---------- Sorpresa final: cada personaxe supera a súa fase en normal ou difícil; as de Atenea, Aurita e Leo (que non xogan) valen con calquera da familia ---------- */
+const ok12 = r => !!(r && (r.nm || r.n === 'normal' || r.n === 'dificil'));
+function sorpresa(){
+  const fases = FASES.map(f => { const fam = FAM.find(x => x.fase === f.n), quen = fam.xoga ? [fam] : XOGADORES;
+    const por = quen.filter(x => ok12(fasesDe(x.id)['f' + f.n])), mellor = por.map(x => ({x, p: fasesDe(x.id)['f' + f.n].p})).sort((a, b) => b.p - a.p)[0];
+    return {n: f.n, titulo: f.titulo, id: fam.id, nome: fam.nome, xoga: fam.xoga, ok: por.length > 0, facil: !por.length && quen.some(x => fasesDe(x.id)['f' + f.n]), dificil: por.some(x => fasesDe(x.id)['f' + f.n].n === 'dificil'), por: por.map(x => x.nome), p: mellor ? mellor.p : 0}; });
+  const n = fases.filter(f => f.ok).length;
+  return {fases, n, todas: n === fases.length, total: fases.reduce((a, f) => a + f.p, 0)};
+}
+/* VISTA PREVIA TEMPORAL: mentres sexa true, a sorpresa final pódese ver aínda que non estea desbloqueada (poñer a false antes do 24) */
+const SORP_PREVIA = true;
+function verSorpresa(){ const S = sorpresa(), pc = Math.round(S.n / 12 * 100);
+  const estado = f => f.ok ? `<em class="ok">✓ ${f.xoga ? 'Superada' : 'Por ' + esc(f.por[0]) + (f.por.length > 1 ? ' +' + (f.por.length - 1) : '')}</em><i>${f.dificil ? 'Difícil' : 'Normal'} · ${f.p} pts</i>`
+    : f.facil ? `<em class="medio">Só en Fácil</em><i>falta en Normal</i>` : `<em>Falta</em><i>${f.xoga ? 'xoga ' + esc(f.nome) : 'pode xogala calquera'}</i>`;
+  return `<section class="panel sorp ${S.todas ? 'aberta' : ''}" id="sorpresa-final">
+    <div class="sorp-cab"><span class="sorp-ico">${S.todas ? '✨' : '🔒'}</span><div><h2>${S.todas ? 'Sorpresa final desbloqueada!' : 'Sorpresa final'}</h2>
+      <p>${S.todas ? 'Toda a familia superou a súa proba. Xa podedes vela!' : 'Ábrese cando cada personaxe supera a súa fase en Normal ou Difícil. As de Atenea, Aurita e Leo pode superalas calquera da familia.'}</p></div></div>
+    <div class="sorp-barra" role="progressbar" aria-valuemin="0" aria-valuemax="12" aria-valuenow="${S.n}"><span style="width:${pc}%"></span><b>${S.n} de 12 superadas</b></div>
+    <ol class="sorp-g">${S.fases.map(f => `<li class="${f.ok ? 'ok' : f.facil ? 'medio' : ''}"><span class="sorp-n">${f.n}</span>${cara(f.id)}<b>${esc(f.nome)}</b><small>${esc(f.titulo)}</small>${estado(f)}</li>`).join('')}</ol>
+    ${window.NPI && (S.todas || SORP_PREVIA) ? `<div class="botons"><a class="boton ${S.todas ? '' : 'sec'}" href="#sorpresa">${S.todas ? '▶ Ver a sorpresa final' : '👀 Vista previa (temporal)'}</a></div>` : ''}
+  </section>`;
+}
 function totais(id){ const f = fasesDe(id); let p = 0, n = 0; for (const k in f){ p += f[k].p || 0; n++; } return {p, n, f}; }
 async function gardar(n, puntos, nivel){
   const id = st.xogador; if (!id) return 'sen-xogador';
   const k = 'f' + n;
-  const prev = fasesDe(id)[k]?.p || 0;
+  const prev = fasesDe(id)[k]?.p || 0, nm = nivel !== 'facil' || ok12(fasesDe(id)[k]);   /* nm: superada algunha vez en normal ou difícil (para a sorpresa final) */
   st.local[id] = st.local[id] || {};
-  if (!st.local[id][k] || puntos > st.local[id][k].p) st.local[id][k] = {p: puntos, t: Date.now(), n: nivel};
+  if (!st.local[id][k] || puntos > st.local[id][k].p) st.local[id][k] = {p: puntos, t: Date.now(), n: nivel, nm};
+  else if (nm && !st.local[id][k].nm) st.local[id][k].nm = true;
   LS.set('np-local', st.local);
   if (!st.db) return puntos > prev ? 'local-mellor' : 'local';
   const cur = st.marcador[id]?.fases || {};
-  if (cur[k] && cur[k].p >= puntos) return 'sen-mellora';
-  const fases = Object.assign({}, cur, {[k]: {p: puntos, t: Date.now(), n: nivel}});
+  if (cur[k] && cur[k].p >= puntos){
+    if (nm && !ok12(cur[k])){ try { await st.db.doc('marcador/' + id).set({fases: Object.assign({}, cur, {[k]: Object.assign({}, cur[k], {nm: true})})}); } catch (e){} }
+    return 'sen-mellora'; }
+  const fases = Object.assign({}, cur, {[k]: {p: puntos, t: Date.now(), n: nivel, nm}});
   try { await st.db.doc('marcador/' + id).set({fases}); return 'gardado'; }
   catch(e){ return e?.code === 'invalid_argument' ? 'sen-permiso' : 'erro'; }
 }
@@ -189,6 +214,7 @@ function verInicio(){
         <span class="quen tabua">${esc(fam.nome)}</span><span class="tit">${esc(f.titulo)}</span>
         <span class="est">${miña ? `Superada · ${miña.p} pts` : f.listo ? (c ? `${c} na familia superárona` : 'Por estrear') : 'En obras'}</span></a></li>`;
     }).join('')}</ol>
+    ${verSorpresa()}
     <p class="nota">Se tes un QR, dalle lectura co móbil e levarate á túa fase. Se superas a túa fase coa túa personaxe, desbloqueas a sorpresa final!</p>
     <div class="botons"><a class="boton" href="#marcador">Ver o marcador familiar</a>${podeInstalar() ? '<button class="boton sec" id="instalar">Engadir á pantalla de inicio</button>' : ''}</div>
   </main>`;
@@ -345,7 +371,9 @@ function arranca(n, el){
       if (res.ok){
         res.base = res.puntos; res.puntos = Math.round(res.puntos * nivel.mult);
         res.detalle = [`Nivel ${nivel.nome}: ${res.base} × ${String(nivel.mult).replace('.', ',')}`].concat(res.detalle || []);
+        const antes = sorpresa().todas;
         const r = await gardar(n, res.puntos, nivel.id);
+        res.desbloquea = !antes && sorpresa().todas;
         msg = { gardado: 'Gardado no marcador familiar.', 'sen-mellora': 'Non superaches a túa mellor marca.', 'sen-permiso': 'Gardado neste dispositivo (sen permiso para escribir no marcador familiar).', erro: 'Gardado neste dispositivo; o marcador familiar non respondeu.', local: 'Gardado neste dispositivo.', 'local-mellor': 'Gardado neste dispositivo.' }[r] || '';
       }
       const fam = FAM.find(x => x.fase === n);
@@ -359,6 +387,7 @@ function arranca(n, el){
         <div class="botons"><button class="boton" id="outra">Volver tentar</button><a class="boton sec" href="#">Ao calendario</a></div></div>`;
       $('#outra').onclick = () => comezar(n);
       $('#outra').focus();
+      if (res.desbloquea && window.NPI){ el.querySelector('.botons').insertAdjacentHTML('afterbegin', '<a class="boton ouro" href="#sorpresa" id="ver-sorp">✨ Sorpresa final desbloqueada!</a>'); $('#ver-sorp').onclick = () => NPI.prearmar(); setTimeout(() => { if (st.vista === 'fase' + n && !st.xogo) location.hash = 'sorpresa'; }, 3500); }
     }
   });
 }
@@ -380,6 +409,7 @@ function ruta(){
   window.scrollTo(0, 0);
   if (m){ st.vista = 'fase' + m[1]; verFase(+m[1]); }
   else if (h === 'marcador'){ st.vista = 'marcador'; verMarcador(); }
+  else if (h === 'sorpresa' && window.NPI && (sorpresa().todas || SORP_PREVIA)){ st.vista = 'inicio'; verInicio(); NPI.abrir(() => { location.hash = ''; }, 'final', sorpresa()); }
   else if (h === 'intro' && window.NPI){ st.vista = 'inicio'; verInicio(); NPI.abrir(() => { location.hash = ''; }); }
   else { st.vista = 'inicio'; verInicio(); }
 }

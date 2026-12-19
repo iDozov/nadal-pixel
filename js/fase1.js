@@ -583,7 +583,7 @@ NP.xogos[1] = function(cont, api){
   raf = requestAnimationFrame(loop);
   return {stop: limpar};
 };
-NP.xogos[1].axuda = 'Conduce cunha soa <b>cruceta</b>: <b>arriba</b> acelera, <b>abaixo</b> frea e <b>esquerda</b> ou <b>dereita</b> xiran (canto máis tempo mantés, máis xira). As diagonais combinan: por exemplo, arriba e á esquerda acelera xirando. Se soltas, o coche vai perdendo velocidade aos poucos. No teclado, as frechas (tamén Z acelera e X frea). Saes ás 7:40: chega a Caldas antes das 8:00, que entras a traballar e respecta o límite cando vexas un radar: tres multas e acabouse. Ollo coas <b>obras</b>: o carril dereito está cortado con conos e o límite baixa a 50. E pode haber un <b>radar móbil</b>: un coche patrulla aparcado no arcén. Os cafés dan puntos extra.';
+NP.xogos[1].axuda = '<b>Obxectivo:</b> chegar a Caldas antes das 8:00.<br><b>Como:</b> coa cruceta, arriba acelera, abaixo frea e esquerda e dereita xiran.<br><b>Ollo:</b> respecta o límite nos radares (tres multas e acabouse) e nas obras (50). Os cafés dan puntos.<br><b>Teclado:</b> frechas (Z acelera e X frea).';
 }
 
 NP.xogos[1].niveis = {facil: 'Máis tempo, menos tráfico e avisos antes dos radares', normal: 'O reto tal e como foi pensado: tráfico normal e radares sen aviso', dificil: 'Menos marxe de tempo, máis tráfico e radares extra'};

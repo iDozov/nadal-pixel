@@ -686,7 +686,7 @@ NP.xogos2d[2] = function(cont, api){
   raf = requestAnimationFrame(loop);
   return {stop: limpar};
 };
-NP.xogos2d[2].axuda = 'Hai que saír ás <b>8:30</b>. Toca onde queres que vaia Alfonso. Toca un neno para collelo (podes levar os dous no colo á vez) e toca o seu sitio para deixalo: <b>Leo almorza na mesa</b> el só, pero <b>Atenea só se viste no cambiador se Alfonso está ao seu carón</b>. Atenea gatea por toda a casa: tira a árbore, sobe ao estante e caen libros, e lévalle os coches a Leo. Toca o que estea tirado para recollelo. Leo escapa aos coches ou a saltar no sofá. Cando estea todo listo, toca a porta.';
+NP.xogos2d[2].axuda = '<b>Obxectivo:</b> saír pola porta ás 8:30 cos dous nenos listos.<br><b>Como:</b> toca onde ten que ir Alfonso. Toca un neno para collelo e o seu sitio para deixalo: Leo almorza na mesa e Atenea vístese no cambiador, con Alfonso ao seu carón.<br><b>Ollo:</b> Atenea tira cousas e Leo escápase. Toca o que estea tirado para recollelo e, ao rematar, toca a porta.';
 }
 
 NP.xogos2d[2].niveis = {facil: 'Empezas ás 8:00, os nenos están máis tranquilos e Alfonso anda máis lixeiro', normal: 'Empezas ás 8:04: Leo escápase e Atenea anda inquieta a miúdo', dificil: 'Empezas ás 8:08, os nenos non paran quietos, Leo molesta antes a Iris e Alfonso vai máis canso'};

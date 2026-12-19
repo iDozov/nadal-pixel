@@ -554,6 +554,15 @@ NP.xogos[11] = function(cont, api){
       g.fillStyle = '#f4f4f0'; g.fillRect(120, 101, 38 * (1 - a) + 5 * a, FY - 102); g.strokeStyle = '#9a9a96'; g.strokeRect(120, 101, 38 * (1 - a) + 5 * a, FY - 102); g.fillStyle = 'rgba(255,255,230,.25)'; g.beginPath(); g.moveTo(118, 104); g.lineTo(150, FY); g.lineTo(118, FY); g.fill(); } }
     { const a = ab('vitrina'); if (a){ g.fillStyle = 'rgba(255,255,255,.6)'; g.fillRect(708, 118, 54, 54); g.fillStyle = '#ffffff'; g.fillRect(712, 128, 46, 3); g.fillRect(712, 150, 46, 3); g.fillStyle = '#f2eee4'; g.fillRect(762, 118, 20 * (1 - a) + 3 * a, 54); g.strokeStyle = '#c8c4b8'; g.strokeRect(762, 118, 20 * (1 - a) + 3 * a, 54); } }
     { const a = ab('entrada'); if (a){ g.fillStyle = '#2a2420'; g.fillRect(640, 44, 46, FY - 44); g.fillStyle = 'rgba(255,220,150,.25)'; g.fillRect(642, 46, 42, FY - 46); const w = 46 * (1 - a) + 5 * a; g.fillStyle = '#6a3e22'; g.fillRect(640, 44, w, FY - 44); g.strokeStyle = '#3a2010'; g.strokeRect(640, 44, w, FY - 44); } }
+    /* ambiente de Nadal animado: luces que pestanexan na grilanda do salón e noutra nova na cociña, e a noite que escintila pola fiestra */
+    { const x0 = Math.max(0, camX - 10), x1 = Math.min(WW, camX + vw + 10), on = (i, k = 0) => ((tt * 2.4 | 0) + i + k) % 3, cores = ['#ff4a3a', '#ffd34d', '#5fd8ff', '#ff7ad0', '#7ae08a'];
+      if (x0 < 552){ g.strokeStyle = '#2a6a3a'; g.lineWidth = 1.6; g.beginPath(); for (let x = Math.max(80, x0); x <= Math.min(548, x1); x += 3) g.lineTo(x, 11 + Math.sin((x - 80) / 30 * Math.PI) ** 2 * 6); g.stroke(); }
+      for (let x = Math.ceil(x0 / 15) * 15, i = x / 15 | 0; x < x1; x += 15, i++){ if (x < 86 || (x > 548 && x < 702) || x > 1108) continue; const y = x < 552 ? 12 + Math.sin((x - 80) / 30 * Math.PI) ** 2 * 6 : 14 + Math.sin((x - 700) / 26 * Math.PI) ** 2 * 7, o = on(i);
+        g.fillStyle = o ? cores[i % 5] : '#7a7a80'; g.beginPath(); g.ellipse(x, y + 2.4, 1.3, 1.8, 0, 0, 7); g.fill(); if (o){ g.fillStyle = 'rgba(255,240,190,.3)'; g.beginPath(); g.arc(x, y + 2.4, 4, 0, 7); g.fill(); } }
+      if (x0 < 222 && x1 > 140){ for (let i = 0; i < 7; i++){ const a = Math.max(0, Math.sin(tt * 1.7 + i * 2.1)); if (a > .5){ g.fillStyle = `rgba(255,248,210,${a})`; g.fillRect(146 + (i * 29) % 70, 69 + (i * 13) % 8, .9, .9); } }
+        for (let i = 0; i < 6; i++){ const on2 = ((tt * 2 | 0) + i) % 3; g.fillStyle = on2 ? cores[i % 5] : '#3a3a50'; g.fillRect(147 + i * 12, 96 - (i % 2) * 2, 1.4, 1.4); } }
+      /* o forno aceso brilla por dentro */
+      const pf = S.postos.forno; if (pf && !pf.it.voo && x0 < 380 && x1 > 326){ const a = .25 + .12 * Math.sin(tt * 5); g.fillStyle = `rgba(255,140,40,${a})`; g.fillRect(333, 80, 38, 32); g.fillStyle = `rgba(255,190,90,${a * .4})`; g.beginPath(); g.ellipse(352, FY + 2, 26, 4, 0, 0, 7); g.fill(); } }
     /* rótulos dos mobles e o destino da guía */
     for (const k of Object.keys(ROTULO)){ const x = POS[k], y = {mesa: 96, porteiro: 74, vitrina: 46, despensa: 14, neveira: 52, forno: 38, repouso: 106, emplatar: 104, taboa: 96, pota: 93, tixola: 93}[k];
       if (x < camX - 40 || x > camX + vw + 40) continue; const es = G.k === k || (G.k === 'isidro' && false); rotulo(ROTULO[k], x, y, es, k === perto()); }
@@ -747,7 +756,9 @@ NP.xogos[11] = function(cont, api){
     const det = [`Entrantes na mesa: ${S.enMesa.length} (${MENU.map(nome).join(', ')})`, 'Principais para o final: bacalao ao forno e cordeiro asado', `Tempo de sobra: ${Math.round(sobra)} s (+${Math.round(sobra * 3)})`,
       S.erros ? `Pratos queimados: ${S.erros}` : 'Sen queimar nada! (+200)', F9 ? `Limón de Isidro: ${S.limons} pratos` : 'Sen limóns da bodega (Fase 9)', F4 ? (S.xeo === 'feito' ? 'Xeo na cubiteira grazas a Guillermo' : 'O xeo de Guillermo quedou sen poñer') : 'Sen xeo (Fase 4)',
       F5 ? 'Con centolas e lagosta de Aurita' : 'Sen centolas nin lagosta (Fase 5)', TARTA ? 'De sobremesa: tarta de améndoa da Montse' : 'De sobremesa: flan e xeado (nunca faltan)'];
-    api.fin({ok: true, puntos, tarta: TARTA, titulo: 'Á mesa! Este ano, «un picoteo»…', detalle: det});
+    const tarde = 20 * 60 + 20 + S.t / N.dur * 60 > 21 * 60;   /* a das «21:00 en punto»… */
+    det.push(tarde ? `Á mesa ás ${hora()}. Aurita: «Pobre de quen chegue tarde… dixo ela!»` : `Á mesa ás ${hora()}: en punto, coma prometeu Áurea!`);
+    api.fin({ok: true, puntos, tarta: TARTA, tarde, titulo: 'Á mesa! Este ano, «un picoteo»…', detalle: det});
   }
   let run = true, raf = 0, last = 0;
   function loop(ts){
@@ -764,5 +775,5 @@ NP.xogos[11] = function(cont, api){
   raf = requestAnimationFrame(loop);
   return {stop: limpar};
 };
-NP.xogos[11].axuda = 'Áurea prepara a cea de Nadal en Trivi. A liña <b>AGORA</b> de abaixo di sempre o seguinte paso e unha <b>frecha amarela</b> sinala onde ir (se está fóra da pantalla, a frecha está no bordo). O botón <b>azul</b> fai o que pon nel: coller, meter, emplatar, poñer, abrir… O <b>vermello</b> (manter) corta na táboa e acende as velas. Arriba, a <b>comanda</b>: cada entrante cos seus pasos en puntiños (verdes os feitos). Os pratos saen da neveira ou do armario, pasan pola táboa, a pota, a tixola ou o forno (as barras avisan antes de queimarse), emplátanse e van á mesa de Nadal, que antes leva o mantel. Os principais están no forno: cando soe o «Ding!», sácaos. Se tes as mans ocupadas, podes deixar cousas na encimeira de emplatar. Isidro pon limón no marisco e Guillermo abre as ostras e trae o xeo. Teclas: frechas, <b>Z</b> (azul) e <b>X</b> (vermello).';
+NP.xogos[11].axuda = '<b>Obxectivo:</b> levar todos os entrantes á mesa de Nadal e sacar os principais do forno a tempo.<br><b>Como:</b> segue a liña AGORA de abaixo e a frecha amarela. O botón azul fai o que pon nel (coller, meter, emplatar…) e o vermello, mantido, corta e acende as velas.<br><b>Ollo:</b> as barras avisan antes de que algo se queime, e o mantel vai primeiro.<br><b>Teclado:</b> frechas, Z (azul) e X (vermello).';
 }

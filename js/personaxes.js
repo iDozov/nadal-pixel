@@ -638,7 +638,7 @@ NPR.urlSaudo = (id, fr) => urls['s' + id + fr] || (urls['s' + id + fr] = (id ===
 NPR.url = (id, tipo = 'corpo') => urls[tipo + id] || (urls[tipo + id] = (tipo === 'cara' ? cara(id) : sprite(id)).toDataURL());
 
 /* ---- roupa de Nadal para a foto da cea (Fase 11 e escenas finais) ----
-   Verónica e Adri: xersei e diadema de elfo; Sofía, Isa e Isidro: xersei e gorro de Papá Noel; Aurita: diadema de raíña de xeo;
+   Verónica e Adrián: xersei e diadema de elfo; Sofía, Isa e Isidro: xersei e gorro de Papá Noel; Aurita: diadema de raíña de xeo;
    Iris, Alfonso, Atenea e Leo: motivos de reno co nariz vermello (debuxo xenérico); Guillermo: diadema de árbore; Áurea: diadema de copo de neve. */
 const NADAL = {veronica: 'elfo', adrian: 'elfo', sofia: 'noel', isa: 'noel', isidro: 'noel', aurita: 'xeo', iris: 'reno', alfonso: 'reno', atenea: 'reno', leo: 'reno', guillermo: 'arbore', aurea: 'copo'};
 const ROUPA_NADAL = {elfo: {top: '#2a9a4a', patron: null, letra: null}, noel: {top: '#d22a2e', patron: 'motas', patCor: '#ffffff', letra: null}, reno: {top: '#8a5a36', patron: 'motas', patCor: '#f4e8d0', letra: null}};
