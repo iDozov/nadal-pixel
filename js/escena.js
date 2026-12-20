@@ -203,7 +203,7 @@ function debuxar(cv, t){
   const camino = H - 16;
   /* a árbore vai á dereita, diante da esquina de Trivi, e o logo queda entre a torre e a árbore */
   const estreito = W < 300;
-  const AW = estreito ? Math.min(84, Math.max(64, cx - 64)) : Math.min(W >= 360 ? 132 : 108, Math.max(80, cx - 34 - 8)), AH = camino - teito - 4;
+  const AW = estreito ? Math.min(84, Math.max(64, cx - 64)) : Math.min(W >= 360 ? 100 : 90, Math.max(76, cx - 34 - 8)), AH = camino - teito - 4;
   const arb = sprites['arb' + AW + 'x' + AH] || (sprites['arb' + AW + 'x' + AH] = arbore(NPR.mk, AW, AH));
   const ax = Math.round(cx - AW + AW * (estreito ? .26 : .2)), ay = camino - arb.height + 1;
   g.drawImage(arb, ax, ay);
@@ -224,8 +224,10 @@ function debuxar(cv, t){
   /* logo "Nadal Pixel" entre a torre de San Sadurniño e a árbore */
   if (LOGO.complete && LOGO.naturalWidth){
     const x0 = estreito ? 21 : 31, x1 = ax - 1;
-    const lw = Math.min(LOGO.naturalWidth / 2, x1 - x0), lh = lw * LOGO.naturalHeight / LOGO.naturalWidth;
-    const lx = Math.round(((x0 + x1) / 2 - lw / 2) * 2) / 2, ly = Math.max(3, Math.round((90 - lh) * 2) / 2);
+    /* no ordenador pode medrar ata uns 84 de alto se hai sitio; no móbil, como moito a tamaño natural */
+    const maxW = estreito ? LOGO.naturalWidth / 2 : 84 * LOGO.naturalWidth / LOGO.naturalHeight;
+    const lw = Math.min(maxW, x1 - x0 - (estreito ? 0 : 6)), lh = lw * LOGO.naturalHeight / LOGO.naturalWidth;
+    const lx = Math.round(((x0 + x1) / 2 - lw / 2) * 2) / 2, ly = Math.max(3, Math.round((91 - lh) * 2) / 2);
     g.imageSmoothingEnabled = lw < LOGO.naturalWidth / 2; g.imageSmoothingQuality = 'high';
     g.drawImage(LOGO, lx, ly, lw, lh);
     g.imageSmoothingEnabled = false;
