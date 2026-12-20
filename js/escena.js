@@ -4,6 +4,11 @@ window.NPE = {};
 const ORDE = ['aurita', 'isidro', 'isa', 'sofia', 'aurea', 'guillermo', 'veronica', 'adrian', 'alfonso', 'iris', 'atenea', 'leo'];
 const H = 150;
 let sprites = null;
+/* logo do xogo en pixel art (1 píxel do debuxo = 1 píxel do lenzo a dobre resolución) */
+const LOGO = new Image();
+let cvUlt = null;
+LOGO.onload = () => { if (cvUlt && cvUlt.isConnected) debuxar(cvUlt, 0); };
+LOGO.src = 'img/logo-pixel.png';
 const rnd = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
 /* Árbore de Nadal: máis baixa có teito, base á altura da casa, con adornos */
@@ -196,9 +201,11 @@ function debuxar(cv, t){
   /* medidas da casa: teito, xanelas e base */
   const casaTop = H - casaS.height - 6, casaBase = H - 6, teito = casaTop + 26;
   const camino = H - 16;
-  const AW = Math.min(W >= 360 ? 132 : 108, Math.max(80, cx - 34 - 8)), AH = camino - teito - 4;
+  /* a árbore vai á dereita, diante da esquina de Trivi, e o logo queda entre a torre e a árbore */
+  const estreito = W < 300;
+  const AW = estreito ? Math.min(84, Math.max(64, cx - 64)) : Math.min(W >= 360 ? 132 : 108, Math.max(80, cx - 34 - 8)), AH = camino - teito - 4;
   const arb = sprites['arb' + AW + 'x' + AH] || (sprites['arb' + AW + 'x' + AH] = arbore(NPR.mk, AW, AH));
-  const ax = Math.max(34, Math.round(Math.min(cx * .5, cx - AW - 10) - AW * .1)), ay = camino - arb.height + 1;
+  const ax = Math.round(cx - AW + AW * (estreito ? .26 : .2)), ay = camino - arb.height + 1;
   g.drawImage(arb, ax, ay);
   /* rótulo azul "TRIVI" baixo o balcón */
   { const pxc = porta, ty = casaTop + 56, tw2 = 44;
@@ -210,25 +217,19 @@ function debuxar(cv, t){
   const brilla = (t * 2 | 0) % 2;
   g.fillStyle = '#a8741a'; g.fillRect(tc - 1, ay - 7, 4, 14); g.fillRect(tc - 6, ay - 2, 14, 4);
   g.fillStyle = brilla ? '#fff2a0' : '#f2c14e'; g.fillRect(tc - 1, ay - 6, 2, 12); g.fillRect(tc - 5, ay - 1, 12, 2); g.fillRect(tc - 3, ay - 3, 6, 6);
-  const pas = W >= 360 ? 3 : 2, liña = casaTop + 59, eTop = Math.round(liña - 5 * pas / 2);
-  const rw = 112, ry = Math.max(ay + 2, eTop - 22);
-  /* luces que escintilan (fóra das bandas de texto) */
+  /* luces que escintilan na árbore */
   const LZ = ['#ff4a3a', '#ffd34d', '#5fd8ff', '#ff7ad0'];
   for (let i = 0; i < 26; i++){ const fx = rnd(i * 7 + 3), fy = .15 + rnd(i * 7 + 5) * .72, w = arb.width * (.12 + fy * .8), x = Math.round(tc + (fx - .5) * w), y = Math.round(ay + fy * (arb.height - 16));
-    if (y > ry - 3 && y < ry + 17) continue; if (y > eTop - 4 && y < eTop + 5 * pas + 3) continue;
     if (((t * 3 | 0) + i) % 3){ g.fillStyle = LZ[i % 4]; g.fillRect(x, y, 2, 2); } }
-  /* rótulo "Nadal Pixel" nunha cinta */
-  g.fillStyle = '#7a1a22'; g.fillRect(tc - rw / 2 - 8, ry + 3, 10, 12); g.fillRect(tc + rw / 2 - 2, ry + 3, 10, 12);
-  g.fillStyle = '#4a2c20'; g.fillRect(tc - rw / 2 - 1, ry - 1, rw + 2, 16);
-  g.fillStyle = '#c8303a'; g.fillRect(tc - rw / 2, ry, rw, 14);
-  g.fillStyle = '#e8505a'; g.fillRect(tc - rw / 2, ry, rw, 2);
-  g.fillStyle = '#f2c14e'; g.fillRect(tc - rw / 2, ry + 12, rw, 2);
-  rotulo(g, 'NADAL PIXEL', tc, ry + 2, 2, '#ffe27a', '#5a1a20');
-  /* "Edición Castrelo" á altura entre as xanelas de arriba e as de abaixo */
-  const tw = [...'EDICIÓN CAMBADOS'].reduce((a, ch) => a + (ch === ' ' ? 2 : F3w[ch] || 3) * pas + 2, -2);
-  g.fillStyle = 'rgba(16,52,28,.72)'; g.fillRect(Math.round(tc - tw / 2) - 4, eTop - pas - 3, tw + 8, 5 * pas + pas + 6);
-  g.fillStyle = 'rgba(242,193,78,.9)'; g.fillRect(Math.round(tc - tw / 2) - 4, eTop - pas - 3, tw + 8, 1); g.fillRect(Math.round(tc - tw / 2) - 4, eTop + 5 * pas + 2, tw + 8, 1);
-  bolas(g, 'EDICIÓN CAMBADOS', tc, eTop, t, pas);
+  /* logo "Nadal Pixel" entre a torre de San Sadurniño e a árbore */
+  if (LOGO.complete && LOGO.naturalWidth){
+    const x0 = estreito ? 21 : 31, x1 = ax - 1;
+    const lw = Math.min(LOGO.naturalWidth / 2, x1 - x0), lh = lw * LOGO.naturalHeight / LOGO.naturalWidth;
+    const lx = Math.round(((x0 + x1) / 2 - lw / 2) * 2) / 2, ly = Math.max(3, Math.round((90 - lh) * 2) / 2);
+    g.imageSmoothingEnabled = lw < LOGO.naturalWidth / 2; g.imageSmoothingQuality = 'high';
+    g.drawImage(LOGO, lx, ly, lw, lh);
+    g.imageSmoothingEnabled = false;
+  }
   const n = ORDE.length, paso = (porta - 4 - 30) / (n - 1), dobre = paso < 30;
   const capas = [];
   const sX = i => 4 + i * paso, sY = i => H - 7 - (dobre && i % 2 ? 5 : 0);
@@ -285,6 +286,7 @@ function preto(o, id, de, max){
 }
 function regras(o){ let m = false; for (let k = 0; k < 3; k++){ m = preto(o, 'leo', 'iris', 2) || m; m = preto(o, 'atenea', 'iris', 2) || m; m = preto(o, 'sofia', 'isa', 1) || m; } return m; }
 NPE.montar = (cv) => {
+  cvUlt = cv;
   cancelAnimationFrame(raf); if (ro) ro.disconnect();
   const calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const axustar = () => {

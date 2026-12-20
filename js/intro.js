@@ -1269,51 +1269,38 @@ function preparaLogo(){
   LOGO = {L, ancho, p, bolas, banda: bx - q, q};
 }
 function bola(x, y, r, a = 1){ const gr = g.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r); gr.addColorStop(0, '#fffbe0'); gr.addColorStop(.45, '#ffd84a'); gr.addColorStop(1, '#c8860e'); g.globalAlpha = a; g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); g.globalAlpha = 1; }
+/* logo do xogo (Nadal Pixel co gorro, a torre de San Sadurniño e a estrela), en tres capas para a entrada */
+const LOGOI = {};
+for (const k of ['letras', 'torre', 'estrela']){ const im = new Image(); im.src = 'img/logo-' + k + '.png'; LOGOI[k] = im; }
+const LOGO_H = 150;                    // alto do logo na escena (unidades do lenzo de 480 × 270)
 /* debuxa o logo centrado en (cx, cy); u = tempos desde a entrada (moi grande = completo e quieto) */
 function logo(b, b0, cx = W / 2, cy = 92, sc = 1){
-  const u = b - b0, Lg = LOGO, rw = Lg.ancho + 44, tt = b * BT;
+  const u = b - b0, tt = b * BT, L = LOGOI.letras, T = LOGOI.torre, E = LOGOI.estrela;
+  if (!L.complete || !L.naturalWidth || !T.complete || !E.complete) return;
+  const h = LOGO_H, w = h * L.naturalWidth / L.naturalHeight, x0 = -w / 2, y0 = -h / 2 + 8;
   g.save(); g.translate(cx, cy); g.scale(sc, sc);
-  /* estrela */
-  const ue = eback((u - 1.4) / .4);
-  if (ue > 0){ g.save(); g.translate(0, -46); g.scale(ue, ue); g.rotate(Math.sin(tt * 2) * .1);
-    g.save(); g.globalCompositeOperation = 'lighter'; brillo(0, 0, 30, '#fff0a0', .5 + .2 * Math.sin(tt * 6)); g.restore();
-    g.fillStyle = '#a8741a'; g.beginPath(); for (let a = 0; a < 10; a++){ const an = a / 10 * TAU - PI / 2, r = a % 2 ? 6 : 15; g.lineTo(Math.cos(an) * r, Math.sin(an) * r); } g.fill();
-    g.fillStyle = '#ffd84a'; g.beginPath(); for (let a = 0; a < 10; a++){ const an = a / 10 * TAU - PI / 2, r = a % 2 ? 4.6 : 12.5; g.lineTo(Math.cos(an) * r, Math.sin(an) * r); } g.fill();
-    g.fillStyle = '#fffbe0'; g.beginPath(); g.arc(-2, -3, 2.4, 0, TAU); g.fill(); g.restore(); }
-  /* cinta vermella que se desenrola */
-  const ur = eo(u / .55);
-  if (ur > 0){ const w = rw * ur, h = 46;
-    g.fillStyle = '#5a0e16'; for (const s of [-1, 1]){ g.beginPath(); g.moveTo(s * (w / 2 - 6), -14); g.lineTo(s * (w / 2 + 22), -14); g.lineTo(s * (w / 2 + 12), 6); g.lineTo(s * (w / 2 + 22), 26); g.lineTo(s * (w / 2 - 6), 26); g.fill();
-      g.fillStyle = '#7a1a22'; g.beginPath(); g.moveTo(s * (w / 2 - 6), -14); g.lineTo(s * (w / 2 + 20), -12); g.lineTo(s * (w / 2 + 11), 6); g.lineTo(s * (w / 2 - 6), 6); g.fill(); g.fillStyle = '#5a0e16'; }
-    g.fillStyle = '#3a0a10'; g.beginPath(); g.roundRect(-w / 2 - 2, -h / 2 - 2, w + 4, h + 4, 4); g.fill();
-    const gr = g.createLinearGradient(0, -h / 2, 0, h / 2); gr.addColorStop(0, '#ff6a70'); gr.addColorStop(.12, '#e8404a'); gr.addColorStop(.6, '#c8303a'); gr.addColorStop(1, '#9a1a24');
-    g.fillStyle = gr; g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, 3); g.fill();
-    g.save(); g.beginPath(); g.rect(-w / 2, -h / 2, w, h); g.clip();
-    for (let i = 0; i < 7; i++){ const x0 = -rw / 2 + i * rw / 6; const gp = g.createLinearGradient(x0 - 18, 0, x0 + 18, 0); gp.addColorStop(0, 'rgba(90,0,20,0)'); gp.addColorStop(.5, 'rgba(90,0,20,.18)'); gp.addColorStop(1, 'rgba(90,0,20,0)'); g.fillStyle = gp; g.fillRect(x0 - 18, -h / 2, 36, h); }
-    g.fillStyle = 'rgba(255,200,200,.5)'; g.fillRect(-w / 2, -h / 2 + 1, w, 2);
-    g.fillStyle = '#f2c14e'; g.fillRect(-w / 2, h / 2 - 5, w, 3); g.fillStyle = '#ffe9a0'; g.fillRect(-w / 2, h / 2 - 5, w, 1);
-    g.restore(); }
-  /* letras que estampan unha a unha */
-  Lg.L.forEach((l, i) => {
-    const bi = .55 + i * .09, v = clamp((u - bi) / .24); if (v <= 0) return;
-    const caida = 1 - ei(v), dx = -Lg.ancho / 2 + l.x - 3, s2 = lerp(1, 2.2, caida), lw = l.c.lw;
-    g.save(); g.translate(dx + lw / 2, -2 - caida * 60); g.scale(s2, s2); g.globalAlpha = clamp(v * 2); pon(l.c, -lw / 2, -l.c.lh / 2); g.restore(); g.globalAlpha = 1;
-    const at = u - bi - .24; if (at > 0 && at < .4) for (let j = 0; j < 4; j++) estrela(dx + lw / 2 + Math.cos(j * 1.6 + i) * 18 * eo(at / .4), 14 + Math.sin(j * 1.6) * 6, 3.5, '#fff4c0', 1 - at / .4);
-  });
-  /* reflexo que percorre as letras */
-  const fin = .55 + Lg.L.length * .09 + .3, bp = ((u - fin) % 4) / .9;
-  if (u > fin && bp < 1){ g.save(); g.beginPath(); g.rect(-rw / 2, -23, rw, 46); g.clip(); g.globalCompositeOperation = 'lighter'; const bx = -rw / 2 - 30 + bp * (rw + 60);
-    const gl = g.createLinearGradient(bx - 24, 0, bx + 24, 0); gl.addColorStop(0, 'rgba(255,255,255,0)'); gl.addColorStop(.5, 'rgba(255,250,220,.55)'); gl.addColorStop(1, 'rgba(255,255,255,0)');
-    g.fillStyle = gl; g.beginPath(); g.moveTo(bx - 8, -24); g.lineTo(bx + 24, -24); g.lineTo(bx + 8, 24); g.lineTo(bx - 24, 24); g.fill(); g.restore(); }
-  /* banda verde e bólas */
-  const ub = eo((u - fin + .2) / .4);
-  if (ub > 0){ const bw = (Lg.banda + 26) * ub, by = 44;
-    g.fillStyle = 'rgba(10,40,20,.92)'; g.beginPath(); g.roundRect(-bw / 2, by - 15, bw, 34, 4); g.fill();
-    g.fillStyle = '#f2c14e'; g.fillRect(-bw / 2, by - 15, bw, 1.5); g.fillRect(-bw / 2, by + 17.5, bw, 1.5);
-    const x0 = -Lg.banda / 2, y0 = by - 8, n = Lg.bolas.length;
-    Lg.bolas.forEach(([x, y], j) => { const vb = clamp((u - fin - .1 - j / n * .9) / .12); if (vb <= 0) return;
-      const tw = rnd(j * 3.7 + Math.floor(tt * 3)) > .93 ? 1.35 : 1; bola(x0 + x, y0 + y, Lg.q * .6 * eback(vb) * tw);
-      if (tw > 1){ g.save(); g.globalCompositeOperation = 'lighter'; brillo(x0 + x, y0 + y, 6, '#fff4a0', .6); g.restore(); } }); }
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  /* halo suave detrás, para que se lea sobre calquera fondo */
+  const uh = eo(u / .6);
+  if (uh > 0){ g.save(); g.globalAlpha = uh; brillo(0, y0 + h * .58, h * .72, '#fff0c8', .32); g.restore(); }
+  /* 2 · a torre érguese por detrás das letras */
+  const ut = eo((u - .5) / .7);
+  if (ut > 0){ g.save(); g.beginPath(); g.rect(x0 - 20, y0 - 40, w + 40, h * .7 + 40); g.clip();
+    g.globalAlpha = clamp(ut * 1.6); g.drawImage(T, x0, y0 + (1 - ut) * h * .42, w, h); g.restore(); }
+  /* 1 · as letras e o gorro estampan contra a cámara */
+  const ul = clamp(u / .45);
+  if (ul > 0){ const caida = 1 - ei(ul), s2 = 1 + caida * 1.2;
+    g.save(); g.globalAlpha = clamp(ul * 2); g.translate(0, -caida * 30); g.scale(s2, s2); g.drawImage(L, x0, y0, w, h); g.restore();
+    const at = u - .45; if (at > 0 && at < .45) for (let j = 0; j < 8; j++){ const a = j / 8 * TAU; estrela(Math.cos(a) * w * .5 * (.6 + eo(at / .45) * .5), y0 + h * .62 + Math.sin(a) * h * .3 * (.6 + eo(at / .45) * .5), 5 * (1 - at / .45), '#fff4b0'); } }
+  /* 3 · a estrela acéndese enriba da torre */
+  const ue = eback((u - 1.2) / .45);
+  if (ue > 0){ const sx = x0 + w * .732, sy = y0 + h * .092;
+    g.save(); g.globalCompositeOperation = 'lighter'; brillo(sx, sy, 26 + 6 * Math.sin(tt * 6), '#fff0a0', .55 * clamp(ue)); g.restore();
+    const fl = (u - 1.2) / .45; if (fl > 0 && fl < 1.2){ g.save(); g.globalCompositeOperation = 'lighter'; brillo(sx, sy, 70 * eo(fl), '#ffffff', .5 * (1 - fl / 1.2)); g.restore(); }
+    g.save(); g.translate(sx, sy); g.rotate(Math.sin(tt * 2) * .06); g.scale(ue, ue); g.translate(-sx, -sy); g.drawImage(E, x0, y0, w, h); g.restore(); }
+  /* escintilas que van e veñen arredor */
+  if (u > 1.7) for (let i = 0; i < 6; i++){ const ph = (tt * .9 + i * .37) % 1, a = Math.sin(ph * Math.PI);
+    estrela(x0 + w * (.08 + rnd(i * 5 + 1) * .84), y0 + h * (.18 + rnd(i * 7 + 3) * .7), 3.5 * a, '#fff6c0', a); }
   g.restore();
 }
 
@@ -1870,7 +1857,7 @@ function gancho(b, b0){
     for (let i = 0; i < 40; i++){ const a = i / 40 * TAU, r = eo(u) * (70 + rnd(i + f) * 20); for (let tr = 0; tr < 4; tr++){ const rr = r * (1 - tr * .07), x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr + u * u * 30; g.fillStyle = rgba(tr ? col : '#ffffff', (1 - u) * (1 - tr * .25)); g.beginPath(); g.arc(x, y, 1.5 - tr * .3, 0, TAU); g.fill(); } } }
   g.restore();
   if (k >= 20){ sorpresaAdianto(b, k - 20); return; }
-  logo(b, b0 + 15 - 2.2, W / 2, 104, .9);
+  logo(b, b0 + 15 - 2.2, W / 2, 98, .9);
   const ue = eo((k - 16.4) / .4); if (ue > 0){ const t2 = texto('Escolle a túa proba', 22, {fill: ['#ffffff', '#ffe9b0'], l1: 2.4, c1: '#14204a'}); g.globalAlpha = ue; pon(t2, W / 2 - t2.lw / 2, 176 + (1 - ue) * 10); g.globalAlpha = 1; }
   difusion(.25);
 }
@@ -2390,7 +2377,7 @@ function finLogo(b, b0){
   const gr = g.createRadialGradient(W / 2, H / 2, 10, W / 2, H / 2, W * .7); gr.addColorStop(0, '#2a3a8a'); gr.addColorStop(1, '#06061e'); g.fillStyle = gr; g.fillRect(-20, -20, W + 40, H + 40);
   for (let i = 0; i < 70; i++){ g.fillStyle = `rgba(255,255,255,${.3 + .5 * Math.abs(Math.sin(b * 2 + i))})`; g.fillRect(rnd(i) * W, rnd(i * 3) * H, .8, .8); }
   fogos(k + 1, 6, 9);
-  logo(b, b0 - 2.2, W / 2, 104, .9);
+  logo(b, b0 - 2.2, W / 2, 98, .9);
   const ue = eo((k - 2) / .5); if (ue > 0){ const t2 = texto('Grazas por xogar!', 22, {fill: ['#ffffff', '#ffe9b0'], l1: 2.4, c1: '#14204a'}); g.globalAlpha = ue; pon(t2, W / 2 - t2.lw / 2, 178 + (1 - ue) * 10); g.globalAlpha = 1; }
   difusion(.25);
 }
