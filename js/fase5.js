@@ -458,13 +458,7 @@ NP.xogos[5] = function(cont, api){
     /* a patrulla vai facendo eses detrás delas: os trastes só lle dan se está do lado da ventá de Patrucha (a marca do espello) */
     P.lx = .78 * Math.sin(S.t * .95) + .26 * Math.sin(S.t * 2.3 + 1);
     { const ok = P.gap < N.alcance && Math.abs(P.lx - .5) < N.mira; if (ok !== S.apunta){ S.apunta = ok; bLan.classList.toggle('agora', ok && S.trastes > 0); } }
-    /* Aurita, orgullosa, quere ensinar a lagosta pola ventá: se a saca de todo coa patrulla preto, párannas */
-    const L = S.lag;
-    if (!L.on && S.t >= L.prox){ L.on = true; L.k = 0; fala('aurita', ['Mirade que lagosta! Que a vexa todo Cambados!', 'Vou ensinarlla aos do coche de atrás!', 'Unha lagosta así non se ve todos os días!'][L.n++ % 3], 2.2, '', 3); aviso('Aurita está sacando a lagosta pola ventá! Toca a Aurita para que a garde', 'mal', 2.4); botons(); }
-    if (L.on){ L.k += dt / ({facil: 3.6, normal: 2.8, dificil: 2.1}[api.nivel] || 2.8);
-      if (L.k >= 1){ L.on = false; L.k = 0; L.prox = S.t + 13 + rnd(S.t) * 6; botons();
-        if (P.gap < 75){ fala('policia', '¡Esa langosta! ¡Alto ahora mismo!', 2); aviso('A patrulla viu a lagosta pola ventá e mandounas parar!', 'mal', 3); return rematar(false, 'lagosta'); }
-        P.gap -= 45; fala('policia', '¿Eso era una langosta?! ¡Acelera!', 1.8); aviso('A patrulla viu a lagosta e achégase!', 'mal', 2); } }
+    /* (retirado: Aurita xa non saca a lagosta pola ventá; a volta só vai de lanzarlle trastes á patrulla) */
     S.polT -= dt; if (S.polT <= 0 && P.gap < 120 && !(FALA.policia && FALA.policia._t > 0)){ S.polT = 3.5 + rnd(S.t) * 2.5;
       fala('policia', ['¡Alto a la policía!', '¡Deténganse, señoras!', '¡Párense ahí!', '¡Documentación, por favor!', '¡Alto! ¡Esa langosta es ilegal!', '¡Arrimen el coche a la derecha!', '¡Señora, que le estamos llamando!', '¡Alto en nombre de la ley!'][(S.t * 5 | 0) % 8], 2); }
     if (P.gap < 70 && !P.avisou){ P.avisou = true; aviso('A patrulla está preto! Toca «Lanzar!» para que Patrucha bote trastes pola ventá', 'mal', 2.6); }
@@ -787,6 +781,6 @@ NP.xogos[5] = function(cont, api){
   raf = requestAnimationFrame(loop);
   return {stop: limpar};
 };
-NP.xogos[5].axuda = '<b>Ida, ata a praza de Cambados:</b> toca «Moncha!» cando se despiste e «Berrar!» cando se poña vermello ao adiantarvos. Toca as cousas que voan para metelas no bolso e recolle os trastes do aro morado: serán a munición da volta.<br><b>Volta, a Orégano:</b> toca «Garda iso!» cando Aurita saque a lagosta e «Lanzar!» cando a patrulla estea enriba da marca verde do espello.<br><b>Teclado:</b> Z (Moncha), X (Aurita) e C (Patrucha).';
+NP.xogos[5].axuda = '<b>Ida, ata a praza de Cambados:</b> toca «Moncha!» cando se despiste e «Berrar!» cando se poña vermello ao adiantarvos. Toca as cousas que voan para metelas no bolso e recolle os trastes do aro morado: serán a munición da volta.<br><b>Volta, a Orégano:</b> a patrulla vai detrás. Toca «Lanzar!» cando estea enriba da marca verde do espello.<br><b>Teclado:</b> Z (Moncha), X (Aurita) e C (Patrucha).';
 NP.xogos[5].niveis = {facil: 'Moncha aguanta bastante, cinco cousas no bolso e a patrulla vai amodo', normal: 'Sete cousas no bolso, máis tolos na estrada e a patrulla máis rápida', dificil: 'Nove cousas, Moncha despístase axiña e a patrulla vai que voa'};
 }
