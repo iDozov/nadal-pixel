@@ -272,10 +272,29 @@ function debuxar(cv, t){
       if (escabelo) escabelo();
       if (!sube){ const k = NPR.kw(id); g.fillStyle = 'rgba(40,60,30,.32)'; g.beginPath(); g.ellipse(x + 17, yb, 9 * k + 2, 2.5, 0, 0, 7); g.fill(); }
       NPR.pinta(g, sp, id, x + 17, yb + 1 - sube);
+      if (id === NPE.coroa) coroa(g, sp, id, x + 17, yb + 1 - sube, t);
     }});
   });
   /* os de atrás primeiro: quen está diante tápaos, nunca ao revés */
   capas.sort((a, b) => a.yb - b.yb).forEach(c => c.f());
+}
+/* ovo de Pascua: quen ten a mellor marca da familia en «Batería infinita» (fase 7) leva unha coroa dourada */
+const topoCache = {};
+function topo(sp, id){   /* primeira fila con píxeles do sprite (o alto do pelo), en fracción da altura */
+  if (topoCache[id] != null) return topoCache[id];
+  let f = .04; try { const c = sp.getContext ? sp : null; if (c){ const d = c.getContext('2d').getImageData(0, 0, sp.width, sp.height).data;
+    fila: for (let y = 0; y < sp.height; y++) for (let x = 0; x < sp.width; x++) if (d[(y * sp.width + x) * 4 + 3] > 40){ f = y / sp.height; break fila; } } } catch (e){}
+  return (topoCache[id] = f);
+}
+const CORO = ['.......o.......', '......oso......', '..o...oyo...o..', '.oso..oyo..oso.', '.oyo.oyyyo.oyo.', '.oyyoyyyyyoyyo.', '.oyyyyyryyyyyo.', '.oysyyryryysyo.', '.oyyyyyryyyyyo.', '.oaaaaaaaaaaao.', '..ooooooooooo..'];
+function coroa(g, sp, id, xc, yp, t){
+  const h = Math.round(sp.height * NPR.kh(id)), cab = yp - h + Math.round(topo(sp, id) * h);
+  const bob = t && ((t * 2.2 | 0) % 2) ? 1 : 0, x0 = Math.round(xc - 7.5), y0 = cab - 7 - bob;
+  const C = {o: '#5a3408', a: '#c8901e', y: '#ffd23a', s: '#fff6b0', r: '#e8344a'};
+  CORO.forEach((fl, j) => { for (let i = 0; i < fl.length; i++){ const c = C[fl[i]]; if (c){ g.fillStyle = c; g.fillRect(x0 + i, y0 + j, 1, 1); } } });
+  g.fillStyle = 'rgba(255,240,160,.9)';   /* escintila que xira arredor da coroa */
+  if (t){ const k = (t * 1.6) % 3; const sx = x0 + (k < 1 ? 0 : k < 2 ? 15 : 7), sy = y0 + (k < 1 ? 1 : k < 2 ? 2 : -2);
+    if ((t * 6 | 0) % 3){ g.fillRect(sx, sy - 1, 1, 3); g.fillRect(sx - 1, sy, 3, 1); } }
 }
 let ro = null, raf = 0;
 /* recolocación: de cando en vez alguén cambia de sitio; Leo e Atenea volven xunto a Iris, e Sofía xunto a Isa */

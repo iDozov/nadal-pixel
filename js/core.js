@@ -54,7 +54,7 @@ const LS = {
   get(k, d){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e){ return d; } },
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
 };
-const st = { nivel: LS.get('np-nivel', 'normal'), xogador: LS.get('np-xogador', null), local: LS.get('np-local', {}), marcador: {}, db: null, dbEstado: 'cargando', vista: '', xogo: null };
+const st = { nivel: LS.get('np-nivel', 'normal'), xogador: LS.get('np-xogador', null), local: LS.get('np-local', {}), marcador: {}, biLocal: LS.get('np-bi', {}), db: null, dbEstado: 'cargando', vista: '', xogo: null };
 if (st.xogador && !byId[st.xogador]?.xoga) st.xogador = null;
 
 const cara = id => `<img class="px cara" src="${NPR.url(id, 'cara')}" alt="">`;
@@ -65,8 +65,22 @@ function fasesDe(id){
   const r = {};
   const loc = st.local[id] || {}; for (const k in loc) r[k] = loc[k];
   const rem = st.marcador[id]?.fases || {};
-  for (const k in rem) if (!r[k] || rem[k].p > r[k].p) r[k] = rem[k];
+  for (const k in rem) if (rem[k] && rem[k].p != null && (!r[k] || rem[k].p > r[k].p)) r[k] = rem[k];
   return r;
+}
+/* ---------- Ovo de Pascua: coroa de «Batería infinita» (fase 7) ----------
+   A mellor marca de cada xogador gárdase no marcador familiar dentro de fases.f7.bi (as regras de Firestore só deixan as claves f1…f12),
+   cos puntos xa multiplicados polo nivel (Fácil ×1, Normal ×1,5, Difícil ×2). Quen ten a maior leva a coroa na portada. */
+function biDe(id){ const a = (st.biLocal || {})[id], b = st.marcador[id]?.fases?.f7?.bi; return !a ? (b || null) : !b ? a : (b.p > a.p ? b : a); }
+function coroaBI(){ let m = null; for (const x of XOGADORES){ const r = biDe(x.id); if (r && r.p > 0 && (!m || r.p > m.r.p || (r.p === m.r.p && (r.t || 0) < (m.r.t || 0)))) m = {id: x.id, r}; } return m; }
+async function gardarBI(puntos, nivel){
+  const id = st.xogador; if (!id || !(puntos > 0)) return null;
+  const rex = {p: puntos, n: nivel, t: Date.now()}, antes = biDe(id), lider0 = coroaBI();
+  if (antes && antes.p >= puntos) return {nova: false, mellor: antes.p, coroa: lider0 && lider0.id === id};
+  st.biLocal = Object.assign({}, st.biLocal, {[id]: rex}); LS.set('np-bi', st.biLocal);
+  if (st.db){ const cur = st.marcador[id]?.fases || {};
+    try { await st.db.doc('marcador/' + id).set({fases: Object.assign({}, cur, {f7: Object.assign({}, cur.f7, {bi: rex})})}); } catch (e){} }
+  const l = coroaBI(); return {nova: true, mellor: puntos, coroa: l && l.id === id, nova_coroa: l && l.id === id && (!lider0 || lider0.id !== id)};
 }
 /* ---------- Sorpresa final: cada personaxe supera a súa fase en normal ou difícil; as de Atenea, Aurita e Leo (que non xogan) valen con calquera da familia ---------- */
 const ok12 = r => !!(r && (r.nm || r.n === 'normal' || r.n === 'dificil'));
@@ -104,7 +118,7 @@ async function gardar(n, puntos, nivel){
   if (cur[k] && cur[k].p >= puntos){
     if (nm && !ok12(cur[k])){ try { await st.db.doc('marcador/' + id).set({fases: Object.assign({}, cur, {[k]: Object.assign({}, cur[k], {nm: true})})}); } catch (e){} }
     return 'sen-mellora'; }
-  const fases = Object.assign({}, cur, {[k]: {p: puntos, t: Date.now(), n: nivel, nm}});
+  const fases = Object.assign({}, cur, {[k]: Object.assign({}, cur[k], {p: puntos, t: Date.now(), n: nivel, nm})});
   try { await st.db.doc('marcador/' + id).set({fases}); return 'gardado'; }
   catch(e){ return e?.code === 'invalid_argument' ? 'sen-permiso' : 'erro'; }
 }
@@ -223,6 +237,7 @@ function verInicio(){
   if ($('.intro-bt')) $('.intro-bt').onclick = () => NPI.prearmar();
   /* a primeira vez que se abre o xogo vese a intro */
   if (window.NPI && !LS.get('np-intro-vista', false)){ LS.set('np-intro-vista', true); setTimeout(() => { if (st.vista === 'inicio') location.hash = 'intro'; }, 600); }
+  NPE.coroa = (coroaBI() || {}).id || null;
   NPE.montar($('#escena'));
   saudos();
 }
@@ -368,6 +383,11 @@ function arranca(n, el){
       st.xogo = null;
       if (res.ok && NP.final && !st.sinFinal){ try { await NP.final(el, n, res); } catch (e){ console.error(e); } }
       let msg = '';
+      if (res.bi != null && n === 7){
+        const pts = Math.round(res.bi * nivel.mult), r = await gardarBI(pts, nivel.id);
+        if (r){ res.detalle = (res.detalle || []).concat([`Marca da familia (Nivel ${nivel.nome}, × ${String(nivel.mult).replace('.', ',')}): ${pts}`, r.nova_coroa ? '👑 Tes a mellor marca da familia: levas a coroa na portada!' : r.coroa ? '👑 Segues coa coroa da portada!' : r.nova ? 'Nova mellor marca túa!' : `A túa mellor marca: ${r.mellor}`]); }
+        else if (!st.xogador) res.detalle = (res.detalle || []).concat(['Elixe quen xoga na portada para optar á coroa 👑']);
+      }
       if (res.ok){
         res.base = res.puntos; res.puntos = Math.round(res.puntos * nivel.mult);
         res.detalle = [`Nivel ${nivel.nome}: ${res.base} × ${String(nivel.mult).replace('.', ',')}`].concat(res.detalle || []);
