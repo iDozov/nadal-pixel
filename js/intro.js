@@ -1573,7 +1573,7 @@ function accAlfonso(b, k){
     if (k > 1.3){ const v = eo((k - 1.3) / .35); puno(lerp(470, kx + 26, v), lerp(300, ky + 22, v), -.5, 2.2, NPR.T.alfonso.skin); }
     return; }
   interior('#fbe8c8', '#e8a878', tt); reloxo(420, 58, 22, 8, 30);
-  { const ent = eo((k - 2) / .6); if (ent > 0) pb(bustoA('bisavo', {vento: .1, ...xp(k, [[0, 'sorpresa'], [3, 'risa']]), mira: 1, contraluz: '#fff4d8'}, tt), lerp(-60, 66, ent), 146, 1, .05); }
+  { const ent = eo((k - 2) / .6); if (ent > 0) pbCorpo(bustoA('bisavo', {vento: .1, ...xp(k, [[0, 'sorpresa'], [3, 'risa']]), mira: 1, contraluz: '#fff4d8'}, tt), lerp(-60, 66, ent), 146, 1, H + 10); }
   pb(bustoA('alfonso', {vento: .25, ...xp(k, [[0, 'sorpresa'], [1.2, 'decidida'], [3.4, 'alegre']]), brillo: (k - 2.4) * 2.5, contraluz: '#fff4d8'}, tt), 226, 130, 1.6);
   pb(bustoA('leo', {expr: 'risa', mira: -1, vento: .2}, tt), 372, 220 + Math.sin(tt * 9) * 3, 1.05, .14);
   pb(bustoA('atenea', {expr: 'alegre', mira: 1}, tt), 142, 218, .95, -.1);
@@ -1593,8 +1593,8 @@ function accAurita(b, k){
     g.fillStyle = '#c8ccd8'; g.fillRect(dx + dw * .8, 186, 18 * Math.max(.2, Math.cos(ab)), 4);
     if (k > .9) radiais(250, 180, 30, b, 'rgba(255,255,255,.6)', 90);
     return; }
-  pb(bustoA('moncha', {vento: .2, ...xp(k, [[0, 'sorpresa'], [2.6, 'risa']]), mira: 1, contraluz: '#fff4d8'}, tt), 96, 168 + Math.sin(tt * 3) * 2, 1.05, -.08);
-  pb(bustoA('patrucha', {vento: .2, ...xp(k, [[0, 'panico'], [2.2, 'alegre']]), mira: -.6, contraluz: '#fff4d8'}, tt), 446, 168 + Math.sin(tt * 3 + 1) * 2, 1, .1);
+  pbCorpo(bustoA('moncha', {vento: .2, ...xp(k, [[0, 'sorpresa'], [2.6, 'risa']]), mira: 1, contraluz: '#fff4d8'}, tt), 96, 168 + Math.sin(tt * 3) * 2, 1.05, H + 10);
+  pbCorpo(bustoA('patrucha', {vento: .2, ...xp(k, [[0, 'panico'], [2.2, 'alegre']]), mira: -.6, contraluz: '#fff4d8'}, tt), 446, 168 + Math.sin(tt * 3 + 1) * 2, 1, H + 10);
   pb(bustoA('aurita', {vento: .3, ...xp(k, [[0, 'decidida'], [3.2, 'risa']]), brillo: null, contraluz: '#fff4d8'}, tt), 230, 130, 1.6);
   /* bastón coma unha espada */
   g.lineCap = 'round'; g.strokeStyle = '#3a1218'; g.lineWidth = 10; g.beginPath(); g.moveTo(300, 290); g.lineTo(460, 20); g.stroke(); g.strokeStyle = '#7a2a34'; g.lineWidth = 7; g.stroke();
@@ -1727,8 +1727,8 @@ function accAdri(b, k){
   /* luz das farolas que cruza as caras */
   const lz = (tt * 1.1) % 1;
   const exA = xp(k, [[0, 'decidida'], [1.8, 'sorpresa'], [3.2, 'alegre']]), exV = xp(k, [[0, 'decidida', 1], [1.8, 'picara'], [3.2, 'risa']]);
-  pb(bustoA('adrian', {...exA, mira: k < 1.8 ? 1 : .6, sombras: lz, contraluz: '#ffb070'}, tt), 150, 140, 1.22, -.04);
-  pb(bustoA('veronica', {...exV, mira: k < 1.8 ? -.4 : -1, sombras: lz + .3, contraluz: '#ffb070'}, tt), 334, 140, 1.22, .03);
+  pbCorpo(bustoA('adrian', {...exA, mira: k < 1.8 ? 1 : .6, sombras: lz, contraluz: '#ffb070'}, tt), 150, 140, 1.22, H + 10);
+  pbCorpo(bustoA('veronica', {...exV, mira: k < 1.8 ? -.4 : -1, sombras: lz + .3, contraluz: '#ffb070'}, tt), 334, 140, 1.22, H + 10);
   /* cintos de seguridade */
   for (const [x0, x1, y0] of [[96, 196, 178], [384, 292, 178]]){ g.strokeStyle = '#2a2a30'; g.lineWidth = 9; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, 290); g.stroke(); g.strokeStyle = 'rgba(255,255,255,.12)'; g.lineWidth = 2; g.beginPath(); g.moveTo(x0 + 2, y0); g.lineTo(x1 + 2, 290); g.stroke(); }
   /* brazos de Verónica ata o volante */
@@ -1781,8 +1781,9 @@ function accAurea(b, k){
     radiais(240, 150, 30, b, 'rgba(255,230,180,.5)', 80);
     return; }
   reloxo(424, 50, 20, 20, 20);
-  pb(bustoA('aurea', {avental: true, vento: .5, ...xp(k, [[0, 'decidida'], [3.3, 'picara']]), brillo: (k - 2.4) * 2.5, contraluz: '#ffb060'}, tt), 240, 132, 1.6);
-  cociña(3, 36);
+  const ti = eio((k - 2) / .7);   /* a cámara baixa: a encimeira descende e Áurea entra no plano, sen corte */
+  pb(bustoA('aurea', {avental: true, vento: .5, ...xp(k, [[0, 'decidida'], [3.3, 'picara']]), brillo: (k - 2.4) * 2.5, contraluz: '#ffb060'}, tt), 240, 132 + (1 - ti) * 150, 1.6);
+  cociña(3 + (1 - ti) * 4, 36 * ti);
   for (let i = 0; i < 16; i++){ const u = (tt * .7 + rnd(i)) % 1; g.fillStyle = `rgba(255,${200 + rnd(i) * 55 | 0},120,${1 - u})`; g.fillRect(rnd(i * 3) * W, 210 - u * 200, 1.6, 1.6); }
   difusion(.25);
 }
@@ -1874,9 +1875,10 @@ function correATrivi(k, tt){
     g.save(); g.translate(x, H + 30); g.rotate(rot); g.translate(-x, -H - 30);
     pbCorpo(img, x, y, sc, H + 10);
     const top = topDe(id), Sk = T.skin || '#f0c4a0', sh = 41 * sc, shy = y + 58 * sc;
-    if (festa){ const w = Math.sin(tt * 9 + fs) * .3; brazo(x - sh, shy - 6 * sc, -.45 - w * .4, .2, 30, sc, top, Sk, -w, true); brazo(x + sh, shy - 6 * sc, .45 + w * .4, -.2, 30, sc, top, Sk, w, false); }
-    else { /* brazos de carreira: oscilan en contrafase, co cóbado dobrado */
-      const sw = paso * vel; brazo(x - sh, shy, -(PI - .32) + sw * .12, 2.05 + sw * .5, 23, sc, top, Sk, -.2, true); brazo(x + sh, shy, PI - .32 + sw * .12, -2.05 + sw * .5, 23, sc, top, Sk, .2, false); }
+    { /* os brazos pasan aos poucos da carreira (dobrados, en contrafase) á celebración (arriba, saudando) */
+      const f = eio(clamp((chega - .1) / .5)), w = Math.sin(tt * 9 + fs) * .3 * f, sw = paso * vel * (1 - f);
+      const aL = lerp(-(PI - .32) + sw * .12, -.45 - w * .4, f), cL = lerp(2.05 + sw * .5, .2, f), aR = lerp(PI - .32 + sw * .12, .45 + w * .4, f), cR = lerp(-2.05 + sw * .5, -.2, f);
+      brazo(x - sh, shy - 6 * sc * f, aL, cL, lerp(23, 30, f), sc, top, Sk, lerp(-.2, -w, f), true); brazo(x + sh, shy - 6 * sc * f, aR, cR, lerp(23, 30, f), sc, top, Sk, lerp(.2, w, f), false); }
     if (atras){ g.fillStyle = 'rgba(40,30,80,.08)'; g.fillRect(x - 60 * sc, y - 80 * sc, 120 * sc, H); }
     g.restore();
     /* po que levantan ao correr */
@@ -1947,29 +1949,41 @@ function gancho(b, b0){
 const CARTELA = 7;   /* 7 tempos = 2,8 s: entrada en 0,6 s e 2,2 s quieta para ler */
 const FAMI = [
   {id: 'veronica', A: 5.5, acc: (b, k) => k < 3.5 ? esc5(30 + k) : dentroCoche(30 + k, 33.5), nome: 'VERÓNICA', sub: 'O longo camiño ao traballo', num: 1, c1: '#f07a4a', c2: '#ffd35a', c3: '#7a1e10', reloxo: [8, 0], fx: [[2, .9, .3], [3.5, .8, .2]], imp: [[2, 3]], son: 'radar'},
-  {id: 'alfonso', acc: accAlfonso, nome: 'ALFONSO', sub: 'Sairemos da casa?', num: 2, c1: '#3aa878', c2: '#d8f4e0', c3: '#0e4a2e', reloxo: [8, 30], fx: [[1.65, .8, .2]], imp: [[1.65, 3]]},
-  {id: 'aurita', acc: accAurita, nome: 'AURITA', sub: 'Tres na carretera', num: 5, reloxo: [11, 30], c1: '#c8306a', c2: '#ffd0e0', c3: '#5a0a2a', fx: [[1.6, .8, .2]], imp: [[.9, 2]]},
-  {id: 'guillermo', acc: accGuillermo, nome: 'GUILLERMO', sub: 'Reparto a tempo', num: 4, reloxo: [5, 30], c1: '#3a6ad8', c2: '#d8e6ff', c3: '#0e2a6a', fx: [[1.8, .8, .2]], imp: [[1.15, 5]]},
-  {id: 'atenea', acc: accAtenea, nome: 'ATENEA', sub: 'A pequena evasión', num: 3, c1: '#e86aa8', c2: '#fff0f8', c3: '#6a1040', reloxo: [4, 0], fx: [[2, 1, .3]], imp: [[2, 3]]},
-  {id: 'iris', acc: accIris, nome: 'IRIS', sub: 'O WhatsApp do Nadal', num: 7, reloxo: [5, 45], c1: '#4ab0e0', c2: '#e8f8ff', c3: '#0a3a5a', fx: [[2, .8, .2]], imp: [[2, 2]]},
-  {id: 'sofia', acc: accSofia, nome: 'SOFÍA', sub: 'Queda sitio na maleta?', num: 6, reloxo: [6, 45], c1: '#9a6ad8', c2: '#f0e4ff', c3: '#3a1a6a', fx: [[2, .8, .2]], imp: [[2, 3]]},
+  {id: 'alfonso', corte: 1.8, acc: accAlfonso, nome: 'ALFONSO', sub: 'Sairemos da casa?', num: 2, c1: '#3aa878', c2: '#d8f4e0', c3: '#0e4a2e', reloxo: [8, 30], fx: [[1.8, .45, .2]], imp: [[1.65, 3]]},
+  {id: 'aurita', corte: 1.6, acc: accAurita, nome: 'AURITA', sub: 'Tres na carretera', num: 5, reloxo: [11, 30], c1: '#c8306a', c2: '#ffd0e0', c3: '#5a0a2a', fx: [[1.6, .45, .2]], imp: [[.9, 2]]},
+  {id: 'guillermo', corte: 1.8, acc: accGuillermo, nome: 'GUILLERMO', sub: 'Reparto a tempo', num: 4, reloxo: [5, 30], c1: '#3a6ad8', c2: '#d8e6ff', c3: '#0e2a6a', fx: [[1.8, .45, .2]], imp: [[1.15, 5]]},
+  {id: 'atenea', corte: 2, acc: accAtenea, nome: 'ATENEA', sub: 'A pequena evasión', num: 3, c1: '#e86aa8', c2: '#fff0f8', c3: '#6a1040', reloxo: [4, 0], fx: [[2, .45, .3]], imp: [[2, 3]]},
+  {id: 'iris', corte: 2, acc: accIris, nome: 'IRIS', sub: 'O WhatsApp do Nadal', num: 7, reloxo: [5, 45], c1: '#4ab0e0', c2: '#e8f8ff', c3: '#0a3a5a', fx: [[2, .45, .2]], imp: [[2, 2]]},
+  {id: 'sofia', corte: 2, acc: accSofia, nome: 'SOFÍA', sub: 'Queda sitio na maleta?', num: 6, reloxo: [6, 45], c1: '#9a6ad8', c2: '#f0e4ff', c3: '#3a1a6a', fx: [[2, .45, .2]], imp: [[2, 3]]},
   {id: 'isa', A: 6, acc: (b, k) => esc6(38 + k), nome: 'ISA', sub: 'With the music, with the lights!', num: 8, reloxo: [7, 0], c1: '#2a3a8a', c2: '#c8c46a', c3: '#1a2a6a', fx: [[2.6, .8, .2], [4, 1, .3], [5.2, .7, .25]], imp: [[4, 5], [5.6, 3]], son: 'ninja'},
-  {id: 'isidro', acc: accIsidro, nome: 'ISIDRO', sub: 'Ao lado da columna', num: 9, reloxo: [8, 0], c1: '#3a3a52', c2: '#ffe27a', c3: '#14141e', fx: [[2, .8, .2]], imp: [[1.3, 2]]},
+  {id: 'isidro', corte: 2, acc: accIsidro, nome: 'ISIDRO', sub: 'Ao lado da columna', num: 9, reloxo: [8, 0], c1: '#3a3a52', c2: '#ffe27a', c3: '#14141e', fx: [[2, .45, .2]], imp: [[1.3, 2]]},
   {id: 'adrian', acc: accAdri, nome: 'ADRIÁN', sub: 'Manda quen conduce', num: 10, c1: '#2a52c8', c2: '#ffb070', c3: '#0a1a5a', reloxo: [8, 15], fx: [[2, .8, .2]], imp: [[2, 2]]},
-  {id: 'aurea', acc: accAurea, nome: 'ÁUREA', sub: 'Este ano, un picoteo', num: 11, c1: '#e8702a', c2: '#ffe0a0', c3: '#6a2a08', reloxo: [8, 20], avental: true, fx: [[2, 1, .3]], imp: [[2, 4]]},
+  {id: 'aurea', acc: accAurea, nome: 'ÁUREA', sub: 'Este ano, un picoteo', num: 11, c1: '#e8702a', c2: '#ffe0a0', c3: '#6a2a08', reloxo: [8, 20], avental: true, fx: [[2, .35, .25]], imp: [[2, 4]]},
   {id: 'leo', acc: (b, k) => accLeo(b, k), nome: 'LEO', sub: 'Atopareite!', num: 12, reloxo: [9, 30], c1: '#d8402e', c2: '#ffd23a', c3: '#5a1008', fx: [[0, .6, .2]], imp: []}];
 const SEG = [], IMPACTOS = [[8, 7], [20.6, 3], [33, 2], [36.5, 4], [48 - .01, 0]], FLASHES = [[8, 1, .4], [12, .9, .18], [13, .8, .2], [14, .6, .2], [20.6, .8, .3], [31, .7, .3], [33, .5, .25], [36.5, .9, .3]];
 let FIN = 0, B_CARR = 0, B_GAN = 0;
+/* cambio de plano suave dentro dunha escena: o plano anterior (conxelado no último instante) fúndese co novo e aféstase un pouco,
+   así a cámara non dá un salto cando os dous planos comparten fondo */
+let lzF = null;
+function fundido(P, b, s0){
+  const k = b - s0, D = .45, u = (k - P.corte) / D;
+  P.acc(b, k); if (u <= 0 || u >= 1) return;
+  if (!lzF) lzF = lenzo(W * S, H * S);
+  const gm = g, cvm = cv, x = lzF.getContext('2d'); g = x; cv = lzF; g.setTransform(S, 0, 0, S, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+  try { P.acc(s0 + P.corte - .001, P.corte - .001); } finally { g = gm; cv = cvm; }
+  const e = eio(u), z = 1 + e * .08;
+  g.save(); g.globalAlpha = 1 - e; g.translate(W / 2, H / 2); g.scale(z, z); g.translate(-W / 2, -H / 2); g.drawImage(lzF, 0, 0, W, H); g.restore();
+}
 { const add = (b0, b1, f) => SEG.push({b0, b1, f});
   add(0, 8.25, esc1); add(8.25, 12, esc2); add(12, 14, esc3a); add(14, 31, esc3b); add(31, 48, esc4);
   for (let i = 0; i < 11; i++) IMPACTOS.push([37.1 + .55 * 0 + i * .09 + .24, 1.6]);
   let s = 48;
   for (const P of FAMI){ const A = P.A || 4.5, s0 = s, c0 = s + A; P.b0 = s0; P.bc = c0;
-    add(s0, c0, b => P.acc(b, b - s0)); add(c0, c0 + CARTELA, b => tarxeta(b, c0, P));
+    add(s0, c0, b => P.corte ? fundido(P, b, s0) : P.acc(b, b - s0)); add(c0, c0 + CARTELA, b => tarxeta(b, c0, P));
     FLASHES.push([s0, .7, .22], [c0, 1, .25]); IMPACTOS.push([c0, 4]);
     (P.fx || []).forEach(([k, a, d]) => FLASHES.push([s0 + k, a, d])); (P.imp || []).forEach(([k, a]) => IMPACTOS.push([s0 + k, a]));
     s = c0 + CARTELA; }
-  B_CARR = s; add(s, s + 25, b => carreira(b, B_CARR)); FLASHES.push([s, .8, .25], [s + 6, .6, .2], [s + 12, .6, .2], [s + 18, 1, .3]); IMPACTOS.push([s + 18, 4]);
+  B_CARR = s; add(s, s + 25, b => carreira(b, B_CARR)); FLASHES.push([s + 3, .45, .2], [s + 9, .45, .2], [s, .8, .25], [s + 6, .6, .2], [s + 12, .6, .2], [s + 18, 1, .3]); IMPACTOS.push([s + 18, 4]);
   B_GAN = s + 25; add(B_GAN, B_GAN + 25, b => gancho(b, B_GAN)); FLASHES.push([B_GAN + 20, .6, .3], [B_GAN + 22.4, .8, .3]); IMPACTOS.push([B_GAN + 22.4, 3]); FLASHES.push([B_GAN, .3, .4], [B_GAN + 9, 1, .4], [B_GAN + 15, 1, .6]); IMPACTOS.push([B_GAN + 9, 5], [B_GAN + 9.7, 3], [B_GAN + 15, 5]);
   FIN = B_GAN + 25; }
 
@@ -2549,8 +2563,10 @@ function debuxa(b){
   g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
   let sx = 0, sy = 0; const fr = Math.floor(b * BT * 30);
   const Gu = GU();
-  for (const [b0, a] of Gu.IMPACTOS){ if (b < b0 || b > b0 + 1) continue; const v = a * Math.exp(-(b - b0) * 7); sx += (rnd(fr * 1.3 + b0) - .5) * 2 * v; sy += (rnd(fr * 2.7 + b0) - .5) * 2 * v; }
-  g.save(); g.translate(sx, sy); if (sx || sy) g.scale(1.02, 1.02);
+  let vt = 0; for (const [b0, a] of Gu.IMPACTOS){ if (b < b0 || b > b0 + 1) continue; const v = a * Math.exp(-(b - b0) * 7); vt += v; sx += (rnd(fr * 1.3 + b0) - .5) * 2 * v; sy += (rnd(fr * 2.7 + b0) - .5) * 2 * v; }
+  /* o tremor amplía o plano só o xusto para non deixar bordos negros, e esa ampliación desaparece pouco a pouco co tremor (sen saltos) */
+  const zt = 1 + Math.min(.035, vt / 220);
+  g.save(); g.translate(W / 2 + sx, H / 2 + sy); g.scale(zt, zt); g.translate(-W / 2, -H / 2);
   const sg = Gu.SEG.find(s => b < s.b1) || Gu.SEG[Gu.SEG.length - 1]; sg.f(b);
   g.restore();
   g.setTransform(S, 0, 0, S, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
