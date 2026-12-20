@@ -521,7 +521,8 @@ body.xogando .final-esc{height:100%;min-height:0;flex:1}
 .conta-fs b{font:800 96px/1 'Baloo 2',system-ui,sans-serif;color:#ffd23a;text-shadow:0 4px 0 #a8401a,0 0 24px rgba(255,210,58,.6);animation:conta-fs .9s ease-out infinite}
 @keyframes conta-fs{from{transform:scale(1.35);opacity:.3}30%{transform:scale(1);opacity:1}}
 /* introdución animada */
-.intro-ov{position:fixed;inset:0;z-index:100;background:#000;display:flex;align-items:center;justify-content:center}
+.intro-ov{position:fixed;inset:0;z-index:100;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.intro-ov canvas{flex:none}
 .intro-ov canvas{display:block;image-rendering:auto}
 .intro-xira{display:none;position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(0,0,0,.6);color:#fff;border:2px solid rgba(255,255,255,.5);border-radius:999px;padding:6px 16px;font:700 14px 'Atkinson Hyperlegible',system-ui,sans-serif;white-space:nowrap;pointer-events:none;animation:xira-fora 1s 6s forwards}
 .intro-xira span{display:inline-block;margin-right:4px;animation:xira-rota 1.6s ease-in-out infinite}
@@ -539,29 +540,29 @@ body.xogando .final-esc{height:100%;min-height:0;flex:1}
 </head>
 <body>
 <div id="app"></div>
-<script src="js/personaxes.js"></script>
-<script src="js/animacions.js"></script>
-<script src="js/fondos.js"></script>
-<script src="js/escena.js"></script>
-<script src="js/firebase.js"></script>
-<script src="js/core.js"></script>
-<script src="js/fase1.js"></script>
-<script src="js/fase2.js"></script>
-<script src="js/fase3.js"></script>
-<script src="js/fase2_2d.js"></script>
-<script src="js/fase3_2d.js"></script>
-<script src="js/fase4.js"></script>
-<script src="js/fase5.js"></script>
-<script src="js/fase6.js"></script>
-<script src="js/fase7.js"></script>
-<script src="js/fase8.js"></script>
-<script src="js/fase9.js"></script>
-<script src="js/fase10.js"></script>
-<script src="js/fase11.js"></script>
-<script src="js/fase12.js"></script>
-<script src="js/finais.js"></script>
-<script src="js/busto3d.js"></script>
-<script src="js/intro.js"></script>
+<script src="js/personaxes.js?v=20261220b"></script>
+<script src="js/animacions.js?v=20261220b"></script>
+<script src="js/fondos.js?v=20261220b"></script>
+<script src="js/escena.js?v=20261220b"></script>
+<script src="js/firebase.js?v=20261220b"></script>
+<script src="js/core.js?v=20261220b"></script>
+<script src="js/fase1.js?v=20261220b"></script>
+<script src="js/fase2.js?v=20261220b"></script>
+<script src="js/fase3.js?v=20261220b"></script>
+<script src="js/fase2_2d.js?v=20261220b"></script>
+<script src="js/fase3_2d.js?v=20261220b"></script>
+<script src="js/fase4.js?v=20261220b"></script>
+<script src="js/fase5.js?v=20261220b"></script>
+<script src="js/fase6.js?v=20261220b"></script>
+<script src="js/fase7.js?v=20261220b"></script>
+<script src="js/fase8.js?v=20261220b"></script>
+<script src="js/fase9.js?v=20261220b"></script>
+<script src="js/fase10.js?v=20261220b"></script>
+<script src="js/fase11.js?v=20261220b"></script>
+<script src="js/fase12.js?v=20261220b"></script>
+<script src="js/finais.js?v=20261220b"></script>
+<script src="js/busto3d.js?v=20261220b"></script>
+<script src="js/intro.js?v=20261220b"></script>
 <script>{ NP.iniciar(); }</script>
 </body>
 </html>

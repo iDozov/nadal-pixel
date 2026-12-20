@@ -9,6 +9,7 @@ const lerp = (a, b, t) => a + (b - a) * t;
 
 /* axustes do modelado 3D tirados de fotos de referencia (non tocan os datos do xogo) */
 const AXUSTES = {
+  bisavo: {hair: '#cfcbc4', lado: '#dedad4'},
   isidro: {hair: '#3a2a20', lentes: {c: '#1c1c1e', f: 'rect', r: 7, g: 3.4}, xersei: ['#b27a8c', '#c99aa6', '#7f94b8', '#93bcb0', '#a85a6c', '#c7b39a', '#8a6a9a'],
     top: '#b28a98', colo: 'punto', pendentes: 'colgantes', brinco: '#d8d8dc', barbaPerilla: true},
 };
