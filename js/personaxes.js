@@ -1,9 +1,12 @@
 /* Nadal Pixel — sprites da familia en estilo 32 bits (32x48 + contorno de cor) */
 window.NPR = {};
 {
-const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
-const toHex = a => '#' + a.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
-const mix = (a, b, t) => { const A = hex(a), B = hex(b); return toHex(A.map((v, i) => v + (B[i] - v) * t)); };
+/* cores memorizadas: os sprites chaman a estas funcións por cada subpíxel */
+const HEXM = new Map(), MIXM = new Map(), H2 = [];
+for (let v = 0; v < 256; v++) H2.push(v.toString(16).padStart(2, '0'));
+const hex = h => { let r = HEXM.get(h); if (!r){ r = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); HEXM.set(h, r); } return r; };
+const toHex = a => '#' + H2[Math.max(0, Math.min(255, Math.round(a[0])))] + H2[Math.max(0, Math.min(255, Math.round(a[1])))] + H2[Math.max(0, Math.min(255, Math.round(a[2])))];
+const mix = (a, b, t) => { const k = a + b + t; let r = MIXM.get(k); if (r === undefined){ const A = hex(a), B = hex(b); r = toHex([A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, A[2] + (B[2] - A[2]) * t]); MIXM.set(k, r); } return r; };
 const esc = (c, t = .2) => mix(c, '#1a0f0c', t), cla = (c, t = .22) => mix(c, '#fff8e8', t);
 const LIN = '#4a2c20';
 
@@ -372,22 +375,25 @@ function corpo(g, t, paso, expr, fr = 0, pose){
 /* mechas: escurece en liñas finas os píxeles de pelo que seguen a dirección do peiteado */
 function mechas(g, t, y0){
   const H = t.hair, tn = c => [cla(c, .3), cla(c, .17), cla(c, .07), c, esc(c, .12), esc(c, .22), esc(c, .32)];
-  const tons = new Set([...tn(H), esc(H, .08), ...tn(esc(H, .08))].map(c => c.toLowerCase()));
-  const Hd = esc(H, .28), tonsD = new Set(tn(Hd).map(c => c.toLowerCase()));
+  const num = c => { const v = hex(c.toLowerCase()); return (v[0] << 16) | (v[1] << 8) | v[2]; };
+  const tons = new Set([...tn(H), esc(H, .08), ...tn(esc(H, .08))].map(num));
+  const Hd = esc(H, .28), tonsD = new Set(tn(Hd).map(num));
   const K = HD, W = 34 * K, HH = 50 * K;
   const d = g.getImageData(0, 0, W, HH), a = d.data, hx = i => toHex([a[i], a[i + 1], a[i + 2]]);
   const rizo = t.pelo === 'rizo' || t.pelo === 'rizosNeno', cy = y0 + 3;
   const pon = (i, c) => { const v = hex(c); a[i] = v[0]; a[i + 1] = v[1]; a[i + 2] = v[2]; };
   for (let Y = 0; Y < HH; Y++) for (let X = 0; X < W; X++){
     const i = (Y * W + X) * 4; if (a[i + 3] < 200) continue;
+    const n = (a[i] << 16) | (a[i + 1] << 8) | a[i + 2], eT = tons.has(n);
+    if (!eT && !tonsD.has(n)) continue;
     const c = hx(i); const x = X / K - 1, y = Y / K - 1;
-    if (tons.has(c)){
+    if (eT){
       if (rizo){ const cx = Math.floor(x * 1.5), cyy = Math.floor(y * 1.5), r = ((cx * 3 + cyy * 5) % 7 + 7) % 7, rr = (X + Y * 2) % 3;
         if (r === 0 && rr) pon(i, esc(c, .32)); else if (r === 3 && y < y0 + 10) pon(i, cla(c, .24)); else if (r === 1 && rr === 0) pon(i, esc(c, .15)); continue; }
       const an = Math.atan2(y + 1 - cy, x + .5 - 16), f = (an * 5.6 + 20) % 1;
       if (f < .16 && y > y0 + 2) pon(i, esc(c, .3));
       else if (f > .48 && f < .58 && y > y0 + 3 && y < y0 + 14) pon(i, cla(c, .24));
-    } else if (tonsD.has(c) && y > y0 + 12){
+    } else if (y > y0 + 12){
       if (X % 3 === 1) pon(i, esc(c, .26)); else if (X % 5 === 3) pon(i, cla(c, .18));
     }
   }
@@ -456,16 +462,18 @@ function expresion(R, P, B, E, t, ex, y0, ey, my, S, fr = 0){
 }
 
 const cache = {};
+/* os sprites gardados non cambian: o seu toDataURL calcúlase unha soa vez (os globos de fala pídeno moitas veces) */
+const memoURL = c => { const o = c.toDataURL.bind(c); let u = null; c.toDataURL = (...a) => a.length ? o(...a) : (u || (u = o())); return c; };
 function sprite(id, paso = 0, expr, fr = 0, pose){
   const k = id + paso + (expr || '') + fr + (pose || ''); if (cache[k]) return cache[k];
   const c = hdCanvas(34, 50);
   corpo(c.getContext('2d'), T[id], paso, expr, fr, pose);
-  return cache[k] = contorno(c, null, HD);
+  return cache[k] = memoURL(contorno(c, null, HD));
 }
 function cara(id, expr, fr = 0, pose){
   const k = 'c' + id + (expr || '') + fr + (pose || ''); if (cache[k]) return cache[k];
   const s = sprite(id, 0, expr, fr, pose), y0 = y0De(T[id]);
-  return cache[k] = recorta(s, 0, y0, 34, 28);
+  return cache[k] = memoURL(recorta(s, 0, y0, 34, 28));
 }
 /* ---- vista de perfil (fases de avance lateral): mira á dereita, proporcións do xogo pero con rostro e corpo de perfil humano ----
    o = {k: paso 0..3, accion: 'salto'|'accion'|'rehab'|'golpe'|'quieta', expr, t: trazos extra, extra(F, m), flags}

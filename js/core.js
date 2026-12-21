@@ -370,7 +370,7 @@ function comezar(n){
      facemos unha conta atrás curta para que desapareza antes de que comece a fase */
   if (pediu){ let k = 3; const fam0 = FAM.find(x => x.fase === n);
     el.innerHTML = `<div class="conta-fs"><p>${esc(fam0 ? fam0.nome : '')}, preparad${fam0 && ['veronica', 'atenea', 'aurita', 'sofia', 'iris', 'isa', 'aurea'].includes(fam0.id) ? 'a' : 'o'}?</p><b>${k}</b></div>`;
-    if (NP.son) NP.son.fx('conta'); espera = setInterval(() => { k--; const b = el.querySelector('.conta-fs b'); if (k > 0){ if (b) b.textContent = k; if (NP.son) NP.son.fx('conta'); return; } clearInterval(espera); espera = null; if (document.body.classList.contains('xogando')) arranca(n, el); }, 900);
+    if (NP.son) NP.son.fx('conta'); espera = setInterval(() => { k--; const b = el.querySelector('.conta-fs b'); if (k > 0){ if (b) b.textContent = k; if (NP.son) NP.son.fx('conta'); return; } clearInterval(espera); espera = null; if (document.body.classList.contains('xogando')) arranca(n, el); }, 700);
     return; }
   arranca(n, el);
 }
@@ -414,6 +414,10 @@ function arranca(n, el){
       if (res.desbloquea && window.NPI){ el.querySelector('.botons').insertAdjacentHTML('afterbegin', '<a class="boton ouro" href="#sorpresa" id="ver-sorp">✨ Sorpresa final desbloqueada!</a>'); $('#ver-sorp').onclick = () => NPI.prearmar(); setTimeout(() => { if (st.vista === 'fase' + n && !st.xogo) location.hash = 'sorpresa'; }, 3500); }
     }
   });
+  /* a franxa dos avisos non queda baleira: entre aviso e aviso lembra o obxectivo da fase */
+  const fx = el.querySelector('.faixa2'), ax = ((vistaDe(n) === '2d' && NP.xogos2d && NP.xogos2d[n]) || {}).axuda || (NP.xogos[n] || {}).axuda || '';
+  const ob = /Obxectivo:<\/b>\s*([^<]+)/.exec(ax);
+  if (fx && ob) { const t = ob[1].trim().replace(/\.$/, ''); fx.dataset.obx = '🎯 ' + t[0].toUpperCase() + t.slice(1); }
 }
 function pintar(){
   if (document.querySelector('.modal')) return;
@@ -438,6 +442,14 @@ function ruta(){
   else if (h === 'intro' && window.NPI){ st.vista = 'inicio'; verInicio(); NPI.abrir(() => { location.hash = ''; }); }
   else { st.vista = 'inicio'; verInicio(); }
 }
-NP.iniciar = () => { addEventListener('hashchange', ruta); ruta(); iniciarDb(); };
+/* nos momentos libres, deixa xa feitos os sprites da familia: así as fases non dan tirón ao empezar */
+function prequentar(){
+  if (!window.NPR || !NPR.T) return;
+  const L = []; for (const id of Object.keys(NPR.T)) if (!/_xn$/.test(id)) L.push(() => NPR.sprite(id, 0), () => NPR.sprite(id, 1), () => NPR.cara(id));
+  const ric = window.requestIdleCallback || (f => setTimeout(() => f({timeRemaining: () => 8}), 60));
+  const paso = d => { while (L.length && d.timeRemaining() > 3){ try { L.shift()(); } catch (e){ } } if (L.length) ric(paso, {timeout: 1500}); };
+  ric(paso, {timeout: 1500});
+}
+NP.iniciar = () => { addEventListener('hashchange', ruta); ruta(); iniciarDb(); setTimeout(prequentar, 1200); };
 NP.FAM = FAM; NP.FASES = FASES;
 }

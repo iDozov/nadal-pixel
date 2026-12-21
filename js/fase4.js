@@ -72,16 +72,21 @@ const REF = [
   {k: 'toxa', nome: 'Capela das Cunchas (A Toxa)', x: 410, y: 1112},      // capela de San Caralampio, cuberta de cunchas de vieira
 ];
 const distSeg = (px, py, [ax, ay], [bx, by]) => { const dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy; let t = l ? ((px - ax) * dx + (py - ay) * dy) / l : 0; t = Math.max(0, Math.min(1, t)); return Math.hypot(px - ax - t * dx, py - ay - t * dy); };
-const naEstrada = (x, y, w = 16) => ESTRADAS.some(e => e.some((p, i) => i && distSeg(x, y, e[i - 1], p) <= w));
+/* segmentos das estradas coa súa caixa, para descartar rápido os lonxanos (mesmo resultado, moito máis rápido) */
+const SEGE = []; for (const e of ESTRADAS) for (let i = 1; i < e.length; i++){ const a = e[i - 1], b = e[i]; SEGE.push([a, b, Math.min(a[0], b[0]), Math.max(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[1], b[1])]); }
+const naEstrada = (x, y, w = 16) => { for (const s of SEGE){ if (x < s[2] - w || x > s[3] + w || y < s[4] - w || y > s[5] + w) continue; if (distSeg(x, y, s[0], s[1]) <= w) return true; } return false; };
 const enPonte = (x, y) => PONTE.some((p, i) => i && distSeg(x, y, PONTE[i - 1], p) <= 19);
 const noRio = (x, y) => RIO.some((p, i) => i && distSeg(x, y, RIO[i - 1], p) <= 6);
 /* garante que todas as estradas se poidan percorrer: a terra chega ata a beira da calzada (agás na ponte) */
+let marListo = false;   // cálculo pesado: faise ao abrir a fase, non ao cargar a páxina
+const prepMar = () => { if (marListo) return; marListo = true;
 for (let j = 0; j < MGH; j++) for (let i = 0; i < MGW; i++){ if (!MAR[j * MGW + i]) continue; const x = i * CEL + CEL / 2, y = j * CEL + CEL / 2;
-  if (!enPonte(x, y) && ESTRADAS.some(e => e.some((p, k) => k && distSeg(x, y, e[k - 1], p) <= 21))) MAR[j * MGW + i] = 0; }
+  if (!enPonte(x, y) && naEstrada(x, y, 21)) MAR[j * MGW + i] = 0; } };
 const eMar = (x, y) => !!marCel(Math.floor(x / CEL), Math.floor(y / CEL));
 const preMar = (x, y, d = 2) => { const i = Math.floor(x / CEL), j = Math.floor(y / CEL); for (let a = -d; a <= d; a++) for (let b = -d; b <= d; b++) if (marCel(i + a, j + b)) return true; return false; };
 
 const XOGO = F5 => function(cont, api){
+  prepMar();
   let VW = VW0;   // o ancho da vista adáptase á pantalla (máis ancho co móbil deitado)
   const N = F5 ? (NIV5[api.nivel] || NIV5.normal) : (NIV[api.nivel] || NIV.normal);
   cont.innerHTML = `

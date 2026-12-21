@@ -27,7 +27,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://idozov.github.io/nadal-pixel/thumb.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet"></noscript>
 <style>
 /*
 VOICE: xogo clásico de 32 bits, lexible para todas as idades, cálido e familiar, como un cartucho de Nadal.
@@ -224,6 +226,10 @@ body.xogando .hud{padding-right:96px}
   border:3px solid #fff4dc;outline:3px solid var(--lin);padding:7px;border-radius:5px;opacity:0;transform:translateY(-6px);transition:.15s;pointer-events:none}
 .faixa2{grid-area:velo;display:flex;align-items:center;justify-content:center;min-height:calc(2.6em + 22px);padding:5px 8px;background:var(--mad2);border-bottom:3px solid var(--lin);font-size:17px}
 .faixa2 .aviso{position:static;width:100%;font-size:17px;padding:5px 7px}
+.faixa2{position:relative}
+.faixa2[data-obx]::before{content:attr(data-obx);position:absolute;inset:6px 10px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:15px;font-weight:700;line-height:1.25;color:#f6e6c2;opacity:0;transition:opacity .3s;pointer-events:none}
+.faixa2[data-obx]:not(:has(.aviso.on))::before{opacity:.9}
+@media (orientation:portrait){body.xogando .faixa2 .aviso{margin-right:38px}body.xogando .faixa2[data-obx]::before{right:50px}body.xogando .lenzo .aviso{right:50px}}
 .hud4{grid-template-columns:auto 1fr auto;gap:12px}.hud4 .xeo .barra{display:block;width:100%;height:16px;border-radius:4px}.hud4 .xeo .barra i{transition:width .2s}
 .hud3{grid-template-columns:auto auto auto auto;gap:10px;justify-content:start}
 .obx{display:flex;gap:4px}.obx img{width:30px;height:30px;padding:2px;background:#e8dcc0;border:2px solid var(--lin);border-radius:6px;filter:grayscale(1) opacity(.45)}.obx img.si{filter:none;background:#bdf0b0}
@@ -273,7 +279,7 @@ body.xogando .hud{padding-right:96px}
 .fala6.on{opacity:1}.fala6.isa{background:#e8f4dc}.fala6.isidro{background:#e8eef8}
 .hud6 .obx img{width:34px;height:34px}
 .fala7.iris{background:#f4ecff}.fala7.leo{background:#fff6d8}.fala7.atenea{background:#ffe8f0}
-.vol-axuda{font-size:11px;font-weight:700;color:#8a6a3a;pointer-events:none}
+.vol-axuda{font-size:11px;font-weight:700;color:#ecd6a8;pointer-events:none}
 .volante.on+.vol-axuda{visibility:hidden}
 @media (max-height:760px){body.xogando .volante{width:126px;height:126px}body.xogando .vol-axuda{display:none}}
 @media (max-height:760px){body.xogando .panca{width:120px;height:120px}body.xogando .pomo{width:48px;height:48px}body.xogando .mando1{padding:4px}}
@@ -552,19 +558,19 @@ body.xogando .final-esc{height:100%;min-height:0;flex:1}
 </head>
 <body>
 <div id="app"></div>
-<script src="js/personaxes.js?v=20261221a"></script>
+<script src="js/personaxes.js?v=20261221t"></script>
 <script src="js/animacions.js?v=20261221a"></script>
 <script src="js/fondos.js?v=20261221a"></script>
 <script src="js/escena.js?v=20261221a"></script>
 <script src="js/firebase.js?v=20261221a"></script>
-<script src="js/core.js?v=20261221s"></script>
+<script src="js/core.js?v=20261221t"></script>
 <script src="js/son.js?v=20261221s"></script>
 <script src="js/fase1.js?v=20261221s"></script>
 <script src="js/fase2.js?v=20261221s"></script>
 <script src="js/fase3.js?v=20261221s"></script>
 <script src="js/fase2_2d.js?v=20261221s"></script>
 <script src="js/fase3_2d.js?v=20261221s"></script>
-<script src="js/fase4.js?v=20261221s"></script>
+<script src="js/fase4.js?v=20261221t"></script>
 <script src="js/fase5.js?v=20261221s"></script>
 <script src="js/fase6.js?v=20261221s"></script>
 <script src="js/fase7.js?v=20261221s"></script>
