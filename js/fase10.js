@@ -66,14 +66,14 @@ NP.xogos[10] = function(cont, api){
     for (const [x, y, rx, ry, c] of [[9, 40, 9, 8, '#2a4a3a'], [31, 33, 9, 8, '#24423a'], [12, 20, 10, 9, '#2e5242'], [28, 15, 10, 9, '#2a4a3e'], [20, 8, 9, 7, '#34584a'], [20, 26, 8, 7, '#2a4a3a']]) elp(q, x, y, rx, ry, c, 'rgba(10,20,14,.7)', .6);
     q.fillStyle = 'rgba(160,200,170,.18)'; for (let k = 0; k < 18; k++) q.fillRect(6 + (k * 7.3) % 28, 4 + (k * 5.9) % 40, 1.2, 2.4); });
   const PINO = mk('pino', 40, 90, q => { rect(q, 18, 50, 4, 40, '#4a3222'); for (let k = 0; k < 4; k++){ const y = 8 + k * 12, w = 10 + k * 5; poly(q, [[20, y - 6], [20 + w, y + 14], [20 - w, y + 14]], k % 2 ? '#1e3a2a' : '#22422e', 'rgba(8,16,10,.8)', .6); } });
-  const CASA = (k, v) => mk('casa' + k, 70, 60, q => { const pedra = ['#8a8478', '#7a7468', '#958e80'][v % 3];
+  const CASA = (k, v) => { const c = mk('casa' + k, 70, 60, q => { const pedra = ['#8a8478', '#7a7468', '#958e80'][v % 3];
     rect(q, 4, 22, 62, 38, pedra); q.strokeStyle = 'rgba(40,36,30,.45)'; q.lineWidth = .6; for (let y = 26; y < 60; y += 5){ q.beginPath(); q.moveTo(4, y); q.lineTo(66, y); q.stroke(); for (let x = 4 + (y % 10 ? 4 : 9); x < 66; x += 10){ q.beginPath(); q.moveTo(x, y - 5); q.lineTo(x, y); q.stroke(); } }
     poly(q, [[0, 23], [35, 6], [70, 23]], '#8a3a2a'); q.strokeStyle = 'rgba(40,10,6,.5)'; q.lineWidth = .7; for (let x = 6; x < 66; x += 4){ q.beginPath(); q.moveTo(x, 23 - Math.max(0, 17 - Math.abs(x - 35) / 35 * 17) * 0); q.lineTo(35 + (x - 35) * .1, 8); q.stroke(); }
     const lu = VIDRO(q);
     for (const [x, y, on] of [[12, 30, v % 3 !== 1], [48, 30, true], [12, 44, false], [48, 44, v % 2 === 0]]){ rect(q, x, y, 10, 9, on ? lu : '#e8e0c8'); if (on){ q.fillStyle = 'rgba(255,255,255,.45)'; q.beginPath(); q.moveTo(x + 1, y + 7); q.lineTo(x + 6, y + 1); q.lineTo(x + 8, y + 1); q.lineTo(x + 3, y + 7); q.fill(); } if (on) brilloV(q, x + 5, y + 4.5, 12, 'rgba(255,210,120,.35)'); q.strokeStyle = '#e8e4dc'; q.lineWidth = .8; q.strokeRect(x, y, 10, 9); q.beginPath(); q.moveTo(x + 5, y); q.lineTo(x + 5, y + 9); q.stroke(); }
     rect(q, 30, 42, 10, 18, '#5a3a22'); elp(q, 38, 51, .8, .8, '#e8c060', null);
     if (v % 2 === 0){ rect(q, 44, 39, 18, 1.6, '#3a3a40'); for (let x = 45; x < 62; x += 2.2) rect(q, x, 34.5, .8, 4.5, '#3a3a40', null); }
-    if (v % 3 === 2){ q.strokeStyle = '#ffeaa0'; q.lineWidth = .7; q.beginPath(); for (let x = 2; x <= 68; x += 1) q.lineTo(x, 23 + Math.sin(x * .6) * 1.2 + 1); q.stroke(); for (let x = 4; x < 68; x += 5) brilloV(q, x, 24, 2.4, x % 10 ? 'rgba(255,90,80,.9)' : 'rgba(255,230,120,.9)'); } });
+    if (v % 3 === 2){ q.strokeStyle = '#ffeaa0'; q.lineWidth = .7; q.beginPath(); for (let x = 2; x <= 68; x += 1) q.lineTo(x, 23 + Math.sin(x * .6) * 1.2 + 1); q.stroke(); for (let x = 4; x < 68; x += 5) brilloV(q, x, 24, 2.4, x % 10 ? 'rgba(255,90,80,.9)' : 'rgba(255,230,120,.9)'); } }); c.casa = true; return c; };
   const HORREO = mk('horreo', 60, 46, q => { for (const x of [8, 26, 44]){ rect(q, x, 30, 6, 16, '#9a9488'); rect(q, x - 2, 28, 10, 3, '#a8a294'); }
     rect(q, 4, 12, 52, 16, '#8a8478'); q.strokeStyle = 'rgba(30,26,20,.6)'; q.lineWidth = .6; for (let x = 8; x < 56; x += 3){ q.beginPath(); q.moveTo(x, 14); q.lineTo(x, 26); q.stroke(); }
     poly(q, [[0, 13], [30, 2], [60, 13]], '#7a3a2a'); rect(q, 28, -4, 3, 7, '#a8a294', null); rect(q, 26, -2, 7, 2, '#a8a294', null); });
@@ -90,9 +90,13 @@ NP.xogos[10] = function(cont, api){
   /* --- sinais --- */
   const sinal = (k, fn, h = 46) => mk(k, 24, h, (q, w) => { rect(q, 11, 18, 2.2, h - 18, '#8a8e96', '#3a3a42', .4); fn(q, w); });
   const LIM = v => sinal('lim' + v, q => { elp(q, 12, 10, 10, 10, '#ffffff', '#3a3a42', .5); elp(q, 12, 10, 8.4, 8.4, null, '#d8202a', 3); txt(q, String(v), 12, 10.5, v >= 100 ? 7 : 8.5, '#111'); });
-  const SINAL_RADAR = sinal('srad', q => { rect(q, 1, 0, 22, 20, '#1e5ab8', '#ffffff', 1); rect(q, 5, 6, 12, 8, '#ffffff', null); elp(q, 11, 10, 3, 3, '#1e5ab8', null); elp(q, 11, 10, 1.6, 1.6, '#ffffff', null); rect(q, 16, 7, 3, 2, '#ffffff', null); txt(q, 'RADAR', 12, 17, 4, '#ffffff'); });
+  /* sinal de radar grande e ben visible: panel azul con bordo amarelo reflectante, cámara grande e «RADAR» */
+  const SINAL_RADAR = mk('srad2', 40, 66, q => { rect(q, 18.6, 30, 2.8, 36, '#8a8e96', '#3a3a42', .4);
+    rect(q, 0, 0, 40, 32, '#ffd23a', '#3a3a42', .6); rect(q, 2.4, 2.4, 35.2, 27.2, '#1e5ab8', '#ffffff', 1.2);
+    rect(q, 9, 6, 18, 12, '#ffffff', null); rect(q, 26.5, 8, 5, 4, '#ffffff', null); elp(q, 18, 12, 4.6, 4.6, '#1e5ab8', null); elp(q, 18, 12, 2.4, 2.4, '#ffffff', null); elp(q, 17.2, 11.2, .8, .8, '#1e5ab8', null); rect(q, 12, 4.4, 5, 2, '#ffffff', null);
+    txt(q, 'RADAR', 20, 24, 7.4, '#ffffff'); });
   const SINAL_XEO = sinal('sxeo', q => { poly(q, [[12, 0], [23, 19], [1, 19]], '#ffffff', '#d8202a', 2.4); q.strokeStyle = '#1a3a8a'; q.lineWidth = 1; for (let a = 0; a < 3; a++){ const c = Math.cos(a * Math.PI / 3), s = Math.sin(a * Math.PI / 3); q.beginPath(); q.moveTo(12 - c * 4.5, 12.5 - s * 4.5); q.lineTo(12 + c * 4.5, 12.5 + s * 4.5); q.stroke(); } });
-  const RADAR = mk('radar', 20, 60, q => { rect(q, 8.5, 20, 3, 40, '#8a8e96', '#3a3a42', .4); rect(q, 2, 4, 16, 18, lg(q, 2, 0, 18, 0, [[0, '#e8e8ec'], [1, '#9a9aa4']]), '#3a3a42', .6); rect(q, 4, 8, 12, 8, '#1a1a22', null); elp(q, 10, 12, 3, 3, '#3a4a6a', '#000', .4); elp(q, 9, 11, 1, 1, 'rgba(255,255,255,.7)', null); poly(q, [[1, 4], [19, 4], [17, 1], [3, 1]], '#c8c8d0', '#3a3a42', .4); });
+  const RADAR = mk('radar', 20, 60, q => { rect(q, 7, 18, 6, 3, '#ffd23a', null); rect(q, 8.5, 20, 3, 40, '#8a8e96', '#3a3a42', .4); rect(q, 2, 4, 16, 18, lg(q, 2, 0, 18, 0, [[0, '#e8e8ec'], [1, '#9a9aa4']]), '#3a3a42', .6); rect(q, 4, 8, 12, 8, '#1a1a22', null); elp(q, 10, 12, 3, 3, '#3a4a6a', '#000', .4); elp(q, 9, 11, 1, 1, 'rgba(255,255,255,.7)', null); poly(q, [[1, 4], [19, 4], [17, 1], [3, 1]], '#c8c8d0', '#3a3a42', .4); });
   const RADAR_MOB = mk('radarmob', 60, 34, q => { rect(q, 2, 8, 44, 22, lg(q, 0, 8, 0, 30, [[0, '#ffffff'], [1, '#b8bcc4']]), '#3a3a42', .6); rect(q, 30, 10, 14, 8, '#2a3a4a', null); elp(q, 10, 30, 4, 4, '#1a1a1e', null); elp(q, 38, 30, 4, 4, '#1a1a1e', null);
     q.strokeStyle = '#3a3a42'; q.lineWidth = 1; q.beginPath(); q.moveTo(52, 34); q.lineTo(54, 18); q.lineTo(56, 34); q.moveTo(54, 18); q.lineTo(54, 34); q.stroke(); rect(q, 50, 12, 8, 6, '#2a2a32', null); elp(q, 54, 15, 1.6, 1.6, '#6a8ab8', null); });
   const PANEL_POBO = nome => mk('pobo' + nome, 60, 40, q => { rect(q, 14, 18, 2, 22, '#8a8e96', null); rect(q, 44, 18, 2, 22, '#8a8e96', null); rect(q, 1, 0, 58, 20, '#ffffff', '#3a3a42', .5); q.strokeStyle = '#d8202a'; q.lineWidth = 2; q.strokeRect(3, 2, 54, 16); txt(q, nome, 30, 10.5, nome.length > 12 ? 5 : 7, '#111'); });
@@ -216,7 +220,7 @@ NP.xogos[10] = function(cont, api){
   const zDe = (tramo, f) => { const T = TRAMOS.find(t => t.id === tramo); return (T.ini + (T.fin - T.ini) * f) * SEG; };
   const RADARES = [['pontevedra', .62], ['autovia', .18], ['autovia', .62], ['meis', .55], ['cambados', .5]].map(([t, f]) => { const T = TRAMOS.find(x => x.id === t); return {z: zDe(t, f), lim: T.lim, avisado: false, feito: false}; });
   if (N.mobiles){ const extra = [['autovia', .86], ['meis', .22]].slice(0, N.mobiles); for (const [t, f] of extra){ const T = TRAMOS.find(x => x.id === t); RADARES.push({z: zDe(t, f), lim: T.lim, avisado: false, feito: false, mobil: true}); } RADARES.sort((a, b) => a.z - b.z); }
-  for (const R of RADARES){ const i = Math.floor(R.z / SEG); if (R.mobil) pon(i, RADAR_MOB, 1.5, 1500); else { pon(i, RADAR, 1.25, 600); R.zs = R.z - R.lim / KMH * 2.6; pon(Math.floor(R.zs / SEG), SINAL_RADAR, 1.25, 560); } }
+  for (const R of RADARES){ const i = Math.floor(R.z / SEG); if (R.mobil) pon(i, RADAR_MOB, 1.5, 1500); else { pon(i, RADAR, 1.25, 760); R.zs = R.z - R.lim / KMH * 2.6; pon(Math.floor(R.zs / SEG), SINAL_RADAR, 1.3, 980); pon(Math.floor(R.zs / SEG) - 14, SINAL_RADAR, 1.3, 980); if (!segs[Math.floor(R.zs / SEG)].tramo.dobre) pon(Math.floor(R.zs / SEG), SINAL_RADAR, -1.3, 980); } }
   const CRUCES = [{z: zDe('poio', .92), esq: 'COMBARRO', der: 'AUTOVÍA SALNÉS', ok: 1, azul: false},
     {z: zDe('autovia', .97), esq: 'SANXENXO', der: 'CAMBADOS · MEIS', ok: 1, azul: true},
     {z: zDe('meis', .95), esq: 'CAMBADOS CENTRO', der: 'VILANOVA', ok: -1, azul: false}];
@@ -258,6 +262,9 @@ NP.xogos[10] = function(cont, api){
     }
   }
 
+  /* ¿hai oco abondo no carril contrario para adiantar este coche? (tempo de adiantamento con marxe, segundo a velocidade dos que veñen) */
+  function ocoFronte(c, d, L){ const vA = L * 1.25, tReq = (d + 1100) / Math.max(400, vA - c.v) + 1.4;
+    return !cars.some(o => o.v < 0 && o.z > S.z - 300 && o.z - S.z < (vA + Math.abs(o.v)) * tReq); }
   /* ---------- física: cada vehículo segue ao de diante no seu carril (tamén ao noso coche) e nunca o atravesa ---------- */
   function fisica(dt, L){
     for (const c of cars){
@@ -380,12 +387,18 @@ NP.xogos[10] = function(cont, api){
     /* coche diante no noso carril */
     let tapon = false;
     for (const c of cars){ if (c.v <= 0 || (c.furgo && !XEO.avisado)) continue; const d = c.z - S.z; if (d > 0 && d < 3200 && Math.abs(c.x - S.x) < .55){
-      const libre = dobre() ? !cars.some(o => o !== c && Math.abs(o.z - S.z) < 3000 && Math.abs(o.x - (-S.xT)) < .4) : S.xT > 0 && !cars.some(o => o.v < 0 && o.z - S.z < 9000 && o.z > S.z - 300) && !CRUCES.some(C => !C.feito && C.z > S.z && C.z - S.z < 6000) && d < 2200;
-      if (!S.dosX && S.manda <= 0 && !ALF.on && libre && Math.abs(S.xT) > .4){ S.xT = -S.xT; if (!dobre() && Math.random() < .3) di('veronica', ch(['Adianto, que este vai moi amodo!', 'Fóra, fóra!']), 1.4); }
+      const libre = dobre() ? !cars.some(o => o !== c && Math.abs(o.z - S.z) < 3000 && Math.abs(o.x - (-S.xT)) < .4) : S.xT > 0 && ocoFronte(c, d, L) && !CRUCES.some(C => !C.feito && C.z > S.z && C.z - S.z < 6000) && d < 2200;
+      if (!S.dosX && S.manda <= 0 && !ALF.on && libre && Math.abs(S.xT) > .4 && !(S.carrilT > 0)){ S.xT = -S.xT; S.adiantaC = S.xT < 0 ? c : null; S.carrilT = 1.2; if (!dobre() && Math.random() < .3) di('veronica', ch(['Adianto, que este vai moi amodo!', 'Fóra, fóra!']), 1.4); }
       else if (alvo !== null){ alvo = Math.min(alvo, c.v * (d < 1200 ? .8 : 1)); tapon = true; } } }
-    if (!S.dosX && dobre() && S.xT < 0 && !cars.some(c => c.v > 0 && c.z > S.z - 600 && c.z - S.z < 4000 && c.x > 0) && !ALF.on) S.xT = .5;
-    if (!dobre() && S.xT < 0 && !cars.some(c => c.v > 0 && c.x > 0 && c.z > S.z - 700 && c.z - S.z < 900)) S.xT = .5;
-    if (!S.dosX && !dobre() && S.xT < 0 && cars.some(c => c.v < 0 && c.z - S.z < 3500 && c.z > S.z)) S.xT = .5;
+    if (!S.dosX && dobre() && S.xT < 0 && !(S.carrilT > 0) && !cars.some(c => c.v > 0 && c.z > S.z - 600 && c.z - S.z < 4000 && c.x > 0) && !ALF.on){ S.xT = .5; S.adiantaC = null; S.carrilT = 1.2; }
+    /* volver ao carril propio só cando xa se adiantou o coche (antes cambiaba de carril cada fotograma e Verónica parecía tremer) */
+    S.carrilT = (S.carrilT || 0) - dt;
+    if (!dobre() && S.xT < 0 && (!S.adiantaC || S.adiantaC.sae || !cars.includes(S.adiantaC) || S.adiantaC.z < S.z - 600) && !cars.some(c => c.v > 0 && c.x > 0 && c.z > S.z - 700 && c.z - S.z < 900)){ S.xT = .5; S.adiantaC = null; S.carrilT = 1.2; }
+    /* se vén alguén de fronte e xa non dá tempo a rematar o adiantamento, Verónica aborta: frea e volve detrás do coche */
+    if (!S.dosX && !dobre() && S.xT < 0){ const A = S.adiantaC && cars.includes(S.adiantaC) ? S.adiantaC : null, falta = A ? Math.max(0, A.z - S.z + 1100) : 0, tRem = A ? falta / Math.max(300, S.v - A.v) : 0;
+      if (cars.some(o => o.v < 0 && o.z > S.z - 200 && o.z - S.z < (S.v + Math.abs(o.v)) * (tRem + .9))){ S.xT = .5; S.aborta = A; S.adiantaC = null; S.carrilT = 1.5; if (Math.random() < .5) di('veronica', ch(['Uiii! Mellor non!', 'Que vén un de fronte!']), 1.4); } }
+    if (S.aborta && (!cars.includes(S.aborta) || S.aborta.z - S.z > 560)) S.aborta = null;
+    if (S.aborta && alvo !== null) alvo = Math.min(alvo, S.aborta.v * .8);
     if (S.dosX && S.fase === 'xogo' && S.parado <= 0){
       const ix = inp.dx || inp.kx, iy = inp.dy || inp.ky;
       S.x += ix * dt * 1.5 * (S.manda > 0 ? 1.5 : 1); S.x = Math.max(-1.6, Math.min(1.6, S.x));
@@ -396,7 +409,15 @@ NP.xogos[10] = function(cont, api){
     } else {
       S.v += Math.sign(alvo - S.v) * Math.min(Math.abs(alvo - S.v), (alvo < S.v ? 2.2 : .8) * L * dt);
       S.x += (S.xT - S.x) * Math.min(1, dt * 2.2);
+      /* física: ningún coche se atravesa de lado; se hai un ao carón no carril dereito, agardamos detrás del */
+      const lado = cars.find(c => c.vd >= 0 && c.x > 0 && Math.abs(c.z - S.z) < 520);
+      if (lado && S.x > -.08){ S.x = Math.min(S.x, -.08); S.v = Math.min(S.v, lado.v * .9); }
     }
+    /* os coches que veñen de fronte nunca nos atravesan: se nos ven no seu carril, fan ráfagas, freen e apártanse á beira */
+    if (!S.dosX) for (const c of cars){ if (!(c.vd < 0)) continue; const d = c.z - S.z;
+      if (d > -300 && d < (S.v + Math.abs(c.v)) * 1.4 && Math.abs(c.x - S.x) < .62){ c.esquiva = true; c.frea = true; c.raf = .5; }
+      if (c.raf > 0) c.raf -= dt;
+      if (c.esquiva){ c.x += (-1.18 - c.x) * Math.min(1, dt * 4); c.v += (-L * .3 - c.v) * Math.min(1, dt * 1.5); if (d > -300 && d < 600 && Math.abs(c.x - S.x) < .62) c.x = S.x - .62; if (d < -1500) c.esquiva = false; } }
     /* curvas: un pouco de inercia visual */
     const sg = segDe(S.z); S.skyX += sg.curva * S.v / (L * 1.4) * dt * .002 * 60;
     if (!S.dosX && S.fase === 'xogo') S.x -= sg.curva * S.v / 7000 * dt * .02;
@@ -552,24 +573,46 @@ NP.xogos[10] = function(cont, api){
       if (pon){ banda(.9, 1, '#d8dce4'); banda(.08, .2, '#a8acb4'); if (h1 > 1.2){ g.fillStyle = '#b8bcc4'; for (const t of [0, .5]){ const xx = x1 + (x2 - x1) * t, yy = p1.sy + (p2.sy - p1.sy) * t, hh = h1 + (h2 - h1) * t; g.fillRect(xx - Math.max(.4, hh * .03), yy - hh * .95, Math.max(.8, hh * .06), hh * .85); } } }
       else { banda(.55, 1, '#c8ccd4'); banda(.55, .68, '#9a9ea8'); banda(.86, 1, '#e8ecf2'); if (sg.i % 2 === 0 && h1 > 1){ g.fillStyle = '#6a6e78'; g.fillRect(x1 - Math.max(.4, h1 * .05), p1.sy - h1 * .9, Math.max(.8, h1 * .1), h1 * .9); } if (sg.i % 8 === 0 && h1 > 1.5){ g.fillStyle = '#ff8a3a'; g.fillRect(x1 - h1 * .06, p1.sy - h1 * .8, h1 * .12, h1 * .1); } } }
   }
+  const LUZ = [];
   function obxectos(lista){
+    LUZ.length = 0;
     for (let n = lista.length - 1; n >= 0; n--){ const sg = lista[n]; if (sg.p1.cz <= DEPTH) continue;
       const f = Math.min(1, Math.pow(n / DRAW, 1.6) * 1.1);
       g.globalAlpha = 1 - f * .85;
       valado(sg);
-      for (const o of sg.spr) spriteEn(o.sp, sg.p1.sx, sg.p1.sy, sg.p1.sc, o.w, o.off, sg.clip, null, {sombra: o.span ? 0 : .18});
+      for (const o of sg.spr) spriteEn(o.sp, sg.p1.sx, sg.p1.sy, sg.p1.sc, o.w, o.off, sg.clip, (o.sp === FAROLA || o.sp === ARCO || o.sp.casa || o.sp === SINAL_RADAR || o.sp === RADAR) ? (x, y, w, h) => LUZ.push([o.sp === FAROLA ? 'f' : o.sp === ARCO ? 'a' : o.sp === SINAL_RADAR ? 'r' : o.sp === RADAR ? 'R' : 'c', x, y, w, h, 1 - f * .85]) : null, {sombra: o.span ? 0 : .18});
       for (const c of cars){ if (segDe(c.z) !== sg) continue; const pc = (c.z % SEG) / SEG, sx = sg.p1.sx + (sg.p2.sx - sg.p1.sx) * pc, sy = sg.p1.sy + (sg.p2.sy - sg.p1.sy) * pc, sc = sg.p1.sc + (sg.p2.sc - sg.p1.sc) * pc;
         const vista = c.vd !== undefined && c.vd < 0;
         spriteEn(c.sp, sx, sy, sc, c.sp === CAMION ? 1300 : c.sp === FURGO ? 1150 : c.sp === ALFCOCHE ? 1050 : 1000, c.x, sg.clip, (x, y, w, h) => {
-          if (vista){ if (nt < .4) return; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = (nt - .3) * 1.2; for (const fx of [.18, .82]){ const gx = x + w * fx, gy = y + h * .62, r = Math.max(2.5, w * .3); const gr = g.createRadialGradient(gx, gy, 0, gx, gy, r); gr.addColorStop(0, 'rgba(255,250,225,.95)'); gr.addColorStop(1, 'rgba(255,240,200,0)'); g.fillStyle = gr; g.fillRect(gx - r, gy - r, r * 2, r * 2); } g.restore(); return; }
+          if (vista){ const fl = c.raf > 0 && Math.floor(c.raf * 10) % 2 === 0; if (nt < .4 && !fl) return; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = fl ? 1 : (nt - .3) * 1.2; for (const fx of [.18, .82]){ const gx = x + w * fx, gy = y + h * .62, r = Math.max(2.5, w * .3); const gr = g.createRadialGradient(gx, gy, 0, gx, gy, r); gr.addColorStop(0, 'rgba(255,250,225,.95)'); gr.addColorStop(1, 'rgba(255,240,200,0)'); g.fillStyle = gr; g.fillRect(gx - r, gy - r, r * 2, r * 2); } g.restore(); return; }
           if (!c.frea && nt < .4) return; g.save(); g.globalCompositeOperation = 'lighter'; if (!c.frea) g.globalAlpha = (nt - .3) * .55;
           for (const fx of [.14, .86]){ const gx = x + w * fx, gy = y + h * (c.sp === CAMION ? .78 : c.sp === FURGO ? .63 : .52), r = Math.max(2, w * .22); const gr = g.createRadialGradient(gx, gy, 0, gx, gy, r); gr.addColorStop(0, 'rgba(255,60,40,.9)'); gr.addColorStop(1, 'rgba(255,0,0,0)'); g.fillStyle = gr; g.fillRect(gx - r, gy - r, r * 2, r * 2); }
           g.restore(); }, {sombra: .35, ang: c.ang || 0, bote: Math.abs(Math.sin(c.bote || 0)) * sc * 18 * W / 2 / 1000}); }
       g.globalAlpha = 1; }
   }
+  function brilloRadar(){
+    g.save(); g.globalCompositeOperation = 'lighter';
+    for (const [tp, x, y, w, h, al] of LUZ){ if (tp !== 'r' && tp !== 'R') continue;
+      if (tp === 'r'){ const cx = x + w * .5, cy = y + h * .24, r = Math.max(4, w * .9), pu = .55 + .45 * Math.sin(S.t * 6), a = al * (.35 + .5 * nt) * pu; const gr = g.createRadialGradient(cx, cy, 0, cx, cy, r); gr.addColorStop(0, `rgba(255,230,120,${a})`); gr.addColorStop(.5, `rgba(255,210,80,${a * .4})`); gr.addColorStop(1, 'rgba(255,210,80,0)'); g.fillStyle = gr; g.fillRect(cx - r, cy - r, r * 2, r * 2); }
+      else { const on = Math.floor(S.t * 3) % 2 === 0; if (!on) continue; const cx = x + w * .5, cy = y + h * .3, r = Math.max(2.5, w * .5); const gr = g.createRadialGradient(cx, cy, 0, cx, cy, r); gr.addColorStop(0, `rgba(255,60,50,${.9 * al})`); gr.addColorStop(1, 'rgba(255,60,50,0)'); g.fillStyle = gr; g.fillRect(cx - r, cy - r, r * 2, r * 2); } }
+    g.restore();
+  }
   function faros(hz, base){
     /* escuridade da noite sobre a paisaxe e os faros do propio coche na estrada */
-    if (nt > 0){ g.save(); g.globalCompositeOperation = 'multiply'; g.fillStyle = `rgb(${Math.round(255 - 190 * nt)},${Math.round(255 - 180 * nt)},${Math.round(255 - 130 * nt)})`; g.fillRect(0, hz - 30, W, base - hz + 30); g.restore();
+    /* nas vilas e na ponte hai alumado público: a noite escurece menos e as farolas, as fiestras e os arcos de Nadal brillan */
+    const amb = segDe(S.z + 1500).tramo.amb, urbT = amb === 'cidade' || amb === 'vila' ? 1 : amb === 'ponte' ? .7 : amb === 'aldea' ? .25 : 0; S.urb = (S.urb === undefined ? urbT : S.urb + (urbT - S.urb) * .03);
+    const ntE = nt * (1 - .42 * S.urb);
+    if (nt > 0){ g.save(); g.globalCompositeOperation = 'multiply'; g.fillStyle = `rgb(${Math.round(255 - 190 * ntE)},${Math.round(255 - 180 * ntE)},${Math.round(255 - 130 * ntE)})`; g.fillRect(0, hz - 30, W, base - hz + 30); g.restore();
+      if (S.urb > .05){ g.save(); g.globalCompositeOperation = 'soft-light'; g.fillStyle = `rgba(255,180,90,${.35 * S.urb * nt})`; g.fillRect(0, hz - 30, W, base - hz + 30); g.restore(); }
+      const la = Math.min(1, (nt - .2) / .5); if (la > 0){ g.save(); g.globalCompositeOperation = 'lighter';
+        for (const [tp, x, y, w, h, al] of LUZ){ const a = la * al; if (a < .03) continue;
+          if (tp === 'f'){ const lx = x + w * .8, ly = y + h * .09, r = Math.max(3, w * 1.1); let gr = g.createRadialGradient(lx, ly, 0, lx, ly, r); gr.addColorStop(0, `rgba(255,220,150,${.9 * a})`); gr.addColorStop(.25, `rgba(255,190,110,${.35 * a})`); gr.addColorStop(1, 'rgba(255,190,110,0)'); g.fillStyle = gr; g.fillRect(lx - r, ly - r, r * 2, r * 2);
+            const py = y + h, pr = Math.max(4, w * 2.2); gr = g.createRadialGradient(lx, py, 0, lx, py, pr); gr.addColorStop(0, `rgba(255,200,130,${.35 * a})`); gr.addColorStop(1, 'rgba(255,200,130,0)'); g.fillStyle = gr; g.beginPath(); g.ellipse(lx, py, pr, pr * .3, 0, 0, 7); g.fill();
+            g.strokeStyle = `rgba(255,210,140,${.08 * a})`; g.lineWidth = Math.max(1, w * .5); g.beginPath(); g.moveTo(lx, ly); g.lineTo(lx, py); g.stroke(); }
+          else if (tp === 'r' || tp === 'R'){ continue; }
+          else if (tp === 'c'){ for (const [fx, fy] of [[.2, .55], [.71, .55], [.71, .78]]){ const cx = x + w * fx, cy = y + h * fy, r = Math.max(2, w * .16); const gr = g.createRadialGradient(cx, cy, 0, cx, cy, r); gr.addColorStop(0, `rgba(255,210,130,${.55 * a})`); gr.addColorStop(1, 'rgba(255,210,130,0)'); g.fillStyle = gr; g.fillRect(cx - r, cy - r, r * 2, r * 2); } }
+          else { for (let k = 0; k <= 10; k++){ const u = k / 10, cx = x + w * (.06 + u * .88), cy = y + h * (.24 - Math.sin(u * Math.PI) * .12), r = Math.max(2, w * .05), c = ['255,230,140', '255,140,120', '170,220,255'][k % 3], tw = .6 + .4 * Math.sin(S.t * 5 + k); const gr = g.createRadialGradient(cx, cy, 0, cx, cy, r); gr.addColorStop(0, `rgba(${c},${.8 * a * tw})`); gr.addColorStop(1, `rgba(${c},0)`); g.fillStyle = gr; g.fillRect(cx - r, cy - r, r * 2, r * 2); } } }
+        g.restore(); }
       g.save(); g.globalCompositeOperation = 'lighter'; const fy = base, fg = g.createRadialGradient(W / 2, fy + 20, 4, W / 2, fy + 20, (base - hz) * 1.05); fg.addColorStop(0, `rgba(255,236,190,${nt * .6})`); fg.addColorStop(.6, `rgba(255,230,180,${nt * .24})`); fg.addColorStop(1, 'rgba(255,230,180,0)');
       g.fillStyle = fg; g.beginPath(); g.moveTo(W * .5 - W * .62, base); g.lineTo(W * .5 - W * .07, hz + (base - hz) * .22); g.lineTo(W * .5 + W * .07, hz + (base - hz) * .22); g.lineTo(W * .5 + W * .62, base); g.closePath(); g.fill(); g.restore(); }
     if (nt > .7) return;
@@ -730,11 +773,12 @@ NP.xogos[10] = function(cont, api){
     const lista = estrada(hz, base + 30);
     obxectos(lista);
     faros(hz, base);
+    brilloRadar();
     if (S.flash > 0){ g.fillStyle = `rgba(255,255,255,${S.flash * 1.6})`; g.fillRect(0, 0, W, base); }
     if (S.recalc > 0){ g.fillStyle = `rgba(255,176,74,${Math.min(.25, S.recalc * .1)})`; g.fillRect(0, 0, W, base); }
     if (S.manda > 0){ g.fillStyle = `rgba(255,60,40,${.08 + .06 * Math.sin(tt * 10)})`; g.fillRect(0, 0, W, base); }
     interior(base, tt);
-    if (nt > 0){ g.fillStyle = `rgba(8,10,28,${nt * .3})`; g.fillRect(0, 0, W, H); }
+    if (nt > 0){ g.fillStyle = `rgba(8,10,28,${nt * (.3 - .12 * (S.urb || 0))})`; g.fillRect(0, 0, W, H); }
     globo(base);
     /* rótulos e puntos */
     if (S.banner){ const b = S.banner, a = Math.min(1, b.t * 2); g.globalAlpha = a; g.font = `900 ${Math.round(Math.min(W * .075, 18))}px "Baloo 2", system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
