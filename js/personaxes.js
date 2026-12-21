@@ -464,8 +464,27 @@ function expresion(R, P, B, E, t, ex, y0, ey, my, S, fr = 0){
 const cache = {};
 /* os sprites gardados non cambian: o seu toDataURL calcúlase unha soa vez (os globos de fala pídeno moitas veces) */
 const memoURL = c => { const o = c.toDataURL.bind(c); let u = null; c.toDataURL = (...a) => a.length ? o(...a) : (u || (u = o())); return c; };
+/* ---- sprites gardados no móbil entre visitas: a portada non ten que volver debuxar a familia ----
+   a clave leva a marca de versión deste ficheiro, así que calquera cambio nos personaxes descarta o gardado */
+const SPRV = 'np-spr-' + (((document.currentScript && document.currentScript.src) || '').split('v=')[1] || '0');
+const novos = [];
+function restaurar(){
+  let o = null; try { o = JSON.parse(localStorage.getItem(SPRV) || 'null'); } catch (e){ }
+  if (!o) return Promise.resolve();
+  return Promise.all(Object.entries(o).map(([k, u]) => { const im = new Image(); im.src = u;
+    return im.decode().then(() => { if (cache[k]) return; const c = hdCanvas(34, 50), g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(im, 0, 0); g.setTransform(HD, 0, 0, HD, 0, 0); cache[k] = memoURL(c); }).catch(() => {}); }));
+}
+function gardar(){
+  try {
+    for (let i = localStorage.length - 1; i >= 0; i--){ const k = localStorage.key(i); if (k && k.startsWith('np-spr-') && k !== SPRV) localStorage.removeItem(k); }
+    let o = {}; try { o = JSON.parse(localStorage.getItem(SPRV) || '{}') || {}; } catch (e){ }
+    let n = 0; for (const k of novos.splice(0)) if (cache[k] && !o[k] && Object.keys(o).length < 90){ o[k] = cache[k].toDataURL(); n++; }
+    if (n) localStorage.setItem(SPRV, JSON.stringify(o));
+  } catch (e){ }
+}
 function sprite(id, paso = 0, expr, fr = 0, pose){
   const k = id + paso + (expr || '') + fr + (pose || ''); if (cache[k]) return cache[k];
+  novos.push(k);
   const c = hdCanvas(34, 50);
   corpo(c.getContext('2d'), T[id], paso, expr, fr, pose);
   return cache[k] = memoURL(contorno(c, null, HD));
@@ -631,7 +650,7 @@ function perfil(id, o = {}){
 }
 const urls = {};
 NPR.T = T; NPR.mk = mk; NPR.x2 = x2; NPR.contorno = contorno; NPR.mix = mix; NPR.esc = esc; NPR.cla = cla;
-NPR.sprite = sprite; NPR.perfil = perfil; NPR.cara = cara; NPR.hdCanvas = hdCanvas; NPR.recorta = recorta; NPR.HD = HD;
+NPR.sprite = sprite; NPR.restaurar = restaurar; NPR.gardarSprites = gardar; NPR.perfil = perfil; NPR.cara = cara; NPR.hdCanvas = hdCanvas; NPR.recorta = recorta; NPR.HD = HD;
 NPR.medidas = id => { const t = T[id], tl = TALLAS[t.talla || 'adulto'], y0 = y0De(t), yT = y0 + 24, yL = yT + tl.th; return {t, y0, yT, yL, yZ: yL + tl.lh, th: tl.th}; };
 /* tamaño relativo: os nenos son un chisco máis pequenos (Atenea máis ca Leo) */
 /* número = mesma escala en ancho e alto; [ancho, alto] cando difiren */

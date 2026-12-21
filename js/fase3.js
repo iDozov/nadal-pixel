@@ -51,7 +51,7 @@ NP.xogos[3] = function(cont, api){
     <div class="mando1" aria-label="Mando: arrastra o dedo cara a onde queiras ir">
       <div class="panca iso"><i class="fr fu">▲</i><i class="fr fl">◀</i><i class="fr fr2">▶</i><i class="fr fd">▼</i><b class="pomo"></b></div>
     </div>`;
-  const cv = cont.querySelector('canvas'), g = cv.getContext('2d');
+  const cv = cont.querySelector('canvas'); let g = cv.getContext('2d');   /* «let»: os mobles debúxanse unha vez nunha capa propia */
   const $h = id => cont.querySelector('#' + id);
   const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
   const mk = NPR.mk, SP = {}, spr = (k, f) => SP[k] || (SP[k] = NPR.x2(f()));
@@ -506,8 +506,36 @@ NP.xogos[3] = function(cont, api){
     for (const q of S.caidas) for (let i = 0; i < 6; i++){ const [x, y] = Q(q.c + .2 + ((q.k * 7 + i * 5) % 7) / 10, q.r + .2 + ((q.k * 3 + i * 7) % 7) / 10); gg.fillStyle = LIN; gg.fillRect(x - 2.5, y - 2, 5, 4); gg.fillStyle = XO[(q.k + i) % 6]; gg.fillRect(x - 1.5, y - 1, 3, 2); }
     SP[k] = {c, ox}; return SP[k];
   }
-  /* cada casa de "parede" é un moble de gardería en volume */
+  /* os mobles que non se moven debúxanse unha soa vez nunha imaxe propia e logo só se copian (moito máis lixeiro en cada fotograma) */
+  const MOBC = {};
   function pintaMoble(c, r, t, alfa){
+    if (r === 0 || c === 0 || MAPA[r][c] === 'X') return pintaMobleD(c, r, t, alfa);   // paredes con luces e a porta: animadas
+    const n = Object.values(S.cousas).filter(Boolean).length;
+    if (n !== MOBC.n){ MOBC.n = n; prepMobles(n); }
+    const m = MOBC[c + ',' + r + ',' + n] || faiMoble(c, r, n);
+    if (alfa < 1) g.globalAlpha = alfa;
+    g.drawImage(m.c, CX0 + m.x0, CY0 + m.y0, m.w, m.h);
+    g.globalAlpha = 1;
+  }
+  function faiMoble(c, r, n){
+    let m;
+    {
+      const x0 = (c - r - 1.5) * TW / 2 - 6, x1 = (c - r + 1.5) * TW / 2 + 6, y0 = (c + r) * TH / 2 - 46, y1 = (c + r + 2.4) * TH / 2 + 6;
+      const cv2 = document.createElement('canvas'); cv2.width = Math.ceil((x1 - x0) * 3); cv2.height = Math.ceil((y1 - y0) * 3);
+      const g0 = g, cx = CX0, cy = CY0; g = cv2.getContext('2d'); g.setTransform(3, 0, 0, 3, 0, 0); g.imageSmoothingEnabled = false; CX0 = -x0; CY0 = -y0;
+      try { pintaMobleD(c, r, 0, 1); } finally { g = g0; CX0 = cx; CY0 = cy; }
+      m = MOBC[c + ',' + r + ',' + n] = {c: cv2, x0, y0, w: cv2.width / 3, h: cv2.height / 3};
+    }
+    return m;
+  }
+  /* nos momentos libres prepara xa todos os mobles, para que non haxa tirón ao achegarse a eles */
+  function prepMobles(n){
+    const L = []; for (let r = 1; r < RR; r++) for (let c = 1; c < CC; c++) if ((G[r][c] === '#' || MAPA[r][c] === 'E') && MAPA[r][c] !== 'X') L.push([c, r]);
+    const ric = window.requestIdleCallback || (f => setTimeout(() => f({timeRemaining: () => 6}), 30));
+    const paso = d => { if (!run || MOBC.n !== n) return; while (L.length && d.timeRemaining() > 2){ const [c, r] = L.shift(); if (!MOBC[c + ',' + r + ',' + n]) faiMoble(c, r, n); } if (L.length) ric(paso, {timeout: 400}); };
+    ric(paso, {timeout: 400});
+  }
+  function pintaMobleD(c, r, t, alfa){
     const n = Object.values(S.cousas).filter(Boolean).length, pal = PALETAS[n], col = pal[(c * 5 + r * 3) % pal.length], k = c * 7 + r * 3;
     if (alfa < 1) g.globalAlpha = alfa;
     if (r === 0 || c === 0){   /* paredes do fondo, altas, con debuxos dos nenos e o rótulo */
@@ -677,7 +705,10 @@ NP.xogos[3] = function(cont, api){
     g.setTransform(3, 0, 0, 3, 0, 0); g.imageSmoothingEnabled = false;
     /* fóra da gardería: fondo morno con lunares, coma o papel dunha sala infantil */
     { const fg = g.createRadialGradient(W / 2, H * .5, 20, W / 2, H * .5, Math.max(W, H) * .8); fg.addColorStop(0, '#f2dcb0'); fg.addColorStop(1, '#d8b888'); g.fillStyle = fg; g.fillRect(0, 0, W, H);
-      g.fillStyle = 'rgba(255,255,255,.35)'; const ox = ((CX0 % 24) + 24) % 24, oy = ((CY0 % 24) + 24) % 24; for (let y = -24 + oy, j = 0; y < H + 24; y += 12, j++) for (let x = -24 + ox + (j % 2) * 12; x < W + 24; x += 24){ g.beginPath(); g.arc(x, y, 1.6, 0, 7); g.fill(); } }
+      const ox = ((CX0 % 24) + 24) % 24, oy = ((CY0 % 24) + 24) % 24;
+      if (!SP.lun || SP.lun.W !== W || SP.lun.H !== H){ const c = document.createElement('canvas'); c.width = (W + 48) * 3; c.height = (H + 48) * 3; const q = c.getContext('2d'); q.scale(3, 3); q.fillStyle = 'rgba(255,255,255,.35)';
+        for (let y = 0, j = 0; y < H + 48; y += 12, j++) for (let x = (j % 2) * 12; x < W + 48; x += 24){ q.beginPath(); q.arc(x, y, 1.6, 0, 7); q.fill(); } SP.lun = {c, W, H}; }
+      g.drawImage(SP.lun.c, ox - 24, oy - 24, W + 48, H + 48); }
     const ch = chan(); g.drawImage(ch.c, CX0 - ch.ox, CY0, ch.c.width / 3, ch.c.height / 3);
     /* brillo no chan das cousas e dos biberóns */
     for (const [kk, o] of Object.entries(COUSAS)) if (!S.cousas[kk]){ g.fillStyle = 'rgba(255,230,90,.5)'; g.beginPath(); g.ellipse(GX(o.c + .5, o.r + .5), GY(o.c + .5, o.r + .5), 16 + Math.sin(t * 4) * 2, 8 + Math.sin(t * 4), 0, 0, 7); g.fill(); }

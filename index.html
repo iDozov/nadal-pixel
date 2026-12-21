@@ -31,6 +31,14 @@
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet"></noscript>
 <style>
+.carga{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(ellipse at 50% 30%,#3d63c8,#1d2f6e 75%);z-index:5}
+.carga img{width:min(64vw,300px);height:auto;image-rendering:pixelated;animation:cargaL 1.6s ease-in-out infinite alternate}
+.carga-b{width:min(56vw,240px);height:12px;border:3px solid #2a1a10;border-radius:8px;background:#fff4dc;overflow:hidden}
+.carga-b i{display:block;height:100%;width:40%;background:repeating-linear-gradient(45deg,#e0443a 0 8px,#fff 8px 16px);border-radius:4px;animation:cargaB 1.1s ease-in-out infinite}
+.carga p{margin:0;color:#fff4dc;font:700 16px system-ui,sans-serif;letter-spacing:.02em;text-shadow:0 2px 0 #1a1440}
+@keyframes cargaB{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+@keyframes cargaL{to{transform:translateY(-6px) scale(1.02)}}
+@media (prefers-reduced-motion:reduce){.carga img,.carga-b i{animation:none}}
 /*
 VOICE: xogo clásico de 32 bits, lexible para todas as idades, cálido e familiar, como un cartucho de Nadal.
 IDEA: o mundo do xogo é a propia web: céspede en cadros, paneis de pergamiño e táboas de madeira.
@@ -557,17 +565,17 @@ body.xogando .final-esc{height:100%;min-height:0;flex:1}
 </style>
 </head>
 <body>
-<div id="app"></div>
-<script src="js/personaxes.js?v=20261221t"></script>
+<div id="app"><div class="carga" role="status" aria-label="Cargando o xogo"><img src="img/logo-pixel.png" alt="Nadal Pixel"><div class="carga-b"><i></i></div><p>Preparando a NoiteBoa…</p></div></div>
+<script src="js/personaxes.js?v=20261221u"></script>
 <script src="js/animacions.js?v=20261221a"></script>
 <script src="js/fondos.js?v=20261221a"></script>
 <script src="js/escena.js?v=20261221a"></script>
 <script src="js/firebase.js?v=20261221a"></script>
 <script src="js/core.js?v=20261221t"></script>
-<script src="js/son.js?v=20261221s"></script>
+<script src="js/son.js?v=20261221u"></script>
 <script src="js/fase1.js?v=20261221s"></script>
 <script src="js/fase2.js?v=20261221s"></script>
-<script src="js/fase3.js?v=20261221s"></script>
+<script src="js/fase3.js?v=20261221u"></script>
 <script src="js/fase2_2d.js?v=20261221s"></script>
 <script src="js/fase3_2d.js?v=20261221s"></script>
 <script src="js/fase4.js?v=20261221t"></script>
@@ -582,6 +590,8 @@ body.xogando .final-esc{height:100%;min-height:0;flex:1}
 <script src="js/finais.js?v=20261221a"></script>
 <script src="js/busto3d.js?v=20261221a"></script>
 <script src="js/intro.js?v=20261221a"></script>
-<script>{ NP.iniciar(); }</script>
+<script>{ /* primeiro recupera os personaxes xa debuxados noutra visita (como moito 600 ms de espera) */
+  let feito = false; const vai = () => { if (feito) return; feito = true; NP.iniciar(); setTimeout(() => NPR.gardarSprites && NPR.gardarSprites(), 6000); };
+  (window.NPR && NPR.restaurar ? NPR.restaurar() : Promise.resolve()).then(vai, vai); setTimeout(vai, 600); }</script>
 </body>
 </html>

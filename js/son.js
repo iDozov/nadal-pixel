@@ -183,7 +183,11 @@
     whoosh: t => ruido(t, .35, {tipo: 'bandpass', f: 600, fF: 3000, v: .15, q: 1.5, dest: fxb}),
     maxia: t => { for (let i = 0; i < 6; i++) osc(t + i * .05, mf(84 + [0, 4, 7, 12, 16, 19][i]), .3, {tipo: 'sine', v: .04, dest: fxb, r: .2, rev: .6}); }
   };
-  function fx(k){ if (!on || !ac || !FX[k]) return; try { FX[k](ac.currentTime + .005); } catch (e){} }
+  /* vibración nos momentos importantes (só en móbiles que a admiten, p. ex. Android); vai co mesmo botón ca o son */
+  const VIB = {ben: 25, mal: [50, 40, 50], golpe: 70, vitoria: [60, 50, 60, 50, 160], derrota: [200], vai: 40};
+  let ultVib = 0;
+  function vibra(k){ if (!on || !VIB[k] || !navigator.vibrate) return; const a = performance.now(); if (a - ultVib < 250 && k !== 'vitoria' && k !== 'derrota') return; ultVib = a; try { navigator.vibrate(VIB[k]); } catch (e){} }
+  function fx(k){ vibra(k); if (!on || !ac || !FX[k]) return; try { FX[k](ac.currentTime + .005); } catch (e){} }
 
   NP.son = {
     /* chamar desde un xesto da persoa (un toque) para que o navegador deixe soar o audio */
