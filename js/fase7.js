@@ -325,7 +325,7 @@ NP.xogos[7] = function(cont, api){
     }
     if (n){ const [fx, fy] = celXY(sy / n, sx / n); S.flot.push({x: fx + L.cs / 2, y: fy + L.cs / 2, txt: '+' + (letras + Math.floor(S.combo * 1.5)), t: .9, t0: .9});
       if (S.combo >= 1) S.flot.push({x: L.bx + L.cs * COLS / 2, y: L.by + L.cs * FILAS * .45, txt: ['', 'Dobre!', 'Triplo!', 'Incrible!', 'Imparable!'][Math.min(4, S.combo)] || 'Imparable!', t: 1.1, t0: 1.1, big: true, cor: '#7af0a0'}); }
-    S.pts += n * 10 * (1 + S.combo * .5);
+    S.pts += n * 10 * (1 + S.combo * .5); NP.son && NP.son.combo && NP.son.combo(S.combo);
     escribe(letras + Math.floor(S.combo * 1.5));
     S.combo++;
     S.fase = 'limpa'; S.tf = .22;
@@ -492,11 +492,12 @@ NP.xogos[7] = function(cont, api){
   /* ================= falas e avisos ================= */
   const FALA = {};
   function fala(quen, txt, dur = 2){
+    NP.son && NP.son.fala();
     let el = FALA[quen]; if (!el){ el = document.createElement('div'); el.className = 'fala6 fala7 ' + quen; falas.appendChild(el); FALA[quen] = el; }
     el.textContent = txt; el.classList.add('on'); el._t = Math.max(dur, 1.1 + txt.length * .05);
   }
   let avisoT = 0;
-  function aviso(t, cls = '', dur = 2.2){ const a = $h('h-aviso'); a.textContent = t; a.className = 'aviso on ' + cls; avisoT = dur; }
+  function aviso(t, cls = '', dur = 2.2){ NP.son && NP.son.aviso(cls); const a = $h('h-aviso'); a.textContent = t; a.className = 'aviso on ' + cls; avisoT = dur; }
   function hud(){
     if (ST){ $h('h-frase').textContent = S.enviadas.length; const b = $h('h-bat'); b.textContent = '∞ · N' + S.nivelST; b.className = ''; }
     else { $h('h-frase').textContent = Math.min(S.fi + 1, frases.length) + '/' + frases.length;

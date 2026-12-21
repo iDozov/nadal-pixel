@@ -58,7 +58,7 @@ NP.xogos[2] = function(cont, api){
 
   let avisoT = 0;
   const VISITAS = [{m: FIN - 10, id: 'bisavo', quen: 'Bisavó Guillermo', di: 'Veño levar os peques, coma sempre…|Ah, que hoxe os levas ti, Alfonso!'}, {m: FIN - 5, id: 'aurea', quen: 'Avoa Áurea', di: 'Tráiovos a roupa para a cea de hoxe…|Aínda non saístes para a gardería?!'}];
-  function aviso(t, cls = '', dur = 2){ const a = $h('h-aviso'); a.textContent = t; a.className = 'aviso on ' + cls; avisoT = dur; }
+  function aviso(t, cls = '', dur = 2){ NP.son && NP.son.aviso(cls); const a = $h('h-aviso'); a.textContent = t; a.className = 'aviso on ' + cls; avisoT = dur; }
 
   /* ---- encaixar ---- */
   const pant = cont.querySelector('.pantalla'), lenzo = cont.querySelector('.lenzo');

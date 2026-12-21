@@ -253,8 +253,8 @@ const fase9 = vista => function(cont, api){
     S.tipoN = (S.tipoN || 0) + 1; const t = tipos[(S.tipoN - 1) % tipos.length]; S.tipo = t; S.pistas++; S.pts = Math.max(0, S.pts - 20);
     di(`${ch(['Xa cho dixen!', 'Ai, Isidro!', 'Escoita ben:', 'Mira que es!'])} ${desc(S.alvo, t)[0].toUpperCase() + desc(S.alvo, t).slice(1)}.`, 4.5);
   }
-  function di(txt, dur = 3, pista = true){ txt = nm(txt); S.falaA = {txt, t: dur}; if (pista) S.pista = txt; }
-  const pop = (txt, x, y, z, cor = '#ffe680') => POPS.push({txt, x, y, z, t: 1.3, cor});
+  function di(txt, dur = 3, pista = true){ NP.son && NP.son.fala(); txt = nm(txt); S.falaA = {txt, t: dur}; if (pista) S.pista = txt; }
+  const pop = (txt, x, y, z, cor = '#ffe680') => { NP.son && NP.son.fx('moeda'); POPS.push({txt, x, y, z, t: 1.3, cor}); };
 
   /* ---------- accións ---------- */
   const angS = c => Math.atan2(c.dy, c.dx), dAng = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));

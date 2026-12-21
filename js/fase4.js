@@ -377,7 +377,7 @@ const XOGO = F5 => function(cont, api){
   if (window.__debug) window['__f' + (F5 ? 5 : 4)] = window.__f4 = {S, van, patr, coches, DEST, terreo, OBX, PROPS, BARCOS, MARISC, VENDIM};
 
   let avisoT = 0;
-  function aviso(t, cls = '', dur = 2){ const a = $h('h-aviso'); a.textContent = t; a.className = 'aviso on ' + cls; avisoT = dur; }
+  function aviso(t, cls = '', dur = 2){ NP.son && NP.son.aviso(cls); const a = $h('h-aviso'); a.textContent = t; a.className = 'aviso on ' + cls; avisoT = dur; }
   function hud(){
     if (F5){
       const a = $h('h-aten'); a.style.width = Math.max(0, S.aten) + '%'; a.style.background = S.dorme ? '#7a6a9a' : S.aten > 45 ? '#3fae4a' : S.aten > 20 ? '#e8b32a' : '#e0443a';
@@ -516,6 +516,7 @@ const XOGO = F5 => function(cont, api){
 
   const FRASES = ['Xeo fresquiño!', 'Aquí tes o xeo!', 'Para o albariño, ben frío!', 'Xeo para o marisco!', 'Veña, que vou con présa!'];
   function actualizar(dt){
+    NP.son && NP.son.motor(Math.abs(van.v) / 100);
     S.t += dt;
     if (!F5){ S.xeo -= dt * 100 / N.tempo; if (S.xeo <= 0){ S.xeo = 0; hud(); return rematar(false); }
       /* o xeo que se derrite pinga da furgoneta: canto máis tarda, máis auga deixa na estrada */

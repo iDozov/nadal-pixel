@@ -247,6 +247,7 @@ NP.xogos[5] = function(cont, api){
      o resto agarda a que remate o globo anterior, e o que non importa (prio 0) pérdese se está ocupada.
      O globo dura polo menos o que leva lelo. */
   function fala(quen, txt, dur = 1.8, cls = '', prio = 1){
+    NP.son && NP.son.fala();
     let el = FALA[quen]; if (!el){ el = document.createElement('div'); el.className = 'fala5 ' + quen; falas.appendChild(el); FALA[quen] = el; el._t = 0; el._p = 0; }
     if (el._t > .4 && (el._p || 0) > prio){ if (prio >= 1) el._q = [txt, dur, cls, prio]; return; }
     if (el._t > .4 && prio <= 0) return;
@@ -265,7 +266,7 @@ NP.xogos[5] = function(cont, api){
     if (Math.abs(sube - (p._sube || 0)) > 1){ p._sube = sube; p.style.bottom = sube ? `calc(var(--strip) + ${44 + sube}px)` : ''; }
   }
   let avisoT = 0;
-  function aviso(t, cls = '', dur = 2){ const a = $h('h-aviso'); a.textContent = t; a.className = 'aviso on ' + cls; avisoT = dur; }
+  function aviso(t, cls = '', dur = 2){ NP.son && NP.son.aviso(cls); const a = $h('h-aviso'); a.textContent = t; a.className = 'aviso on ' + cls; avisoT = dur; }
 
   /* ================= accións ================= */
   function bolsazo(){
@@ -287,6 +288,7 @@ NP.xogos[5] = function(cont, api){
     botons();
   }
   function lanzar(){
+    NP.son && NP.son.fx('whoosh');
     if (S.fin || S.transT > 0 || S.parte !== 2) return;
     if (S.trastes <= 0){ fala('patrucha', 'Xa non me queda nada no bolso!', 1.4); return; }
     if (S.lanT > 0) return; S.lanT = .55;
@@ -324,6 +326,7 @@ NP.xogos[5] = function(cont, api){
   /* ================= actualizar ================= */
   const segDe = z => segs[Math.floor(z / SEG) % segs.length];
   function actualizar(dt){
+    NP.son && NP.son.motor(S.v / 12000, true);
     S.t += dt; if (S.zasT > 0) S.zasT -= dt; if (S.aExT > 0) S.aExT -= dt; if (S.lanT > 0){ S.lanT -= dt; if (S.lanT <= 0) botons(); }
     for (const q in FALA){ const el = FALA[q]; if (el._t > 0){ el._t -= dt; if (el._t <= 0){ el.classList.remove('on'); el._p = 0; if (el._q){ const [a, b, c, d] = el._q; el._q = null; fala(q, a, b, c, d); } } } }
     if (avisoT > 0){ avisoT -= dt; if (avisoT <= 0) $h('h-aviso').className = 'aviso'; }

@@ -673,8 +673,8 @@ NP.xogos[8] = function(cont, api){
 
   /* ======================= ACCIÓNS DE ISA ======================= */
   const FALAS = [], POPS = [], FX = [];
-  const fala = (txt, quen, dur = 1.8, cor = '#ffffff') => { for (const f of FALAS) if (f.quen === quen) f.t = Math.min(f.t, .15); FALAS.push({txt, quen, t: dur, cor}); };
-  const pop = (txt, x, y, cor = '#ffe680') => POPS.push({txt, x, y, t: 1.1, cor});
+  const fala = (txt, quen, dur = 1.8, cor = '#ffffff') => { NP.son && NP.son.fala(); for (const f of FALAS) if (f.quen === quen) f.t = Math.min(f.t, .15); FALAS.push({txt, quen, t: dur, cor}); };
+  const pop = (txt, x, y, cor = '#ffe680') => { NP.son && NP.son.fx('moeda'); POPS.push({txt, x, y, t: 1.1, cor}); };
   const pontos = (n, x, y, cor) => { S.pts += n; pop('+' + n, x, y, cor); };
   const libre = () => S.fase === 'xogo' && S.golpeT <= 0 && S.accT <= 0 && S.masT <= 0;
   function salta(){ if (lock && lock.elixe && !S.ruta){ escolle('gv'); return; } if (!libre() || (S.z > 0 && !S.banco) || S.vz > 0) return; S.vz = 178; S.z = .01; S.saltos++; }
@@ -704,7 +704,7 @@ NP.xogos[8] = function(cont, api){
   }
   function aparta(p, ninja){
     if (p.feito) return; p.feito = true; p.estado = 'aparta'; p.ty = p.y < Ym ? Y0 + ra(0, 3) : Y1 - ra(0, 3); if (p.tipo === 'cola') p.ty = p.y - 4;
-    S.combo = S.comboT > 0 ? S.combo + 1 : 1; S.comboT = 2.2; S.apartados++;
+    S.combo = S.comboT > 0 ? S.combo + 1 : 1; S.comboT = 2.2; S.apartados++; NP.son && NP.son.combo && NP.son.combo(S.combo - 1);
     const n = (ninja ? 30 : 50) * Math.min(4, S.combo); pontos(n, p.x, p.y - 52, S.combo > 1 ? '#ffb86a' : '#ffe680');
     if (S.combo > 1) pop(S.combo + ' SEGUIDOS!', p.x, p.y - 60, '#ff9ad0');
     if (!ninja || Math.random() < .3) setTimeout(() => fala(p.tipo === 'familia' ? 'Bo Nadal!' : ch(['Adiante, rapaza!', 'Perdoa, muller!', 'Pasa, pasa!', 'Uy, perdón!', 'Felices festas!']), p, 1.4, '#fff8e0'), 200);
@@ -718,7 +718,7 @@ NP.xogos[8] = function(cont, api){
   function golpe(dano, de, msg){
     if (S.deus) return;
     if (S.invT > 0 || S.fase !== 'xogo') return;
-    S.enerxia -= dano * N.dano; S.golpeT = .45; S.invT = 1.3; S.kx = (S.x < de.x ? -1 : 1) * 70; S.combo = 0; S.accT = S.masT = 0;
+    NP.son && NP.son.fx('golpe'); S.enerxia -= dano * N.dano; S.golpeT = .45; S.invT = 1.3; S.kx = (S.x < de.x ? -1 : 1) * 70; S.combo = 0; S.accT = S.masT = 0;
     FX.push({tipo: 'estrelas', x: S.x, y: S.y - 46, t: .6}); fala(msg || ch(['Ai! O libro!', 'Coidado co libro!', 'Uiii!']), S, 1.1, '#ffe0e0');
     if (S.enerxia <= 0){ S.enerxia = 0; rematar(false, 'libro'); }
   }

@@ -93,7 +93,7 @@ NP.xogos[3] = function(cont, api){
   if (window.__debug) window.__f3 = {S, ate, bebes, get gatea(){ return gatea; }, get sentado(){ return sentado; }, get durmindo(){ return durmindo; }, ATE: () => ATE};
 
   let avisoT = 0;
-  function aviso(t, cls = '', dur = 2){ const a = $h('h-aviso'); a.textContent = t; a.className = 'aviso on ' + cls; avisoT = dur; }
+  function aviso(t, cls = '', dur = 2){ NP.son && NP.son.aviso(cls); const a = $h('h-aviso'); a.textContent = t; a.className = 'aviso on ' + cls; avisoT = dur; }
 
   /* ---- sprites ---- */
   /* bebé gateando, a dobre detalle: ciclo de catro fotogramas coma un gateo de verdade (man dun lado e xeonllo do outro á vez),

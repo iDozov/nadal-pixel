@@ -91,9 +91,9 @@ NP.xogos[12] = function(cont, api){
     inp.kx = (KEYS.arrowright || KEYS.d ? 1 : 0) - (KEYS.arrowleft || KEYS.a ? 1 : 0); };
   const kd = e => tecla(e, true), ku = e => tecla(e, false); addEventListener('keydown', kd); addEventListener('keyup', ku);
 
-  const aviso = (txt, c = '', d = 2.2) => { S.avisos = [{txt, c, t: d}]; };
-  const fala = (quen, txt, d = 2.4) => { S.globos = S.globos.filter(b => b.quen !== quen); S.globos.push({quen, txt, t: d}); };
-  const pop = (txt, x, c = '#fff27a') => S.pop.push({txt, x, y: FY - 80, t: 1.3, c, cuarto: S.cuarto});
+  const aviso = (txt, c = '', d = 2.2) => { NP.son && NP.son.aviso(c); S.avisos = [{txt, c, t: d}]; };
+  const fala = (quen, txt, d = 2.4) => { NP.son && NP.son.fala(); S.globos = S.globos.filter(b => b.quen !== quen); S.globos.push({quen, txt, t: d}); };
+  const pop = (txt, x, c = '#fff27a') => (NP.son && NP.son.fx('moeda'), S.pop.push({txt, x, y: FY - 80, t: 1.3, c, cuarto: S.cuarto}));
   const man = () => { const a = ALTO * NPR.kh('leo'); return [S.x + (S.vx ? S.dir * a * .18 : 0), FY - a * .3]; };
   const voar = (it, de, a, fin, alto = 16) => { it.voo = true; S.voos.push({it, de, a, t: 0, d: .36, alto, fin, cuarto: S.cuarto}); };
 

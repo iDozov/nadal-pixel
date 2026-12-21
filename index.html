@@ -177,7 +177,8 @@ table.marc{width:100%;border-collapse:collapse}
 .pantalla{position:relative;line-height:0}
 .pantalla canvas{width:100%;height:auto;image-rendering:pixelated;display:block;aspect-ratio:288/480}
 /* modo xogo: a consola ocupa a pantalla, centrada */
-.sair{display:none}
+.sair{display:none}.son-bt{display:none}
+body.xogando .son-bt{display:inline-flex;align-items:center;justify-content:center;position:absolute;z-index:31;top:calc(max(10px,env(safe-area-inset-top)) + 54px);right:max(10px,env(safe-area-inset-right));width:40px;height:40px;padding:0;font-size:18px;background:rgba(255,244,214,.88);border:3px solid var(--lin);border-radius:50%;box-shadow:0 2px 0 var(--lin);cursor:pointer}
 body.xogando{overflow:hidden}
 body.xogando .marco{position:fixed;inset:0;z-index:30;margin:0;border-radius:0;display:flex;justify-content:center;align-items:stretch;
   padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
@@ -556,21 +557,22 @@ body.xogando .final-esc{height:100%;min-height:0;flex:1}
 <script src="js/fondos.js?v=20261221a"></script>
 <script src="js/escena.js?v=20261221a"></script>
 <script src="js/firebase.js?v=20261221a"></script>
-<script src="js/core.js?v=20261221a"></script>
-<script src="js/fase1.js?v=20261221a"></script>
-<script src="js/fase2.js?v=20261221a"></script>
-<script src="js/fase3.js?v=20261221a"></script>
-<script src="js/fase2_2d.js?v=20261221a"></script>
-<script src="js/fase3_2d.js?v=20261221a"></script>
-<script src="js/fase4.js?v=20261221a"></script>
-<script src="js/fase5.js?v=20261221a"></script>
-<script src="js/fase6.js?v=20261221a"></script>
-<script src="js/fase7.js?v=20261221a"></script>
-<script src="js/fase8.js?v=20261221a"></script>
-<script src="js/fase9.js?v=20261221a"></script>
-<script src="js/fase10.js?v=20261221f10"></script>
-<script src="js/fase11.js?v=20261221a"></script>
-<script src="js/fase12.js?v=20261221a"></script>
+<script src="js/core.js?v=20261221s"></script>
+<script src="js/son.js?v=20261221s"></script>
+<script src="js/fase1.js?v=20261221s"></script>
+<script src="js/fase2.js?v=20261221s"></script>
+<script src="js/fase3.js?v=20261221s"></script>
+<script src="js/fase2_2d.js?v=20261221s"></script>
+<script src="js/fase3_2d.js?v=20261221s"></script>
+<script src="js/fase4.js?v=20261221s"></script>
+<script src="js/fase5.js?v=20261221s"></script>
+<script src="js/fase6.js?v=20261221s"></script>
+<script src="js/fase7.js?v=20261221s"></script>
+<script src="js/fase8.js?v=20261221s"></script>
+<script src="js/fase9.js?v=20261221s"></script>
+<script src="js/fase10.js?v=20261221s"></script>
+<script src="js/fase11.js?v=20261221s"></script>
+<script src="js/fase12.js?v=20261221s"></script>
 <script src="js/finais.js?v=20261221a"></script>
 <script src="js/busto3d.js?v=20261221a"></script>
 <script src="js/intro.js?v=20261221a"></script>

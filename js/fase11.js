@@ -106,9 +106,9 @@ NP.xogos[11] = function(cont, api){
   const kd = e => tecla(e, true), ku = e => tecla(e, false); addEventListener('keydown', kd); addEventListener('keyup', ku);
 
   /* ---------- avisos, globos e puntos ---------- */
-  const aviso = (txt, c = '', d = 2.2) => { S.avisos = [{txt, c, t: d}]; };
-  const fala = (quen, txt, d = 2.6) => { S.globos = S.globos.filter(b => b.quen !== quen); S.globos.push({quen, txt, t: d}); };
-  const pop = (txt, x, y = FY - 96, c = '#fff27a') => S.pop.push({txt, x, y, t: 1.3, c});
+  const aviso = (txt, c = '', d = 2.2) => { NP.son && NP.son.aviso(c); S.avisos = [{txt, c, t: d}]; };
+  const fala = (quen, txt, d = 2.6) => { NP.son && NP.son.fala(); S.globos = S.globos.filter(b => b.quen !== quen); S.globos.push({quen, txt, t: d}); };
+  const pop = (txt, x, y = FY - 96, c = '#fff27a') => (NP.son && NP.son.fx('moeda'), S.pop.push({txt, x, y, t: 1.3, c}));
   const abre = (k, d = .9) => { S.abre[k] = {t0: S.t, d}; };
 
   /* ---------- física dos obxectos: voos en arco entre as mans e os mobles ---------- */

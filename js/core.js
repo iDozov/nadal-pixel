@@ -304,9 +304,10 @@ function verFase(n){
       <p>${esc(f.historia)}</p>
       ${miña ? `<p class="mellor">A túa mellor marca: <b>${miña.p} puntos</b></p>` : ''}
     </aside>
-    <div class="marco"><button class="sair" id="sair" aria-label="Saír do xogo">✕ Saír</button><div id="xogo" class="xogo"></div></div>
+    <div class="marco"><button class="sair" id="sair" aria-label="Saír do xogo">✕ Saír</button><button class="son-bt" id="son-bt" type="button" aria-label="Son acendido ou apagado">${!NP.son || NP.son.activo() ? '🔊' : '🔇'}</button><div id="xogo" class="xogo"></div></div>
   </main>`;
   $('#cambiar').onclick = () => escoller();
+  $('#son-bt').onclick = e => { const on = NP.son ? NP.son.alternar() : false; e.currentTarget.textContent = on ? '🔊' : '🔇'; };
   intro(n);
 }
 /* modos de xogo opcionais dunha fase (p. ex. «Sen tempo» na 7): o xogo declara .modos e o escollido gárdase */
@@ -361,18 +362,20 @@ function modoXogo(on){
 }
 function comezar(n){
   const el = $('#xogo');
+  if (NP.son){ NP.son.desbloquear(); NP.son.parar(); }
   const pediu = !document.body.classList.contains('xogando') && modoXogo(true);
   let espera = null;
-  $('#sair').onclick = () => { if (espera){ clearInterval(espera); espera = null; } if (st.xogo){ st.xogo.stop(); st.xogo = null; } modoXogo(false); intro(n); };
+  $('#sair').onclick = () => { if (NP.son) NP.son.parar(); if (espera){ clearInterval(espera); espera = null; } if (st.xogo){ st.xogo.stop(); st.xogo = null; } modoXogo(false); intro(n); };
   /* ao entrar en pantalla completa, o navegador amosa uns segundos o seu aviso para saír (non se pode quitar):
      facemos unha conta atrás curta para que desapareza antes de que comece a fase */
   if (pediu){ let k = 3; const fam0 = FAM.find(x => x.fase === n);
     el.innerHTML = `<div class="conta-fs"><p>${esc(fam0 ? fam0.nome : '')}, preparad${fam0 && ['veronica', 'atenea', 'aurita', 'sofia', 'iris', 'isa', 'aurea'].includes(fam0.id) ? 'a' : 'o'}?</p><b>${k}</b></div>`;
-    espera = setInterval(() => { k--; const b = el.querySelector('.conta-fs b'); if (k > 0){ if (b) b.textContent = k; return; } clearInterval(espera); espera = null; if (document.body.classList.contains('xogando')) arranca(n, el); }, 900);
+    if (NP.son) NP.son.fx('conta'); espera = setInterval(() => { k--; const b = el.querySelector('.conta-fs b'); if (k > 0){ if (b) b.textContent = k; if (NP.son) NP.son.fx('conta'); return; } clearInterval(espera); espera = null; if (document.body.classList.contains('xogando')) arranca(n, el); }, 900);
     return; }
   arranca(n, el);
 }
 function arranca(n, el){
+  if (NP.son){ NP.son.fx('vai'); NP.son.musica(n); }
   const nivel = NIVEIS.find(v => v.id === st.nivel) || NIVEIS[1];
   st.xogo = (vistaDe(n) === '2d' && NP.xogos2d && NP.xogos2d[n] ? NP.xogos2d[n] : NP.xogos[n])(el, {
     nivel: nivel.id, modo: modoDe(n),
@@ -381,6 +384,7 @@ function arranca(n, el){
     feita: m => XOGADORES.some(x => fasesDe(x.id)['f' + m]),
     fin: async res => {
       st.xogo = null;
+      if (NP.son){ NP.son.parar(); NP.son.fx(res.ok ? 'vitoria' : 'derrota'); }
       if (res.ok && NP.final && !st.sinFinal){ try { await NP.final(el, n, res); } catch (e){ console.error(e); } }
       let msg = '';
       if (res.bi != null && n === 7){
@@ -421,6 +425,7 @@ function pintar(){
   }
 }
 function ruta(){
+  if (NP.son) NP.son.parar();
   if (st.xogo){ st.xogo.stop(); st.xogo = null; }
   if (document.body.classList.contains('xogando')) modoXogo(false);
   const h = location.hash.slice(1);

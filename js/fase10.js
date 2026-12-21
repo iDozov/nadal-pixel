@@ -246,7 +246,7 @@ NP.xogos[10] = function(cont, api){
   const cars = [];
   const lim = () => segDe(S.z + CAMH * DEPTH).tramo.lim;
   const dobre = () => !!segDe(S.z).tramo.dobre;
-  function di(quen, txt, dur = 2.6){ S.fala = {quen, txt, t: dur}; }
+  function di(quen, txt, dur = 2.6){ NP.son && NP.son.fala(); S.fala = {quen, txt, t: dur}; }
   const fmtH = m => `${Math.floor(m / 60)}:${String(Math.floor(m % 60)).padStart(2, '0')}`;
 
   /* ---------- tráfico ---------- */
@@ -326,7 +326,7 @@ NP.xogos[10] = function(cont, api){
     const fc = waEl.querySelector('canvas').getContext('2d'); fc.clearRect(0, 0, 60, 50); fc.imageSmoothingEnabled = false; fc.drawImage(NPR.cara(w.id, null, 0), 0, 0, 60, 50); }
   function respondeWA(i){ if (!waAct) return; const w = waAct; waAct = null; waEl.hidden = true; w.fx[i](); hud(); }
   const pops = [];
-  const pop = (t, c) => pops.push({t, c, k: 1.2});
+  const pop = (t, c) => { NP.son && NP.son.aviso(c === 'mal' ? 'mal' : 'ben'); pops.push({t, c, k: 1.2}); };
 
   /* ---------- entrada ---------- */
   bAv.addEventListener('pointerdown', e => { e.preventDefault(); avisar(); });
@@ -364,6 +364,7 @@ NP.xogos[10] = function(cont, api){
 
   /* ================= ACTUALIZAR ================= */
   function actualizar(dt){
+    NP.son && NP.son.motor(S.v / 5200, true);
     S.t += dt; for (const k of ['flash', 'treme', 'recalc', 'aviso', 'bromaT', 'ocupado']) if (S[k] > 0) S[k] = Math.max(0, S[k] - dt);
     if (S.fala && (S.fala.t -= dt) <= 0) S.fala = null;
     if (S.banner && (S.banner.t -= dt) <= 0) S.banner = null;

@@ -51,7 +51,7 @@ NP.xogos[1] = function(cont, api){
   if (window.__debug){ window.__f1 = S; window.__f1o = {OBRAS, MOVIL}; }
 
   let avisoT = 0;
-  function aviso(t, cls = ''){ const a = $h('h-aviso'); a.textContent = t; a.className = 'aviso on ' + cls; avisoT = 1.6; }
+  function aviso(t, cls = ''){ NP.son && NP.son.aviso(cls); const a = $h('h-aviso'); a.textContent = t; a.className = 'aviso on ' + cls; avisoT = 1.6; }
 
   /* ---- entrada ---- */
   /* mandos unificados: frechas = dirección; azul (Z / Intro) = acelerar; vermello (X / Espazo) = frear */
@@ -368,6 +368,7 @@ NP.xogos[1] = function(cont, api){
 
   /* ---- lóxica ---- */
   function actualizar(dt, t){
+    NP.son && NP.son.motor(S.v / 140);
     /* pedais progresivos: o pé vai entrando aos poucos e o motor empurra menos canto máis rápido vas */
     S.gas = Math.max(0, Math.min(1, (S.gas || 0) + (k.a ? 1.6 : -3) * dt));
     S.freo = Math.max(0, Math.min(1, (S.freo || 0) + (k.b ? 2 : -4) * dt));

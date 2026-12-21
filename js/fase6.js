@@ -142,11 +142,12 @@ NP.xogos[6] = function(cont, api){
   /* ================= falas (globos de Sofía e da porta) ================= */
   const FALA = {};
   function fala(quen, txt, dur = 2){
+    NP.son && NP.son.fala();
     let el = FALA[quen]; if (!el){ el = document.createElement('div'); el.className = 'fala6 ' + quen; falas.appendChild(el); FALA[quen] = el; }
     el.textContent = txt; el.classList.add('on'); el._t = Math.max(dur, 1.1 + txt.length * .05);
   }
   let avisoT = 0;
-  function aviso(t, cls = '', dur = 2.2){ const a = $h('h-aviso'); a.textContent = t; a.className = 'aviso on ' + cls; avisoT = dur; }
+  function aviso(t, cls = '', dur = 2.2){ NP.son && NP.son.aviso(cls); const a = $h('h-aviso'); a.textContent = t; a.className = 'aviso on ' + cls; avisoT = dur; }
 
   /* ================= lista da maleta (HUD) ================= */
   const EXTRAS = 3, mais = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const q = c.getContext('2d'); q.strokeStyle = '#4a2c20'; q.setLineDash([3, 2]); q.lineWidth = 2; q.strokeRect(4, 4, 24, 24); q.font = '900 15px system-ui, sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillStyle = '#4a2c20'; q.fillText('+1', 16, 17); return c; })();
