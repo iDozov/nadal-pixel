@@ -22,7 +22,7 @@ const NIV = {
   dificil: {ini: 40, rit: .25, tol: 2,  traf: .7,  maxT: 4, vmax: 32, avisa: false, extra: [1900, 3100, 4600]},
 };
 NP.xogos[1] = function(cont, api){
-  const N = NIV[api.nivel] || NIV.normal;
+  const N = NP.marxe(NIV[api.nivel] || NIV.normal, api, (k, n) => ({rit: n.rit / k, tol: n.tol + 3}));
   OBRAS.d0 = 1000 + Math.random() * 500 | 0; OBRAS.d1 = OBRAS.d0 + 300;
   MOVIL.length = 0; MOVIL.push(2300 + Math.random() * 1300 | 0); if (api.nivel === 'dificil') MOVIL.push(OBRAS.d0 + 120 + Math.random() * 120 | 0);   /* en Difícil, outro dentro das obras */
   const RAD = RADARES.concat(N.extra).filter(r => !enObras(r)).concat(MOVIL).sort((a, b) => a - b), avisados = new Set();
@@ -571,7 +571,7 @@ NP.xogos[1] = function(cont, api){
       const sobra = Math.max(0, 60 - S.min);
       const puntos = Math.max(100, Math.round(500 + sobra * 45 + S.cafes * 50 - S.multas * 150 - S.golpes * 30));
       const hm = Math.floor(S.min);
-      api.fin({ok: true, puntos, cafes: S.cafes, titulo: `Verónica chegou a Caldas ás 7:${String(hm).padStart(2, '0')}`,
+      api.fin({ok: true, med: [!S.multas, !S.golpes], puntos, cafes: S.cafes, titulo: `Verónica chegou a Caldas ás 7:${String(hm).padStart(2, '0')}`,
         detalle: [`Minutos de marxe: ${Math.floor(sobra)}`, `Cafés: ${S.cafes}`, `Multas: ${S.multas}`, `Choques: ${S.golpes}`]});
     }, 700);
   }

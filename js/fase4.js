@@ -88,7 +88,7 @@ const preMar = (x, y, d = 2) => { const i = Math.floor(x / CEL), j = Math.floor(
 const XOGO = F5 => function(cont, api){
   prepMar();
   let VW = VW0;   // o ancho da vista adáptase á pantalla (máis ancho co móbil deitado)
-  const N = F5 ? (NIV5[api.nivel] || NIV5.normal) : (NIV[api.nivel] || NIV.normal);
+  const N = F5 ? (NIV5[api.nivel] || NIV5.normal) : NP.marxe(NIV[api.nivel] || NIV.normal, api, (k, n) => ({tempo: n.tempo * k}));
   cont.innerHTML = `
     ${F5 ? `<div class="hud hud4 hud5">
       <div class="xeo"><small>Moncha</small><span class="barra"><i id="h-aten"></i></span></div>
@@ -1172,7 +1172,7 @@ const XOGO = F5 => function(cont, api){
       const feitas = S.entregas.filter(e => e.feito).length;
       if (!ok){ api.fin({ok: false, titulo: 'O xeo derreteuse!', detalle: [`Entregas: ${feitas} de ${S.entregas.length}`, `Golpes: ${S.golpes}`]}); return; }
       const puntos = Math.round(S.pts + 300 + S.xeo * 4 - S.golpes * 40);
-      api.fin({ok: true, puntos: Math.max(0, puntos), titulo: 'Guillermo repartiu todo o xeo a tempo!',
+      api.fin({ok: true, med: [!S.golpes, S.xeo >= 25], puntos: Math.max(0, puntos), titulo: 'Guillermo repartiu todo o xeo a tempo!',
         detalle: [`Entregas: ${feitas} de ${S.entregas.length}`, `Xeo que sobrou: ${Math.round(S.xeo)} %`, `Golpes: ${S.golpes}`, `Coches que patinaron: ${S.patinan}`]});
     }, ok ? 200 : 900);
   }

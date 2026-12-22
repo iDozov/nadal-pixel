@@ -27,7 +27,7 @@ const BROMAS = ['Sabes por que o polbo non vai á cea? Porque non ten tempo, ten
   'Vero, se chegamos tarde, a culpa é do GPS, eh?', 'Sabes cal é o colmo dun condutor? Ter un volante e non poder voar!', 'Se Papá Noel conducise coma ti, xa repartira todo en Pontevedra!'];
 
 NP.xogos[10] = function(cont, api){
-  const N = NIV10[api.nivel] || NIV10.normal;
+  const N = NP.marxe(NIV10[api.nivel] || NIV10.normal, api, k => ({lento: k}));
   const rnd = n => Math.random() * n | 0, ch = a => a[rnd(a.length)];
   const W0 = 270, H0 = 342; let W = W0, H = H0;
   cont.innerHTML = `
@@ -374,7 +374,7 @@ NP.xogos[10] = function(cont, api){
     if (S.fase === 'conta'){ S.contaT -= dt; if (S.contaT <= 0){ S.fase = 'xogo'; S.banner = {txt: 'En marcha!', t: 1.4}; } return; }
     if (S.fase !== 'xogo' && S.fase !== 'chega') return;
     /* reloxo */
-    S.hora = HORA0 + S.t * MIN_S + S.pen;
+    S.hora = HORA0 + S.t * MIN_S / (N.lento || 1) + S.pen;
     const L = lim() / KMH;
     /* --- condución --- */
     let alvo;
@@ -807,7 +807,7 @@ NP.xogos[10] = function(cont, api){
     const tarde = Math.round(S.hora - N.limite), sobra = Math.max(0, Math.round(N.limite - S.hora));
     if (!ok){ api.fin({ok: false, titulo: 'Chegastes tarde á cea!', detalle: [`Hora de chegada: ${fmtH(S.hora)} (${tarde} min tarde)`, `Multas: ${S.multas}`, 'Truco: segue o GPS nos cruces, avisa dos radares e non deixes que Verónica se poña nerviosa: cando estoupa, xa non che fai caso.']}); return; }
     const premio = !S.multas && S.limons, puntos = Math.round(S.pts + sobra * 30 + (S.multas ? 0 : 200) + (premio ? 300 : 0) + Math.max(0, 60 - S.nerv) * 2);
-    api.fin({ok: true, puntos, tarta: S.limons, titulo: 'Chegastes a Trivi a tempo!', detalle: [`Hora de chegada: ${fmtH(S.hora)} (sobran ${sobra} min, +${sobra * 30})`, S.multas ? `Multas: ${S.multas}` : 'Sen ningunha multa! (+200)', `Nervios de Verónica ao chegar: ${Math.round(S.nerv)} %`, S.limons ? 'E traedes a tarta de almendra da Confitería Montse!' : null, premio ? '🏆 Premio copiloto perfecto: sen multas e coa tarta! (+300)' : null, ALF.n ? `Alfonso tivo que intentalo ${ALF.n + 1} veces` : null].filter(Boolean)});
+    api.fin({ok: true, med: [!S.multas, !!S.limons], puntos, tarta: S.limons, titulo: 'Chegastes a Trivi a tempo!', detalle: [`Hora de chegada: ${fmtH(S.hora)} (sobran ${sobra} min, +${sobra * 30})`, S.multas ? `Multas: ${S.multas}` : 'Sen ningunha multa! (+200)', `Nervios de Verónica ao chegar: ${Math.round(S.nerv)} %`, S.limons ? 'E traedes a tarta de almendra da Confitería Montse!' : null, premio ? '🏆 Premio copiloto perfecto: sen multas e coa tarta! (+300)' : null, ALF.n ? `Alfonso tivo que intentalo ${ALF.n + 1} veces` : null].filter(Boolean)});
   }
   let run = true, raf = 0, last = 0;
   function loop(ts){

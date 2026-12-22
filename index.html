@@ -574,6 +574,17 @@ body.xogando .final-esc{height:100%;min-height:0;flex:1}
 body.xogando .hud:has(.lim){grid-template-columns:auto 1fr auto auto;gap:12px}
 body.xogando .hud10,body.xogando .hud9,body.xogando .hud7{gap:16px}
 @media (max-width:400px){body.xogando .hud:has(.lim){gap:8px}body.xogando .hud:has(.lim) small{font-size:13px}}
+.med-l{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:min(100%,400px)}
+.med-l li{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:14px;line-height:1.25;color:#c8c4da;text-align:center}
+.med-l b{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;font-size:22px;font-weight:400;background:#2c3658;border:3px solid #55608a;filter:grayscale(1);opacity:.75}
+.med-l .si{color:#ffe9a8}.med-l .si b{background:radial-gradient(circle at 35% 30%,#fff3b8,#ffc83a 55%,#c8861a);border-color:#7a4a10;filter:none;opacity:1}
+.med-l em{display:block;font-style:normal;font-weight:800;color:#7ae08a}.med-l .nova b{animation:med .7s ease-out}
+@keyframes med{0%{transform:scale(0) rotate(-120deg)}70%{transform:scale(1.25)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.med-l .nova b{animation:none}}
+.med-c{width:100%;display:grid;justify-items:center;gap:8px}.med-c p{margin:0}
+.meds{display:flex;gap:4px;justify-content:center;margin-top:4px}.meds i{width:12px;height:12px;border-radius:50%;border:2px solid #a07a48;background:rgba(74,44,32,.12)}.meds i.si{background:#ffc02a;border-color:#7a4a10}
+.axuda-of{display:grid;justify-items:center;gap:10px;max-width:38ch;padding:12px 14px;border:3px solid var(--ouro);border-radius:8px;background:rgba(255,210,58,.12)}.axuda-of p{margin:0}
+.prog{flex-wrap:wrap}.dip{display:grid;gap:14px;justify-items:center}.dip img{width:min(100%,520px);height:auto;border-radius:6px;box-shadow:0 4px 0 var(--lin)}
 </style>
 </head>
 <body>
@@ -583,22 +594,23 @@ body.xogando .hud10,body.xogando .hud9,body.xogando .hud7{gap:16px}
 <script src="js/fondos.js?v=20261221a"></script>
 <script src="js/escena.js?v=20261222a"></script>
 <script src="js/firebase.js?v=20261222a"></script>
-<script src="js/core.js?v=20261222a"></script>
+<script src="js/core.js?v=20261223a"></script>
+<script src="js/premios.js?v=20261223a"></script>
 <script src="js/son.js?v=20261222a"></script>
-<script src="js/fase1.js?v=20261222a"></script>
-<script src="js/fase2.js?v=20261222a"></script>
-<script src="js/fase3.js?v=20261222a"></script>
-<script src="js/fase2_2d.js?v=20261222a"></script>
-<script src="js/fase3_2d.js?v=20261222a"></script>
-<script src="js/fase4.js?v=20261222a"></script>
-<script src="js/fase5.js?v=20261222a"></script>
-<script src="js/fase6.js?v=20261222a"></script>
-<script src="js/fase7.js?v=20261222a"></script>
-<script src="js/fase8.js?v=20261222a"></script>
-<script src="js/fase9.js?v=20261222a"></script>
-<script src="js/fase10.js?v=20261222a"></script>
-<script src="js/fase11.js?v=20261222a"></script>
-<script src="js/fase12.js?v=20261222a"></script>
+<script src="js/fase1.js?v=20261223a"></script>
+<script src="js/fase2.js?v=20261223a"></script>
+<script src="js/fase3.js?v=20261223a"></script>
+<script src="js/fase2_2d.js?v=20261223a"></script>
+<script src="js/fase3_2d.js?v=20261223a"></script>
+<script src="js/fase4.js?v=20261223a"></script>
+<script src="js/fase5.js?v=20261223a"></script>
+<script src="js/fase6.js?v=20261223a"></script>
+<script src="js/fase7.js?v=20261223a"></script>
+<script src="js/fase8.js?v=20261223a"></script>
+<script src="js/fase9.js?v=20261223a"></script>
+<script src="js/fase10.js?v=20261223a"></script>
+<script src="js/fase11.js?v=20261223a"></script>
+<script src="js/fase12.js?v=20261223a"></script>
 <script src="js/finais.js?v=20261221a"></script>
 <script src="js/busto3d.js?v=20261221a"></script>
 <script src="js/intro.js?v=20261221a"></script>

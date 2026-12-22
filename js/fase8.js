@@ -45,7 +45,7 @@ const ACENTO = {'Á': 'A', 'É': 'E', 'Í': 'I', 'Ó': 'O', 'Ú': 'U', 'Ñ': 'N'
 
 if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r){ r = Math.min(+r || 0, w / 2, h / 2); this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath(); };
 NP.xogos[8] = function(cont, api){
-  const N = NIV8[api.nivel] || NIV8.normal;
+  const N = NP.marxe(NIV8[api.nivel] || NIV8.normal, api, (k, n) => ({tempo: Math.round(n.tempo * k), dano: n.dano / k}));
   cont.innerHTML = `
     <div class="hud hud8 arcade8"><div><small>FASE 8</small><b id="h-tramo">PORTA DO SOL</b></div></div>
     <div class="pantalla"><div class="lenzo"><canvas width="${W * K}" height="${H * K}" style="aspect-ratio:${W}/${H}" aria-label="Isa camiña polas rúas de Vigo iluminadas cara á casa"></canvas></div></div>
@@ -1167,7 +1167,7 @@ NP.xogos[8] = function(cont, api){
         detalle: [`Chegaches a: ${S.tr ? S.tr.nome : 'Porta do Sol'}`, `Persoas que che deixaron paso: ${S.apartados}`, `Avós endereitados: ${S.curas}`, 'Truco: o botón azul pide paso (e cura costas); o vermello salta patinetes, cables e inchables.']});
       return; }
     const bonTempo = Math.round(S.tempo * 10), bonLibro = Math.round(S.enerxia * 5), puntos = Math.round(S.pts + bonTempo + bonLibro);
-    api.fin({ok: true, puntos, titulo: S.gofre ? 'Na casa, co libro… e co gofre!' : 'Isa chegou ao portal co libro!', detalle: [
+    api.fin({ok: true, med: [S.enerxia >= 70, S.curas >= 2], puntos, titulo: S.gofre ? 'Na casa, co libro… e co gofre!' : 'Isa chegou ao portal co libro!', detalle: [
       `Ruta: ${S.ruta === 'uz' ? 'Príncipe → Urzaiz → Vialia → Llorones' : 'Príncipe → Colón → Gran Vía → Venezuela → Llorones'}`,
       `Tempo que sobrou: ${Math.ceil(S.tempo)} s (+${bonTempo})`, `Estado do libro: ${Math.round(S.enerxia)} % (+${bonLibro})`,
       `Xente que che deixou paso: ${S.apartados} · Avós endereitados: ${S.curas}`, S.boings ? `Rebotes nos inchables: ${S.boings}` : null, S.gofre ? 'Gofre sen glute de Bico de Xeado: si!' : null, S.castanas ? 'Castañas quentes: si!' : null].filter(Boolean)});

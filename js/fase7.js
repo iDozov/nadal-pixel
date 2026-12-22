@@ -39,7 +39,7 @@ const RESPOSTA_A = [[/Boas tardes/, 'Boas tardes, Iris! 👋'], [/deséxalle$/, 
 const LIXO = ['jjjkkç', 'ççççñ', 'aaaaaa', 'bbbbb', 'ñññkk', 'tttttt'];
 
 NP.xogos[7] = function(cont, api){
-  const N = NIV7[api.nivel] || NIV7.normal;
+  const N = NP.marxe(NIV7[api.nivel] || NIV7.normal, api, (k, n) => ({bat: Math.round(n.bat * k)}));
   /* modo «Sen tempo»: sen batería; as fichas van caendo desde arriba e pérdese cando xa non caben */
   const ST = api.modo === 'sentempo', MELLOR_ST = 'np-f7-sentempo-' + api.nivel;
   let VW = 300, H = 520;
@@ -963,7 +963,7 @@ NP.xogos[7] = function(cont, api){
       api.fin({ok: false, bi: pts, titulo: 'O móbil encheuse de fichas!', detalle: [`Puntos: ${pts}`, `Mensaxes enviadas: ${S.enviadas.length}` + (S.roldas ? ` (${S.roldas} felicitación${S.roldas > 1 ? 's' : ''} completa${S.roldas > 1 ? 's' : ''})` : ''), `Caídas de fichas aguantadas: ${S.caidas}`, nova2 ? 'Nova mellor marca neste dispositivo! 🏆' : `Mellor marca neste dispositivo: ${mel}`, 'Modo batería infinita: non conta para o marcador familiar']}); return; }
     if (!ok){ api.fin({ok: false, titulo: 'O móbil de Iris apagouse!', detalle: [`Mensaxes enviadas: ${S.enviadas.length} de ${frases.length}`, `Trasnadas de Atenea e Leo: ${S.trasnadas}`, 'Proba outra vez: os bocadillos calman aos nenos!']}); return; }
     const puntos = Math.round(300 + S.pts + S.bat * 25 + S.especiais * 15 + S.frenadas * 30);
-    api.fin({ok: true, puntos, respostas: finais(), posdata: posdata(), titulo: 'A mensaxe chegou a AGUADE!', detalle: [`Mensaxes enviadas: ${frases.length} ✓✓`, `Batería que sobrou: ${Math.ceil(S.bat / N.bat * 100)} %`, `Especiais: ${S.especiais} · Merendas: ${S.frenadas}`, `Trasnadas de Atenea e Leo: ${S.trasnadas}`]});
+    api.fin({ok: true, med: [S.bat / N.bat >= .25, S.especiais >= 4], puntos, respostas: finais(), posdata: posdata(), titulo: 'A mensaxe chegou a AGUADE!', detalle: [`Mensaxes enviadas: ${frases.length} ✓✓`, `Batería que sobrou: ${Math.ceil(S.bat / N.bat * 100)} %`, `Especiais: ${S.especiais} · Merendas: ${S.frenadas}`, `Trasnadas de Atenea e Leo: ${S.trasnadas}`]});
   }
   let run = true, raf = 0, last = 0;
   function loop(ts){

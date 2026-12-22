@@ -38,7 +38,7 @@ const cx = c => c * T + T / 2, cy = r => OY + r * T + T / 2;
 
 NP.xogos[3] = function(cont, api){
   let W = W0, H = H0;   // a vista adáptase á forma da pantalla
-  const N = NIV[api.nivel] || NIV.normal;
+  const N = NP.marxe(NIV[api.nivel] || NIV.normal, api, (k, n) => ({vidas: n.vidas + 1, super: n.super * k, velB: n.velB / Math.sqrt(k)}));
   cont.innerHTML = `
     <div class="hud hud3">
       <div class="obx" aria-label="Cousas recollidas"><img class="px" id="o-P" alt="Peluche"><img class="px" id="o-M" alt="Merenda"><img class="px" id="o-R" alt="Roupa"></div>
@@ -765,7 +765,7 @@ NP.xogos[3] = function(cont, api){
       if (!ok){ api.fin({ok: false, titulo: 'Atenea quedou sen chupetes!', detalle: [`Cousas recollidas: ${Object.values(S.cousas).filter(Boolean).length} de 3`, `Galletiñas: ${S.comidas}`]}); return; }
       const tempo = Math.round(S.t), bonus = Math.max(0, 180 - tempo) * 2;
       const puntos = Math.round(S.pts + S.vidas * 80 + bonus);
-      api.fin({ok: true, puntos, titulo: 'Atenea sae ao xardín co peluche, a merenda e a roupa!',
+      api.fin({ok: true, med: [S.durmidos >= 3, S.vidas >= N.vidas], puntos, titulo: 'Atenea sae ao xardín co peluche, a merenda e a roupa!',
         detalle: [`Tempo: ${Math.floor(tempo / 60)}:${String(tempo % 60).padStart(2, '0')}`, `Galletiñas: ${S.comidas} de ${totalG}`, `Bebés durmidos: ${S.durmidos}`, `Chupetes que lle quedan: ${S.vidas}`]});
     }, 700);
   }

@@ -25,7 +25,7 @@ const ISA_DI = ['Sofía, que nos imos!', 'Estás xa, Sofía?', 'Colliches o pixa
 const ISI_DI = ['Sofía, cinco minutos!', 'Non te esquezas do cepillo!', 'Imos tarde, eh!', 'Vou contando: dez, nove, oito…', 'Sofía, rapidiño!'];
 
 NP.xogos[6] = function(cont, api){
-  const N = NIV6[api.nivel] || NIV6.normal;
+  const N = NP.marxe(NIV6[api.nivel] || NIV6.normal, api, (k, n) => ({tempo: n.tempo * k}));
   const RX = 240, RY = 200, PA = 80;   // cuarto: ancho (x), fondo (y) e alto das paredes
   let VW = 300, H = 440, K = .64;
   cont.innerHTML = `
@@ -525,7 +525,7 @@ NP.xogos[6] = function(cont, api){
       api.fin({ok: false, titulo: 'Isidro entrou e a maleta está sen facer!', detalle: [`Faltaban ${falta} cousas por meter`, 'Proba outra vez, que a tía Áurea agarda!']}); return; }
     const tirado = libros.filter(l => l.estado === 'chan').length + peluches.filter(p => p.estado === 'chan').length;
     const puntos = Math.round(300 + S.pts + Math.max(0, N.tempo - S.t) * 6 + S.ordenados * 40 - tirado * 30);
-    api.fin({ok: true, puntos: Math.max(0, puntos), titulo: 'A maleta de Sofía está feita!', detalle: [`Libro: «${S.libro.L.t}»`, `Peluche: ${S.peluche.n}`, ...(S.extras.length > 2 ? ['E unha cousa máis na maleta! +90'] : []), `Cousas gardadas no seu sitio: ${S.ordenados}`, `Tempo que sobrou: ${Math.round(N.tempo - S.t)} s`]});
+    api.fin({ok: true, med: [S.ordenados >= 3, N.tempo - S.t >= 20], puntos: Math.max(0, puntos), titulo: 'A maleta de Sofía está feita!', detalle: [`Libro: «${S.libro.L.t}»`, `Peluche: ${S.peluche.n}`, ...(S.extras.length > 2 ? ['E unha cousa máis na maleta! +90'] : []), `Cousas gardadas no seu sitio: ${S.ordenados}`, `Tempo que sobrou: ${Math.round(N.tempo - S.t)} s`]});
   }
   let run = true, raf = 0, last = 0;
   function loop(ts){

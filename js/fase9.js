@@ -31,7 +31,7 @@ const COUSAS = {
 const ESTAMPA = ['Ai, estes xeonllos!', 'Xa vou, xa vou!', 'Isidro, estás aí?', 'Que escuro está isto!', 'Esta escaleira cada ano ten máis chanzos!', 'Non me toques nada, eh!'];
 
 const fase9 = vista => function(cont, api){
-  const N = NIV9[api.nivel] || NIV9.normal, ISO = vista === '3d';
+  const N = NP.marxe(NIV9[api.nivel] || NIV9.normal, api, (k, n) => ({paso: n.paso * k})), ISO = vista === '3d';
   /* quen busca: Isidro; pero se quen xoga xa superou a fase, busca coa súa personaxe */
   const QUEN = api.superada && api.xogador && api.xogador !== 'isidro' && NPR.T[api.xogador] ? api.xogador : 'isidro';
   const NOME = QUEN === 'isidro' ? 'Isidro' : (api.nome || 'Isidro'), MULLER = ['veronica', 'iris', 'isa', 'sofia', 'aurea'].includes(QUEN);
@@ -891,7 +891,7 @@ const fase9 = vista => function(cont, api){
     limpar();
     if (!ok){ api.fin({quen: QUEN, ok: false, titulo: 'Aurita chegou abaixo antes ca os limóns!', detalle: [`Limóns atopados: ${S.limons} de ${N.limons}`, `Capachos equivocados: ${S.erros}`, 'Truco: o botón vermello pide outra pista. E ollo: cando Aurita di «á miña dereita», é a dereita dela!']}); return; }
     const chanzos = NPASOS - S.paso, puntos = Math.round(S.pts + chanzos * 40 + (S.erros ? 0 : 200));
-    api.fin({quen: QUEN, ok: true, puntos, titulo: 'Os limóns estaban ao lado da columna!', detalle: [`Chanzos que lle quedaban a Aurita: ${chanzos} (+${chanzos * 40})`, S.erros ? `Capachos equivocados: ${S.erros}` : 'Sen abrir ningún capacho equivocado! (+200)', `Pistas extra: ${S.pistas}`, S.cartos ? 'Atopaches uns cartos (+150)' : null, S.galinaCollida ? 'E botaches a galiña fóra (+80)' : null].filter(Boolean)});
+    api.fin({quen: QUEN, ok: true, med: [!S.erros, !S.pistas], puntos, titulo: 'Os limóns estaban ao lado da columna!', detalle: [`Chanzos que lle quedaban a Aurita: ${chanzos} (+${chanzos * 40})`, S.erros ? `Capachos equivocados: ${S.erros}` : 'Sen abrir ningún capacho equivocado! (+200)', `Pistas extra: ${S.pistas}`, S.cartos ? 'Atopaches uns cartos (+150)' : null, S.galinaCollida ? 'E botaches a galiña fóra (+80)' : null].filter(Boolean)});
   }
   let run = true, raf = 0, last = 0;
   function loop(ts){

@@ -29,7 +29,7 @@ NP.xogos[2] = function(cont, api){
   const anchoC = q => (270 * q.ax + 316 * q.bx) * q.k, altoC = q => (270 * q.ay + 316 * q.by + 84 * q.zh) * q.k;
   const VW0 = q => Math.ceil(anchoC(q) + 14), RH = q => Math.ceil(altoC(q) + 44);   // o cuarto enteiro cabe sempre na vista
   let H = Math.round(VW0(PR) * 1.4), VW = VW0(PR);   // o alto da vista adáptase á pantalla (no chan seguen valendo as coordenadas de sempre)
-  const N = NIV[api.nivel] || NIV.normal;
+  const N = NP.marxe(NIV[api.nivel] || NIV.normal, api, (k, n) => ({seg: n.seg * k}));
   cont.innerHTML = `
     <div class="hud hud2">
       <div><small>Hora</small><b id="h-hora">${hora(N.ini)}</b></div>
@@ -778,7 +778,7 @@ NP.xogos[2] = function(cont, api){
       if (!ok){ api.fin({ok: false, titulo: 'Son as 8:30 e aínda non saíron de casa!', detalle: [`Almorzo de Leo: ${Math.round(leo.prog)}%`, `Atenea vestida: ${Math.round(ate.prog)}%`]}); return; }
       const sobra = Math.max(0, FIN - S.min);
       const puntos = Math.max(100, Math.round(450 + sobra * 40 - S.ruido * 60 - S.incidencias * 30));
-      api.fin({ok: true, puntos, titulo: `Saíron da casa ás ${hora(S.min)}`,
+      api.fin({ok: true, med: [!S.ruido, sobra >= 5], puntos, titulo: `Saíron da casa ás ${hora(S.min)}`,
         detalle: [`Minutos de marxe: ${Math.floor(sobra)}`, `Molestias a Iris: ${S.ruido}`, `Trasnadas de Atenea: ${S.incidencias}`]});
     }, 900);
   }

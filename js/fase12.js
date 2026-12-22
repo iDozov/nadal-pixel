@@ -35,7 +35,7 @@ const ORDE = ['sala', 'cocina', 'bano1', 'hab1', 'hab2', 'hab4', 'hab3', 'bano2'
 const ARBORE = 486, CADEIRA = 120;
 
 NP.xogos[12] = function(cont, api){
-  const N = NIV12[api.nivel] || NIV12.normal;
+  const N = NP.marxe(NIV12[api.nivel] || NIV12.normal, api, (k, n) => ({dur: n.dur * k}));
   const W0 = 320, H0 = 280; let W = W0, H = H0;
   cont.innerHTML = `
     <div class="hud hud11 hud12"><div><small>Cea</small><b id="h-cea">Entrantes</b></div><div><small>Agasallos</small><b id="h-ag">0</b></div><div><small>Puntos</small><b id="h-pts">0</b></div></div>
@@ -184,7 +184,7 @@ NP.xogos[12] = function(cont, api){
 
   /* ---------- chamadas para comer ---------- */
   function chama(){ const q = ch(['iris', 'alfonso', 'aurea', 'isa']); S.chamada = {quen: q, t: N.aviso}; aviso(`${NOMES[q]}: «Leo, ven comer!»`, 'mal', 2.6); fala(q, 'Leo, ven comer!', 2.6); }
-  function pillado(){
+  function pillado(){ S.pillados = (S.pillados || 0) + 1;
     const q = S.chamada.quen; S.chamada = null;
     [S.man, S.man2].filter(Boolean).forEach((a, j) => { a.estado = 'chan'; a.cuarto = S.cuarto; const [hx, hy] = man(); a.x = hx; a.yf = hy + 4 - j * 10; a.vy = -70 - j * 30; a.vx = -S.dir * (40 + j * 30); }); S.man = S.man2 = null;
     aviso(`${NOMES[q]} atopoute e levoute á mesa!${S.cuarto !== 'sala' ? ' O agasallo quedou no chan.' : ''}`, 'mal', 2.8);
@@ -581,7 +581,7 @@ NP.xogos[12] = function(cont, api){
     if (!ok){ const falta = AG.filter(a => a.estado !== 'arbore').map(a => NOMES[a.id]);
       api.fin({ok: false, titulo: 'Xa chegou a sobremesa!', detalle: [`Agasallos debaixo da árbore: ${naArbore()} de ${AG.length}`, `Faltaban os de: ${falta.join(', ')}`, 'Truco: fíxate no mapa de arriba (✓ = cuarto rematado) e nas escintilas dos mobles.']}); return; }
     const sobra = Math.max(0, N.dur - S.t), puntos = Math.round(S.pts + sobra * 3);
-    api.fin({ok: true, puntos, titulo: 'Todos os agasallos debaixo da árbore!', detalle: [`Agasallos: ${AG.length} (${AG.map(a => NOMES[a.id]).join(', ')})`, `Cea: chegaches antes da ${etapa().toLowerCase() === 'sobremesa' ? 'fin da sobremesa' : 'sobremesa'}`, `Tempo de sobra: ${Math.round(sobra)} s (+${Math.round(sobra * 3)})`, 'Papá Noel? Ninguén o viu… coma sempre!']});
+    api.fin({ok: true, med: [!S.pillados, sobra >= 60], puntos, titulo: 'Todos os agasallos debaixo da árbore!', detalle: [`Agasallos: ${AG.length} (${AG.map(a => NOMES[a.id]).join(', ')})`, `Cea: chegaches antes da ${etapa().toLowerCase() === 'sobremesa' ? 'fin da sobremesa' : 'sobremesa'}`, `Tempo de sobra: ${Math.round(sobra)} s (+${Math.round(sobra * 3)})`, 'Papá Noel? Ninguén o viu… coma sempre!']});
   }
   let run = true, raf = 0, last = 0;
   function loop(ts){ if (!run) return; const dt = Math.min(.05, last ? (ts - last) / 1000 : 0); last = ts;

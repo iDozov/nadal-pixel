@@ -71,7 +71,7 @@ function lagostaD(fr){
   });
 }
 NP.xogos[5] = function(cont, api){
-  const N = NIV5[api.nivel] || NIV5.normal;
+  const N = NP.marxe(NIV5[api.nivel] || NIV5.normal, api, (k, n) => ({sustos: n.sustos + 1, decae: n.decae * k, tolo: n.tolo * k, onc: n.onc * k, vpol: n.vpol / k}));
   let VW = 240, VH = 420, STRIP = 186;   // a pantalla vai partida: arriba a estrada desde o capó, abaixo elas tres
   cont.innerHTML = `
     <div class="hud hud5b">
@@ -767,7 +767,7 @@ NP.xogos[5] = function(cont, api){
       if (!ok){ api.fin({ok: false, titulo: {praza: 'Pecharon a praza de abastos!', cuneta: 'Moncha meteu o coche na cuneta!', pol: 'A patrulla pillou a lagosta!', lagosta: 'Aurita ensinoulles a lagosta… e a patrulla mandounas parar!'}[por] || 'Ai, ai, ai…',
         detalle: por === 'lagosta' ? ['Cando Aurita saque a lagosta, tócaa para que a garde', `Trastes que acertaron: ${S.acertos}`] : por === 'pol' ? ['Patrucha tiña que botarlles máis trastes…', `Trastes que acertaron: ${S.acertos}`] : [`Sustos: ${S.sustos}`, `Cousas no bolso: ${S.bolso.length} de ${N.cousas}`]}); return; }
       const puntos = Math.round(400 + S.pts + S.trastes * 20 + Math.max(0, S.pol.gap) * 2 - S.voltas * 80);
-      api.fin({ok: true, puntos: Math.max(0, puntos), titulo: 'As centolas chegaron a Orégano!', detalle: [`Berros aos tolos: ${S.berros}`, `Trastes que lle acertaron á patrulla: ${S.acertos}`, `Sustos: ${S.sustos}`]});
+      api.fin({ok: true, med: [!S.sustos, S.acertos >= 4], puntos: Math.max(0, puntos), titulo: 'As centolas chegaron a Orégano!', detalle: [`Berros aos tolos: ${S.berros}`, `Trastes que lle acertaron á patrulla: ${S.acertos}`, `Sustos: ${S.sustos}`]});
     }, ok ? 300 : 1100);
   }
   let run = true, raf = 0, last = 0;

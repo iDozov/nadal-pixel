@@ -63,6 +63,10 @@ const PZ = {on: false, cadro: null, ts: new Set()};
 NP.cadro = f => { if (PZ.on){ PZ.cadro = f; return 0; } return requestAnimationFrame(f); };
 NP.espera = (f, ms = 0) => { const o = {f, falta: ms, t0: 0, id: 0}; PZ.ts.add(o); if (!PZ.on) activa(o); return o; };
 function activa(o){ o.t0 = performance.now(); o.id = setTimeout(() => { PZ.ts.delete(o); o.f(); }, Math.max(0, o.falta)); }
+/* Axuda automática: tras dous fallos seguidos nunha proba ofrécese repetila con máis marxe, no mesmo nivel (e un pouco máis desde o cuarto fallo) */
+NP.marxe = (N, api, f) => api.axuda > 1 ? Object.assign({}, N, f(api.axuda, N)) : N;
+const AXUDA = {3: 'un chupete máis', 5: 'un susto máis e unha patrulla máis lenta', 7: 'máis batería'}, axudaTxt = n => AXUDA[n] || 'máis tempo';
+const fallos = {};   // fallos seguidos por proba nesta visita
 function limpaPausa(){ for (const o of PZ.ts) clearTimeout(o.id); PZ.ts.clear(); PZ.on = false; PZ.cadro = null; const d = document.querySelector('.pausa'); if (d) d.remove(); if (NP.son) NP.son.pausa(false); }
 function pechaXogo(){ st.sesion = (st.sesion || 0) + 1; if (st.xogo){ st.xogo.stop(); st.xogo = null; } limpaPausa(); if (NP.son) NP.son.parar(); }
 function pausar(){
@@ -155,21 +159,28 @@ function verSorpresa(){ const S = sorpresa(), pc = Math.round(S.n / 12 * 100);
       <p>${S.todas ? 'Toda a familia superou a súa proba. Xa podedes vela!' : 'Ábrese cando cada personaxe supera a súa fase en Normal ou Difícil. As de Atenea, Aurita e Leo pode superalas calquera da familia.'}</p></div></div>
     <div class="sorp-barra" role="progressbar" aria-valuemin="0" aria-valuemax="12" aria-valuenow="${S.n}"><span style="width:${pc}%"></span><b>${S.n} de 12 superadas</b></div>
     <ol class="sorp-g">${S.fases.map(f => `<li class="${f.ok ? 'ok' : f.facil ? 'medio' : ''}"><span class="sorp-n">${f.n}</span>${cara(f.id)}<b>${esc(f.nome)}</b><small>${esc(f.titulo)}</small>${estado(f)}</li>`).join('')}</ol>
-    ${window.NPI && (S.todas || SORP_PREVIA) ? `<div class="botons"><a class="boton ${S.todas ? '' : 'sec'}" href="#sorpresa">${S.todas ? '▶ Ver a sorpresa final' : '👀 Vista previa (temporal)'}</a></div>` : ''}
+    ${window.NPI && (S.todas || SORP_PREVIA) ? `<div class="botons"><a class="boton ${S.todas ? '' : 'sec'}" href="#sorpresa">${S.todas ? '▶ Ver a sorpresa final' : '👀 Vista previa (temporal)'}</a><a class="boton sec" href="#diploma">📜 Diploma da familia${S.todas ? '' : ' (vista previa)'}</a></div>` : ''}
   </section>`;
 }
+/* ---------- Medallas: tres por fase, en bits (1 e 2 son da fase; 4, superala en Difícil). Súmanse entre partidas ---------- */
+function medDe(id, n){ const k = 'f' + n, l = st.local[id]?.[k], r = st.marcador[id]?.fases?.[k]; return (l?.m | 0) | (r?.m | 0) | (l?.n === 'dificil' || r?.n === 'dificil' ? 4 : 0); }
+const medFam = n => XOGADORES.reduce((a, x) => a | medDe(x.id, n), 0);
+const medTotal = id => FASES.reduce((a, f) => a + NP.contaMed(medDe(id, f.n)), 0);
+const puntosMed = m => `<span class="meds" role="img" aria-label="${NP.contaMed(m)} de 3 medallas">${[0, 1, 2].map(k => `<i class="${m >> k & 1 ? 'si' : ''}"></i>`).join('')}</span>`;
+const listaMed = (n, m, nova = 0) => `<ul class="med-l">${NP.medallas(n).map(([i, t], k) => `<li class="${m >> k & 1 ? 'si' : ''} ${nova >> k & 1 ? 'nova' : ''}"><b aria-hidden="true">${i}</b><span>${esc(t)}${nova >> k & 1 ? ' <em>Nova!</em>' : ''}</span></li>`).join('')}</ul>`;
 function totais(id){ const f = fasesDe(id); let p = 0, n = 0; for (const k in f){ p += f[k].p || 0; n++; } return {p, n, f}; }
-async function gardar(n, puntos, nivel){
+async function gardar(n, puntos, nivel, med = 0){
   const id = st.xogador; if (!id) return 'sen-xogador';
   const k = 'f' + n;
   const prev = fasesDe(id)[k]?.p || 0, nm = nivel !== 'facil' || ok12(fasesDe(id)[k]);   /* nm: superada algunha vez en normal ou difícil (para a sorpresa final) */
   st.local[id] = st.local[id] || {};
   const loc = st.local[id][k], rem = () => st.marcador[id]?.fases?.[k];
-  if (!loc || puntos > loc.p) st.local[id][k] = {p: puntos, t: Date.now(), n: nivel, nm, pend: true};
-  else if (nm && !loc.nm){ loc.nm = true; loc.pend = true; }
+  const m = medDe(id, n) | med, mr = () => (rem()?.m | 0) | (rem()?.n === 'dificil' ? 4 : 0);
+  if (!loc || puntos > loc.p) st.local[id][k] = {p: puntos, t: Date.now(), n: nivel, nm, m, pend: true};
+  else { if (nm && !loc.nm){ loc.nm = true; loc.pend = true; } if ((loc.m | 0) !== m){ loc.m = m; loc.pend = true; } }
   LS.set('np-local', st.local);
   if (!st.db || st.dbEstado !== 'ok') return st.db ? 'pendente' : puntos > prev ? 'local-mellor' : 'local';
-  if (rem() && rem().p >= puntos && (ok12(rem()) || !nm)){ delete st.local[id][k].pend; LS.set('np-local', st.local); return 'sen-mellora'; }
+  if (rem() && rem().p >= puntos && (ok12(rem()) || !nm) && (mr() | m) === mr()){ delete st.local[id][k].pend; LS.set('np-local', st.local); return 'sen-mellora'; }
   const r = await subir(id, k);
   return r === 'gardado' && puntos <= prev ? 'sen-mellora' : r;
 }
@@ -178,6 +189,7 @@ async function subir(id, k){
   const l = st.local[id]?.[k]; if (!l) return 'gardado';
   const cur = st.marcador[id]?.fases || {}, r = cur[k] || {}, nm = ok12(l) || ok12(r);
   const novo = r.p != null && r.p >= l.p ? Object.assign({}, r, {nm}) : Object.assign({}, r, {p: l.p, t: l.t, n: l.n, nm});
+  novo.m = (r.m | 0) | (l.m | 0);
   const datos = {fases: Object.assign({}, cur, {[k]: novo})};
   try {
     const res = await Promise.race([st.db.doc('marcador/' + id).set(datos).then(() => 'gardado'), new Promise(f => setTimeout(() => f('pendente'), 5000))]);
@@ -284,7 +296,7 @@ function verInicio(){
   <main class="band">
     <section class="panel intro">
       <p>A familia cea en Trivi pero, antes diso, teñen que superar as probas que se lle presentan nesta xornada de NoiteBoa. Se cada xogador supera a súa fase coa súa personaxe, haberá unha sorpresa final!</p>
-      ${meu ? `<p class="prog"><span class="tabua">${meu.n}/12 probas</span><span class="tabua ouro">${meu.p} pts</span></p>` : ''}
+      ${meu ? `<p class="prog"><span class="tabua">${meu.n}/12 probas</span><span class="tabua ouro">${meu.p} pts</span><span class="tabua">🏅 ${medTotal(st.xogador)}/36</span></p>` : ''}
     </section>
     <h2 class="tabua sec-tit">O calendario do día</h2>
     <ol class="cal">${FASES.map(f => {
@@ -295,7 +307,7 @@ function verInicio(){
         <span class="num">${f.n}</span>${miña ? '<span class="estrela" aria-label="Superada">★</span>' : ''}
         <span class="xan" style="background-image:url(${NPF.url(f.n)})">${corpo(fam.id)}</span>
         <span class="quen tabua">${esc(fam.nome)}</span><span class="tit">${esc(f.titulo)}</span>
-        <span class="est">${miña ? `Superada · ${miña.p} pts` : f.listo ? (c ? `${c} na familia superárona` : 'Por estrear') : 'En obras'}</span></a></li>`;
+        <span class="est">${miña ? `Superada · ${miña.p} pts${puntosMed(medDe(st.xogador, f.n))}` : f.listo ? (c ? `${c} na familia superárona` : 'Por estrear') : 'En obras'}</span></a></li>`;
     }).join('')}</ol>
     ${verSorpresa()}
     <p class="nota">Se tes un QR, dalle lectura co móbil e levarate á túa fase. Se superas a túa fase coa túa personaxe, desbloqueas a sorpresa final!</p>
@@ -352,12 +364,36 @@ function verMarcador(){
     <div class="panel taboa"><table class="marc"><thead><tr><th class="n">#</th><th>Xogador</th><th>Probas</th><th class="n">Puntos</th></tr></thead><tbody>
     ${filas.map((r, i) => `<tr class="${r.x.id === st.xogador ? 'eu' : ''}"><td class="n">${i < 3 && r.p ? `<span class="medalla m${i}">${i + 1}</span>` : i + 1}</td>
       <td><span class="nom">${cara(r.x.id)}${esc(r.x.nome)}</span></td>
-      <td><span class="pts">${FASES.map(f => `<i class="${r.f['f' + f.n] ? 'si' : ''}" title="Fase ${f.n}"></i>`).join('')}</span> <small>${r.n}/12</small></td>
+      <td><span class="pts">${FASES.map(f => `<i class="${r.f['f' + f.n] ? 'si' : ''}" title="Fase ${f.n}"></i>`).join('')}</span> <small>${r.n}/12 · 🏅 ${medTotal(r.x.id)}</small></td>
       <td class="n"><b>${r.p}</b></td></tr>`).join('')}
     </tbody></table></div>
     <p class="nota">Atenea, Leo e Aurita teñen a súa proba, pero quen as xoga é o resto da familia.</p>
   </main>`;
   $('#cambiar').onclick = () => escoller();
+}
+/* ---------- Diploma final ---------- */
+let dipUrl = '', dipK = '';
+async function verDiploma(){
+  const S = sorpresa(), top = XOGADORES.map(x => ({nome: x.nome, p: totais(x.id).p})).sort((a, b) => b.p - a.p)[0];
+  const D = {todas: S.todas, n: S.n, total: S.total, top: top && top.p ? top : null, fases: S.fases.map(f => ({id: f.id, nome: f.nome, ok: f.ok, p: f.p, med: medFam(f.n)}))};
+  D.med = D.fases.reduce((a, f) => a + NP.contaMed(f.med), 0);
+  const k = JSON.stringify(D); if (k === dipK && $('#dip')) return; dipK = k;
+  $('#app').innerHTML = `${barra(true)}
+  <main class="band">
+    <h1 class="tabua sec-tit">Diploma da familia</h1>
+    <section class="panel dip" id="dip"><p class="nota" role="status">Preparando o diploma…</p></section>
+  </main>`;
+  $('#cambiar').onclick = () => escoller();
+  let b; try { b = await NP.diploma(D); } catch (e){ console.error(e); }
+  const s = $('#dip'); if (!s || k !== dipK) return;
+  if (!b){ dipK = ''; s.innerHTML = '<p class="nota">Non se puido facer a imaxe neste navegador. Proba a abrir o xogo noutro móbil.</p>'; return; }
+  URL.revokeObjectURL(dipUrl); dipUrl = URL.createObjectURL(b);
+  const nome = 'Diploma Nadal Pixel.png', fich = new File([b], nome, {type: 'image/png'}); let pode = false; try { pode = !!(navigator.canShare && navigator.canShare({files: [fich]})); } catch (e){}
+  s.innerHTML = `${S.todas ? '' : '<p class="nota">Vista previa temporal: completarase cando estean as 12 probas.</p>'}
+    <img src="${dipUrl}" width="1080" height="1500" alt="Diploma da NoiteBoa: ${S.n} de 12 probas superadas, ${S.total} puntos da familia e ${D.med} de 36 medallas">
+    <div class="botons">${pode ? '<button class="boton" id="dip-c">Compartir ▶</button>' : ''}<a class="boton ${pode ? 'sec' : ''}" href="${dipUrl}" download="${nome}">Gardar a imaxe</a></div>
+    <p class="nota">Tamén podes manter o dedo enriba da imaxe para gardala.</p>`;
+  if (pode) $('#dip-c').onclick = async () => { try { await navigator.share({files: [fich], title: 'Nadal Pixel', text: 'O diploma da NoiteBoa da familia. Bo Nadal!'}); } catch (e){} };
 }
 function verFase(n){
   const f = FASES[n - 1]; if (!f){ location.hash = ''; return; }
@@ -408,6 +444,7 @@ function intro(n){
     <p class="peq" id="nivel-txt">${esc(nv().txt)} · os puntos multiplícanse por ${String(nv().mult).replace('.', ',')}</p>
     <p class="peq conta-sorp" id="conta-sorp" hidden></p>
     <p class="peq mellor-pe">📱 Esta proba vese mellor co móbil de pé.</p>
+    <div class="med-c"><p class="peq"><b>Medallas</b></p>${listaMed(n, st.xogador ? medDe(st.xogador, n) : 0)}</div>
     <button class="boton" id="comezar">Comezar ▶</button></div>`;
   /* aviso só cando esta partida non contaría para a sorpresa final */
   const conta = () => { const F = sorpresa().fases[n - 1], p = $('#conta-sorp'); let t = '';
@@ -456,8 +493,9 @@ function arranca(n, el){
   const ses = st.sesion = (st.sesion || 0) + 1;
   if (NP.son){ NP.son.fx('vai'); NP.son.musica(n); }
   const nivel = NIVEIS.find(v => v.id === st.nivel) || NIVEIS[1];
+  const axuda = st.axuda && st.axuda.n === n ? st.axuda.k : 1;
   st.xogo = (vistaDe(n) === '2d' && NP.xogos2d && NP.xogos2d[n] ? NP.xogos2d[n] : NP.xogos[n])(el, {
-    nivel: nivel.id, modo: modoDe(n),
+    nivel: nivel.id, modo: modoDe(n), axuda,
     xogador: st.xogador, nome: (FAM.find(x => x.id === st.xogador) || {}).nome, superada: !!(st.xogador && fasesDe(st.xogador)['f' + n]),
     /* para as ligazóns entre fases: se algún familiar xa superou a fase m */
     feita: m => XOGADORES.some(x => fasesDe(x.id)['f' + m]),
@@ -466,8 +504,10 @@ function arranca(n, el){
       st.xogo = null; limpaPausa(); botonSair(false);
       if (NP.son){ NP.son.parar(); NP.son.fx(res.ok ? 'vitoria' : 'derrota'); }
       /* gárdase xa, antes da escena final: se alguén pecha o xogo mentres a ve, os puntos non se perden */
-      const antes = sorpresa().todas, base = res.puntos, pts = Math.round((res.puntos || 0) * nivel.mult);
-      const gardado = (async () => { const bi = res.bi != null && n === 7 ? await gardarBI(Math.round(res.bi * nivel.mult), nivel.id) : null; return {bi, r: res.ok ? await gardar(n, pts, nivel.id) : null}; })();
+      const antes = sorpresa().todas, base = res.puntos, pts = Math.round((res.puntos || 0) * nivel.mult * (axuda > 1 ? .8 : 1));
+      if (res.ok) fallos[n] = 0; else if (res.bi == null) fallos[n] = (fallos[n] || 0) + 1;
+      const gana = res.ok && axuda === 1 ? (res.med || []).reduce((a, v, k) => a | (v ? 1 << k : 0), nivel.id === 'dificil' ? 4 : 0) : 0, medA = st.xogador ? medDe(st.xogador, n) : 0;
+      const gardado = (async () => { const bi = res.bi != null && n === 7 ? await gardarBI(Math.round(res.bi * nivel.mult), nivel.id) : null; return {bi, r: res.ok ? await gardar(n, pts, nivel.id, gana) : null}; })();
       if (res.ok && NP.final && !st.sinFinal){ try { await NP.final(el, n, res); } catch (e){ console.error(e); } }
       const G = await gardado; if (ses !== st.sesion) return;
       let msg = '';
@@ -478,7 +518,7 @@ function arranca(n, el){
       }
       if (res.ok){
         res.base = base; res.puntos = pts;
-        res.detalle = [`Nivel ${nivel.nome}: ${res.base} × ${String(nivel.mult).replace('.', ',')}`].concat(res.detalle || []);
+        res.detalle = [`Nivel ${nivel.nome}: ${res.base} × ${String(nivel.mult).replace('.', ',')}${axuda > 1 ? ' − 20 % pola axuda' : ''}`].concat(res.detalle || []);
         res.desbloquea = !antes && sorpresa().todas;
         msg = { gardado: 'Gardado no marcador familiar.', 'sen-mellora': 'Non superaches a túa mellor marca.', 'sen-permiso': 'Gardado neste dispositivo (sen permiso para escribir no marcador familiar).', pendente: 'Gardado neste dispositivo; subirase ao marcador familiar cando haxa conexión.', local: 'Gardado neste dispositivo.', 'local-mellor': 'Gardado neste dispositivo.' }[G.r] || '';
         const So = sorpresa(), F = So.fases[n - 1], fm = FAM.find(x => x.fase === n);
@@ -491,10 +531,15 @@ function arranca(n, el){
         <div class="dialogo"><h2>${esc(res.titulo)}</h2>
         ${res.ok ? `<p class="grande">${res.puntos} pts</p>` : ''}
         <ul class="det">${(res.detalle || []).map(d => `<li>${esc(d)}</li>`).join('')}</ul></div>
+        ${res.ok ? (axuda > 1 ? '<p class="peq">Con axuda non se gañan medallas: proba sen ela!</p>' : listaMed(n, medA | gana, gana & ~medA)) : ''}
         ${msg ? `<p class="peq">${esc(msg)}</p>` : ''}${res.sorp ? `<p class="peq conta-sorp">${esc(res.sorp)}</p>` : ''}
         <div class="botons"><button class="boton" id="outra">Volver tentar</button><a class="boton sec" href="#">Ao calendario</a></div></div>`;
-      $('#outra').onclick = () => comezar(n);
+      $('#outra').onclick = () => { st.axuda = null; comezar(n); };
       $('#outra').focus();
+      if (!res.ok && res.bi == null && fallos[n] >= 2){   /* ofrécese, non se impón */
+        el.querySelector('.botons').insertAdjacentHTML('beforebegin', `<div class="axuda-of"><p><b>Botámosche unha man?</b> Mesmo nivel, pero con ${axudaTxt(n)}. Conta igual para a sorpresa final; só perdes o 20 % dos puntos e as medallas.</p><button class="boton ouro" id="con-axuda">🤝 Probar con ${axudaTxt(n)}</button></div>`);
+        $('#con-axuda').onclick = () => { st.axuda = {n, k: fallos[n] >= 4 ? 1.5 : 1.3}; comezar(n); };
+      }
       if (res.desbloquea && window.NPI){ el.querySelector('.botons').insertAdjacentHTML('afterbegin', '<a class="boton ouro" href="#sorpresa" id="ver-sorp">✨ Sorpresa final desbloqueada!</a>'); $('#ver-sorp').onclick = () => NPI.prearmar(); setTimeout(() => { if (st.vista === 'fase' + n && !st.xogo) location.hash = 'sorpresa'; }, 3500); }
     }
   });
@@ -506,12 +551,14 @@ function pintar(){
   if (document.querySelector('.modal')) return;
   if (st.vista === 'inicio') verInicio();
   else if (st.vista === 'marcador') verMarcador();
+  else if (st.vista === 'diploma') verDiploma();
   else if (st.vista.startsWith('fase') && !st.xogo){
     const chip = document.querySelector('#cambiar');
     if (chip){ chip.outerHTML = chipXogador(); $('#cambiar').onclick = () => escoller(); }
   }
 }
 function ruta(){
+  st.axuda = null;
   pechaXogo();
   if (document.body.classList.contains('xogando')) modoXogo(false);
   const h = location.hash.slice(1);
@@ -520,8 +567,9 @@ function ruta(){
   desperto(h === 'intro' || h === 'sorpresa');
   window.scrollTo(0, 0);
   if (m){ st.vista = 'fase' + m[1]; verFase(+m[1]); }
+  else if (h === 'diploma' && (sorpresa().todas || SORP_PREVIA)){ st.vista = 'diploma'; verDiploma(); }
   else if (h === 'marcador'){ st.vista = 'marcador'; verMarcador(); }
-  else if (h === 'sorpresa' && window.NPI && (sorpresa().todas || SORP_PREVIA)){ st.vista = 'inicio'; verInicio(); NPI.abrir(() => { location.hash = ''; }, 'final', sorpresa()); }
+  else if (h === 'sorpresa' && window.NPI && (sorpresa().todas || SORP_PREVIA)){ st.vista = 'inicio'; verInicio(); NPI.abrir(() => { location.hash = 'diploma'; }, 'final', sorpresa()); }
   else if (h === 'intro' && window.NPI){ st.vista = 'inicio'; verInicio(); NPI.abrir(() => { location.hash = ''; }); }
   else { st.vista = 'inicio'; verInicio(); }
 }

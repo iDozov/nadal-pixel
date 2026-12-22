@@ -40,7 +40,7 @@ const POS = {despensa: 38, neveira: 99, taboa: 182, pota: 250, tixola: 296, forn
 const SITIO = {despensa: [38, 120], neveira: [99, 112], taboa: [182, 117], pota: [250, 104], tixola: [296, 116], forno: [352, 108], repouso: [432, 128], emplatar: [516, 118], vitrina: [735, 120], lixo: [386, 158]};
 
 NP.xogos[11] = function(cont, api){
-  const N = NIV11[api.nivel] || NIV11.normal;
+  const N = NP.marxe(NIV11[api.nivel] || NIV11.normal, api, (k, n) => ({dur: n.dur * k, porta: n.porta * k}));
   /* ligazóns coas outras fases */
   const F5 = api.feita ? api.feita(5) : false, F4 = api.feita ? api.feita(4) : false, F9 = api.feita ? api.feita(9) : false;
   let TARTA = false; try { TARTA = localStorage.getItem('np-f10-tarta') === '1'; } catch (_){}
@@ -758,7 +758,7 @@ NP.xogos[11] = function(cont, api){
       F5 ? 'Con centolas e lagosta de Aurita' : 'Sen centolas nin lagosta (Fase 5)', TARTA ? 'De sobremesa: tarta de améndoa da Montse' : 'De sobremesa: flan e xeado (nunca faltan)'];
     const tarde = 20 * 60 + 20 + S.t / N.dur * 60 > 21 * 60;   /* a das «21:00 en punto»… */
     det.push(tarde ? `Á mesa ás ${hora()}. Aurita: «Pobre de quen chegue tarde… dixo ela!»` : `Á mesa ás ${hora()}: en punto, coma prometeu Áurea!`);
-    api.fin({ok: true, puntos, tarta: TARTA, tarde, titulo: 'Á mesa! Este ano, «un picoteo»…', detalle: det});
+    api.fin({ok: true, med: [!S.erros, sobra >= 30], puntos, tarta: TARTA, tarde, titulo: 'Á mesa! Este ano, «un picoteo»…', detalle: det});
   }
   let run = true, raf = 0, last = 0;
   function loop(ts){
