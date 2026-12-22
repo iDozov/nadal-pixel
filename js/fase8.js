@@ -688,12 +688,12 @@ NP.xogos[8] = function(cont, api){
     const un = t => xs.find(e => e.tipo === t);
     let e;
     if ((e = un('avo'))){ S.accT = 0; S.masT = .7; e.estado = 'cura'; e.t = 0; e.feito = true; S.curas++; S.fisio = Math.min(100, S.fisio + 34); pontos(60, e.x, e.y - 50, '#b8ffc8');
-      setTimeout(() => fala(ch(['Ai, que alivio!', 'Mans de santa!', 'Como novo!', 'Grazas, filliña!']), e, 1.8, '#e8f4dc'), 450); if (S.fisio >= 100) banner = {t: 2.2, a: 'FISIO CHEA!', b: 'VERMELLO + AZUL: NINJA!'}; return; }
+      NP.espera(() => fala(ch(['Ai, que alivio!', 'Mans de santa!', 'Como novo!', 'Grazas, filliña!']), e, 1.8, '#e8f4dc'), 450); if (S.fisio >= 100) banner = {t: 2.2, a: 'FISIO CHEA!', b: 'VERMELLO + AZUL: NINJA!'}; return; }
     const alc = ENT.find(a => a.tipo === 'alcalde' && !a.fora && (a.estado === 'agarda' || a.estado === 'conta') && Math.abs(a.x - S.x) < 70);
     if (alc && alc.estado === 'conta'){ alc.cont -= .55; pop('MÁIS RÁPIDO!', S.x, S.y - 62, '#ffe680'); S.pts += 10; return; }
     if (alc && alc.estado === 'agarda' && Math.abs(alc.x - S.x) < 40 && Math.abs(alc.y - S.y) < 16){ alc.estado = 'conta'; alc.cont = 10; alc.ult = 11; alc.t = 0; fala('Contamos? DEZ!', alc, 1.4, '#fff8e0'); banner = {t: 1.6, a: 'CONTA ATRÁS!', b: 'PREME ACCIÓN PARA IR MÁIS RÁPIDO'}; return; }
     if ((e = un('castaneira')) && !e.dado){ e.dado = true; S.castanas = true; S.enerxia = Math.min(100, S.enerxia + 30); pontos(50, e.x, e.y - 50); fala('Castañas quentiñas, rula!', e, 1.8, '#fff0d8'); return; }
-    if ((e = un('bico')) && !e.dado){ e.dado = true; S.gofre = true; S.tempo += 8; pontos(400, e.x, e.y - 52, '#ffc8d8'); fala('Un gofre sen glute, por favor!', S, 1.6, '#e8f4dc'); setTimeout(() => fala('Aquí tes! Bo Nadal!', e, 1.6, '#ffe8f4'), 900); return; }
+    if ((e = un('bico')) && !e.dado){ e.dado = true; S.gofre = true; S.tempo += 8; pontos(400, e.x, e.y - 52, '#ffc8d8'); fala('Un gofre sen glute, por favor!', S, 1.6, '#e8f4dc'); NP.espera(() => fala('Aquí tes! Bo Nadal!', e, 1.6, '#ffe8f4'), 900); return; }
     if ((e = un('turistas')) && !e.dado){ e.dado = true; S.foto++; FX.push({tipo: 'flash', t: .25}); pontos(80, e.x + 16, e.y - 50); fala('Patata!', e, 1.4, '#ffffff'); return; }
     if ((e = un('celeste')) && !e.dado){ e.dado = true; pontos(30, e.x, e.y - 50, '#8ac8f0'); fala('Hala Celta! Bo Nadal!', e, 1.6, '#e0f2ff'); return; }
     if ((e = un('operario')) && !e.dado){ e.dado = true; fala('Pase, pase, señora!', e, 1.5); return; }
@@ -707,7 +707,7 @@ NP.xogos[8] = function(cont, api){
     S.combo = S.comboT > 0 ? S.combo + 1 : 1; S.comboT = 2.2; S.apartados++; NP.son && NP.son.combo && NP.son.combo(S.combo - 1);
     const n = (ninja ? 30 : 50) * Math.min(4, S.combo); pontos(n, p.x, p.y - 52, S.combo > 1 ? '#ffb86a' : '#ffe680');
     if (S.combo > 1) pop(S.combo + ' SEGUIDOS!', p.x, p.y - 60, '#ff9ad0');
-    if (!ninja || Math.random() < .3) setTimeout(() => fala(p.tipo === 'familia' ? 'Bo Nadal!' : ch(['Adiante, rapaza!', 'Perdoa, muller!', 'Pasa, pasa!', 'Uy, perdón!', 'Felices festas!']), p, 1.4, '#fff8e0'), 200);
+    if (!ninja || Math.random() < .3) NP.espera(() => fala(p.tipo === 'familia' ? 'Bo Nadal!' : ch(['Adiante, rapaza!', 'Perdoa, muller!', 'Pasa, pasa!', 'Uy, perdón!', 'Felices festas!']), p, 1.4, '#fff8e0'), 200);
   }
   function especial(){
     if (S.fase !== 'xogo' || S.fisio < 100 || S.ninjaT > 0) return;
@@ -759,7 +759,7 @@ NP.xogos[8] = function(cont, api){
     /* elección de ruta na Farola */
     const tr = tramoEn(S.x); if (tr !== S.tr){ if (S.tr) banner = {t: 2, a: 'TRAMO ' + tr.n, b: tr.nome}; S.tr = tr; $h('h-tramo').textContent = tr.nome.toUpperCase(); }
     /* chegada á casa */
-    const tv = TR.find(t => t.id === 'travesia'); if (tv && S.x > tv.x0 + 262){ S.fase = 'chegada'; S.chegada = 0; S.f = 1; banner = {t: 4, a: 'NA CASA!', b: 'TRAVESÍA'}; fala('Xa estou aquí!', S, 2); const fc = ENT.find(e => e.tipo === 'familiaCasa'); if (fc){ setTimeout(() => fala(S.gofre ? 'Trouxeches gofre sen glute!' : 'Que libro mercaches, mamá?', {x: fc.x + 14, y: fc.y}, 2.4, '#ffe8f4'), 900); setTimeout(() => fala('Xa era hora! Imos?', {x: fc.x - 12, y: fc.y}, 2, '#e8eef8'), 2000); } return; }
+    const tv = TR.find(t => t.id === 'travesia'); if (tv && S.x > tv.x0 + 262){ S.fase = 'chegada'; S.chegada = 0; S.f = 1; banner = {t: 4, a: 'NA CASA!', b: 'TRAVESÍA'}; fala('Xa estou aquí!', S, 2); const fc = ENT.find(e => e.tipo === 'familiaCasa'); if (fc){ NP.espera(() => fala(S.gofre ? 'Trouxeches gofre sen glute!' : 'Que libro mercaches, mamá?', {x: fc.x + 14, y: fc.y}, 2.4, '#ffe8f4'), 900); NP.espera(() => fala('Xa era hora! Imos?', {x: fc.x - 12, y: fc.y}, 2, '#e8eef8'), 2000); } return; }
     /* entidades */
     for (const e of ENT){
       if (e.fora) continue;
@@ -818,7 +818,7 @@ NP.xogos[8] = function(cont, api){
         if (e.squash > 0) e.squash -= dt;
         break; }
       case 'alcalde':
-        if (e.estado === 'anda'){ e.x += e.vx * dt; if (e.x < camX + 120){ e.estado = 'agarda'; e.t = 0; fala('Vigo é a capital do Nadal!', e, 2.4, '#fff8e0'); setTimeout(() => fala('Ai, non!', S, 1.6, '#e8f4dc'), 1300);
+        if (e.estado === 'anda'){ e.x += e.vx * dt; if (e.x < camX + 120){ e.estado = 'agarda'; e.t = 0; fala('Vigo é a capital do Nadal!', e, 2.4, '#fff8e0'); NP.espera(() => fala('Ai, non!', S, 1.6, '#e8f4dc'), 1300);
             /* chega unha marea de xente que rodea ao alcalde e a Isa */
             for (let i = 0; i < 18; i++){ let tx, ty;
               if (i < 10){ tx = camX + 12 + i * 17 + ra(-3, 3); ty = Y0 + ra(0, 8); }                       // detrás, arredor
@@ -845,8 +845,8 @@ NP.xogos[8] = function(cont, api){
         e.x += e.vx * dt;
         if (Math.abs(e.x - S.x) < 12 && Math.abs(e.y - S.y) < 6) e.y += (e.y < S.y ? -20 : 20) * dt;
         if (!e.dito && e.x - S.x < 60){ e.dito = 1; e.t = 0;
-          if (e.tipo === 'carmen'){ fala('Ola, Carmen!', S, 1.4, '#e8f4dc'); setTimeout(() => fala('Te cuento en un audio luego!', e, 2.6, '#ffe8f4'), 900); }
-          else { fala('Boas noites, Isa! Que tal as compras?', e, 2.4, '#fff8e0'); setTimeout(() => fala('Moi ben, Gonzalo! Bo Nadal!', S, 2), 1500); } }
+          if (e.tipo === 'carmen'){ fala('Ola, Carmen!', S, 1.4, '#e8f4dc'); NP.espera(() => fala('Te cuento en un audio luego!', e, 2.6, '#ffe8f4'), 900); }
+          else { fala('Boas noites, Isa! Que tal as compras?', e, 2.4, '#fff8e0'); NP.espera(() => fala('Moi ben, Gonzalo! Bo Nadal!', S, 2), 1500); } }
         break;
       case 'banco': break;
       case 'cruce': {
@@ -1178,12 +1178,12 @@ NP.xogos[8] = function(cont, api){
     const dt = Math.min(.05, last ? (ts - last) / 1000 : 0); last = ts;
     if (!pausa) try { actualizar(dt); } catch (e){ console.error(e); if (!S.erroVisto){ S.erroVisto = true; fala('Erro: ' + (e && e.message || e), S, 8); } }
     try { debuxar(ts / 1000); } catch (e){ console.error(e); if (!S.erroVisto2){ S.erroVisto2 = true; console.error('debuxo', e); } }
-    raf = requestAnimationFrame(loop);
+    raf = NP.cadro(loop);
   }
   function limpar(){ run = false; cancelAnimationFrame(raf); roP.disconnect(); removeEventListener('resize', encaixar); removeEventListener('keydown', kd); removeEventListener('keyup', ku); document.removeEventListener('visibilitychange', vis); }
   if (window.__debug) window.__f8 = {S, ENT, TR, LOCKS, inp, escolle, salta, accion, especial, get camX(){ return camX; }, set camX(v){ camX = camMin = v; }, get lock(){ return lock; }, IS, POBO, PER, AVOS, FAM, NENOS};
-  setTimeout(() => fala('Que libro máis chulo! Á casa!', S, 2), 700);
-  raf = requestAnimationFrame(loop);
+  NP.espera(() => fala('Que libro máis chulo! Á casa!', S, 2), 700);
+  raf = NP.cadro(loop);
   return {stop: limpar};
 };
 NP.xogos[8].axuda = '<b>Obxectivo:</b> levar a Isa ata o portal da Travesía.<br><b>Como:</b> o mando móvea, o botón vermello salta e o azul pide paso, endereita avós e colle castañas.<br><b>Extra:</b> coa barra Fisio chea, preme os dous botóns e Isa vólvese ninja branca. Se vén unha marea de xente, sube a un banco. No cruce, o azul vai por Urzaiz e o vermello pola Gran Vía.<br><b>Teclado:</b> frechas, Z (azul) e X (vermello).';

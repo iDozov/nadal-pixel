@@ -268,7 +268,7 @@ NP.xogos2d[3] = function(cont, api){
       o.t -= dt; o.ac += dt;
       if (o.ac > .16){ o.ac = 0; o.fi++; o.imgsEl.forEach((im, i) => { const f = o.imgs[i]; if (f.length > 1) im.src = f[o.fi % f.length]; }); }
       colocar(o);
-      if (o.t <= 0){ o.el.classList.remove('on'); const el = o.el; setTimeout(() => el.remove(), 250); delete GL[id]; }
+      if (o.t <= 0){ o.el.classList.remove('on'); const el = o.el; NP.espera(() => el.remove(), 250); delete GL[id]; }
     }
   }
   let pausa = false; const vis = () => { pausa = document.hidden; }; document.addEventListener('visibilitychange', vis);
@@ -343,7 +343,7 @@ NP.xogos2d[3] = function(cont, api){
     if (bi >= 0){ (S.fx = S.fx || []).push({k: 'b', x: ate.x, y: ate.y, t0: performance.now() / 1000}); S.biberons.splice(bi, 1); S.superT = N.super; S.combo = 0; S.pts += 20; aviso('Biberón máxico: SUPERATENEA! Os outros bebés fuxen!', 'ben', 2.4); bebes.forEach(b => { if (quieto(b)) b.est = 'anda'; }); }
     for (const [k2, o] of Object.entries(COUSAS)) if (!S.cousas[k2] && o.c === e.c && o.r === e.r){
       S.cousas[k2] = true; (S.fx = S.fx || []).push({k: 'c', x: ate.x, y: ate.y, t0: performance.now() / 1000}); S.pts += 100; aviso(`Atenea colleu ${o.nome}!`, 'ben'); globoH('ate', {ancla: () => ({x: ate.x, y: ate.y - 12}), imgs: [urlsCara('atenea', 'risa'), url1(k2 === 'P' ? peluche() : k2 === 'M' ? merenda() : roupa())], obx: [1], txt: k2 === 'P' ? 'O meu osiño!' : k2 === 'M' ? 'Ñam, a merenda!' : 'A roupiña!', dur: 1.9, esquina: true});
-      if (S.cousas.P && S.cousas.M && S.cousas.R){ S.todo = true; setTimeout(() => aviso('Xa ten todo! Vai á porta do xardín!', 'ben', 3), 900); }
+      if (S.cousas.P && S.cousas.M && S.cousas.R){ S.todo = true; NP.espera(() => aviso('Xa ten todo! Vai á porta do xardín!', 'ben', 3), 900); }
     }
     if (S.todo && MAPA[e.r][e.c] === 'X' && !S.saida){ S.saida = 2.6; globoH('que', {ancla: () => ({x: W / 2, y: H / 2}), imgs: [urlsCara('atenea', 'risa'), url1(peluche()), url1(merenda()), url1(roupa())], obx: [1, 2, 3], txt: 'QUE!', grande: true, cls: 'm1', dur: 2.6}); }
     hud();
@@ -352,7 +352,7 @@ NP.xogos2d[3] = function(cont, api){
   function choque(){
     S.vidas--; S.choro = 1.6; hud();
     aviso(S.vidas > 0 ? 'Buaaa! Un bebé quitoulle o sitio a Atenea!' : 'Buaaa! Atenea xa non pode máis…', 'mal', 1.8);
-    if (S.vidas <= 0){ setTimeout(() => rematar(false), 1400); }
+    if (S.vidas <= 0){ NP.espera(() => rematar(false), 1400); }
   }
   function reiniciar(){
     Object.assign(ate, {c: ini.c, r: ini.r, x: cx(ini.c), y: cy(ini.r), dir: null, quere: null, obx: null});
@@ -670,7 +670,7 @@ NP.xogos2d[3] = function(cont, api){
 
   function rematar(ok){
     if (S.fin) return; S.fin = true;
-    setTimeout(() => {
+    NP.espera(() => {
       limpar();
       if (!ok){ api.fin({ok: false, titulo: 'Atenea quedou sen chupetes!', detalle: [`Cousas recollidas: ${Object.values(S.cousas).filter(Boolean).length} de 3`, `Galletiñas: ${S.comidas}`]}); return; }
       const tempo = Math.round(S.t), bonus = Math.max(0, 180 - tempo) * 2;
@@ -686,14 +686,14 @@ NP.xogos2d[3] = function(cont, api){
     const dt = Math.min(0.05, last ? (t - last) / 1000 : 0); last = t;
     if (!pausa && !S.fin) actualizar(dt);
     debuxar(t / 1000);
-    raf = requestAnimationFrame(loop);
+    raf = NP.cadro(loop);
   }
   function limpar(){
     run = false; cancelAnimationFrame(raf); capaG.remove(); roP.disconnect(); removeEventListener('resize', encaixar); removeEventListener('keydown', teclasD); removeEventListener('keyup', solta);
     document.removeEventListener('visibilitychange', vis);
   }
   aviso('Recolle o peluche, a merenda e a roupa… e esquiva os bebés!', '', 3);
-  raf = requestAnimationFrame(loop);
+  raf = NP.cadro(loop);
   return {stop: limpar};
 };
 NP.xogos2d[3].axuda = '<b>Obxectivo:</b> recoller o peluche, a merenda e a roupa (nas esquinas) e saír pola porta do xardín.<br><b>Como:</b> arrastra o pomo do mando cara a onde queiras ir. Atenea segue gateando ata dar cunha parede.<br><b>Ollo:</b> se un bebé te pilla, perdes un chupete. Os biberóns máxicos convérténa en Superatenea uns segundos. As galletas dan puntos.';

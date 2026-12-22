@@ -765,14 +765,14 @@ NP.xogos[11] = function(cont, api){
     if (!run) return;
     const dt = Math.min(.05, last ? (ts - last) / 1000 : 0); last = ts;
     try { if (!pausa) actualizar(dt); if (run) debuxar(ts / 1000); } catch (e){ console.error(e); }
-    raf = requestAnimationFrame(loop);
+    raf = NP.cadro(loop);
   }
   function limpar(){ run = false; cancelAnimationFrame(raf); roP.disconnect(); removeEventListener('resize', encaixar); removeEventListener('keydown', kd); removeEventListener('keyup', ku); document.removeEventListener('visibilitychange', vis); }
   if (window.__debug) window.__f11 = {S, MENU, PRINC, CHEGAN, POS, accion, actualizar, guia, plan, N, inp, debuxar, get perto(){ return perto(); }};
   aviso('Este ano, un picoteo! Segue a liña «AGORA» de abaixo.', '', 3.6);
   fala('aurea', 'A ver… un picoteo sinxeliño.', 3);
   hud();
-  raf = requestAnimationFrame(loop);
+  raf = NP.cadro(loop);
   return {stop: limpar};
 };
 NP.xogos[11].axuda = '<b>Obxectivo:</b> levar todos os entrantes á mesa de Nadal e sacar os principais do forno a tempo.<br><b>Como:</b> segue a liña AGORA de abaixo e a frecha amarela. O botón azul fai o que pon nel (coller, meter, emplatar…) e o vermello, mantido, corta e acende as velas.<br><b>Ollo:</b> as barras avisan antes de que algo se queime, e o mantel vai primeiro.<br><b>Teclado:</b> frechas, Z (azul) e X (vermello).';

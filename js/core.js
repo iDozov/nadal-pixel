@@ -57,6 +57,60 @@ const LS = {
 const st = { nivel: LS.get('np-nivel', 'normal'), xogador: LS.get('np-xogador', null), local: LS.get('np-local', {}), marcador: {}, biLocal: LS.get('np-bi', {}), db: null, dbEstado: 'cargando', vista: '', xogo: null };
 if (st.xogador && !byId[st.xogador]?.xoga) st.xogador = null;
 
+/* ---------- Pausa ----------
+   As fases piden os fotogramas con NP.cadro e os retardos con NP.espera: así, ao pausar, conxélase todo e ao saír non queda nada pendente. */
+const PZ = {on: false, cadro: null, ts: new Set()};
+NP.cadro = f => { if (PZ.on){ PZ.cadro = f; return 0; } return requestAnimationFrame(f); };
+NP.espera = (f, ms = 0) => { const o = {f, falta: ms, t0: 0, id: 0}; PZ.ts.add(o); if (!PZ.on) activa(o); return o; };
+function activa(o){ o.t0 = performance.now(); o.id = setTimeout(() => { PZ.ts.delete(o); o.f(); }, Math.max(0, o.falta)); }
+function limpaPausa(){ for (const o of PZ.ts) clearTimeout(o.id); PZ.ts.clear(); PZ.on = false; PZ.cadro = null; const d = document.querySelector('.pausa'); if (d) d.remove(); if (NP.son) NP.son.pausa(false); }
+function pechaXogo(){ st.sesion = (st.sesion || 0) + 1; if (st.xogo){ st.xogo.stop(); st.xogo = null; } limpaPausa(); if (NP.son) NP.son.parar(); }
+function pausar(){
+  const m = document.querySelector('.marco'); if (!st.xogo || PZ.on || !m) return;
+  PZ.on = true; for (const o of PZ.ts){ clearTimeout(o.id); o.falta -= performance.now() - o.t0; }
+  if (NP.son) NP.son.pausa(true);
+  const n = +st.vista.slice(4), ob = obxectivo(n), son = () => NP.son && NP.son.activo() ? '🔊 Son acendido' : '🔇 Son apagado';
+  const d = document.createElement('div'); d.className = 'pausa';
+  d.innerHTML = `<div class="panel caixa" role="dialog" aria-modal="true" aria-labelledby="pz-t"><h2 id="pz-t" class="tabua">Pausa</h2>${ob ? `<p>🎯 ${esc(ob)}</p>` : ''}
+    <button class="boton" data-a="seguir">▶ Seguir</button><button class="boton sec" data-a="outra">↺ Empezar de novo</button>
+    <button class="boton sec" data-a="son">${son()}</button><button class="boton sec" data-a="sair">✕ Saír da proba</button></div>`;
+  d.onclick = e => { const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return;
+    if (a === 'son'){ NP.son && NP.son.alternar(); e.target.closest('[data-a]').textContent = son(); }
+    else if (a === 'seguir') seguir();
+    else if (a === 'outra'){ pechaXogo(); comezar(n); }
+    else { pechaXogo(); modoXogo(false); intro(n); } };
+  m.appendChild(d); d.querySelector('[data-a=seguir]').focus();
+}
+function seguir(){
+  if (!PZ.on) return; PZ.on = false; document.querySelector('.pausa')?.remove();
+  for (const o of PZ.ts) activa(o);
+  if (NP.son) NP.son.pausa(false);
+  if (!document.fullscreenElement) modoXogo(true);
+  const f = PZ.cadro; PZ.cadro = null; if (f) requestAnimationFrame(f);
+}
+/* se chega unha chamada ou se cambia de app, a proba queda en pausa en vez de seguir soa */
+document.addEventListener('visibilitychange', () => { if (document.hidden) pausar(); else desperto(); });
+addEventListener('keydown', e => {
+  if (PZ.on){ e.stopImmediatePropagation(); if (e.key === 'Escape' && !e.repeat){ e.preventDefault(); seguir(); } }
+  else if (e.key === 'Escape' && st.xogo){ e.preventDefault(); e.stopImmediatePropagation(); pausar(); }
+}, true);
+/* a pantalla non se apaga soa mentres se xoga ou se ve a intro */
+let bloq = null, querBloq = false;
+async function desperto(v){
+  if (v !== undefined) querBloq = v;
+  try {
+    if (!querBloq){ const b = bloq; bloq = null; if (b) await b.release(); return; }
+    if (!navigator.wakeLock || document.hidden || (bloq && !bloq.released)) return;
+    const b = await navigator.wakeLock.request('screen'); if (querBloq) bloq = b; else b.release();
+  } catch (e){}
+}
+function obxectivo(n){
+  const ax = ((vistaDe(n) === '2d' && NP.xogos2d && NP.xogos2d[n]) || {}).axuda || (NP.xogos[n] || {}).axuda || '';
+  const ob = /Obxectivo:<\/b>\s*([^<]+)/.exec(ax); if (!ob) return '';
+  const t = ob[1].trim().replace(/\.$/, ''); return t[0].toUpperCase() + t.slice(1);
+}
+function botonSair(pausa){ const b = $('#sair'); if (!b) return; b.classList.toggle('pz', pausa); b.textContent = pausa ? '' : '✕ Saír'; b.setAttribute('aria-label', pausa ? 'Pausa' : 'Saír do xogo'); }
+
 const cara = id => `<img class="px cara" src="${NPR.url(id, 'cara')}" alt="">`;
 const corpo = (id, cls = '') => `<img class="px corpo ${cls}" src="${NPR.url(id)}" style="--kx:${NPR.kw(id)};--ky:${NPR.kh(id)}" alt="">`;
 
@@ -110,17 +164,32 @@ async function gardar(n, puntos, nivel){
   const k = 'f' + n;
   const prev = fasesDe(id)[k]?.p || 0, nm = nivel !== 'facil' || ok12(fasesDe(id)[k]);   /* nm: superada algunha vez en normal ou difícil (para a sorpresa final) */
   st.local[id] = st.local[id] || {};
-  if (!st.local[id][k] || puntos > st.local[id][k].p) st.local[id][k] = {p: puntos, t: Date.now(), n: nivel, nm};
-  else if (nm && !st.local[id][k].nm) st.local[id][k].nm = true;
+  const loc = st.local[id][k], rem = () => st.marcador[id]?.fases?.[k];
+  if (!loc || puntos > loc.p) st.local[id][k] = {p: puntos, t: Date.now(), n: nivel, nm, pend: true};
+  else if (nm && !loc.nm){ loc.nm = true; loc.pend = true; }
   LS.set('np-local', st.local);
-  if (!st.db) return puntos > prev ? 'local-mellor' : 'local';
-  const cur = st.marcador[id]?.fases || {};
-  if (cur[k] && cur[k].p >= puntos){
-    if (nm && !ok12(cur[k])){ try { await st.db.doc('marcador/' + id).set({fases: Object.assign({}, cur, {[k]: Object.assign({}, cur[k], {nm: true})})}); } catch (e){} }
-    return 'sen-mellora'; }
-  const fases = Object.assign({}, cur, {[k]: Object.assign({}, cur[k], {p: puntos, t: Date.now(), n: nivel, nm})});
-  try { await st.db.doc('marcador/' + id).set({fases}); return 'gardado'; }
-  catch(e){ return e?.code === 'invalid_argument' ? 'sen-permiso' : 'erro'; }
+  if (!st.db || st.dbEstado !== 'ok') return st.db ? 'pendente' : puntos > prev ? 'local-mellor' : 'local';
+  if (rem() && rem().p >= puntos && (ok12(rem()) || !nm)){ delete st.local[id][k].pend; LS.set('np-local', st.local); return 'sen-mellora'; }
+  const r = await subir(id, k);
+  return r === 'gardado' && puntos <= prev ? 'sen-mellora' : r;
+}
+/* sobe ao marcador familiar unha marca gardada neste dispositivo. Se non hai conexión non agarda para sempre: queda pendente e súbese a próxima vez */
+async function subir(id, k){
+  const l = st.local[id]?.[k]; if (!l) return 'gardado';
+  const cur = st.marcador[id]?.fases || {}, r = cur[k] || {}, nm = ok12(l) || ok12(r);
+  const novo = r.p != null && r.p >= l.p ? Object.assign({}, r, {nm}) : Object.assign({}, r, {p: l.p, t: l.t, n: l.n, nm});
+  const datos = {fases: Object.assign({}, cur, {[k]: novo})};
+  try {
+    const res = await Promise.race([st.db.doc('marcador/' + id).set(datos).then(() => 'gardado'), new Promise(f => setTimeout(() => f('pendente'), 5000))]);
+    if (res === 'gardado' && st.local[id][k] === l){ delete l.pend; LS.set('np-local', st.local); }
+    return res;
+  } catch (e){ return e?.code === 'invalid_argument' ? 'sen-permiso' : 'pendente'; }
+}
+let subindo = false;
+async function subirPendentes(){
+  if (subindo) return; subindo = true;
+  for (const id in st.local) if (byId[id]?.xoga) for (const k in st.local[id]) if (st.local[id][k].pend) if (await subir(id, k) !== 'gardado') return;   /* outro intento ao abrir de novo */
+  subindo = false;
 }
 async function iniciarDb(){
   /* Versión pública (GitHub Pages): marcador en Firebase. Dentro de Claude: marcador de Claude. */
@@ -139,7 +208,7 @@ async function iniciarDb(){
       const m = {}; s.docs.forEach(d => { if (byId[d.id]) m[d.id] = d.data(); });
       st.marcador = m;
       if (!s.metadata.fromCache){ clearTimeout(tm); st.dbEstado = 'ok'; }
-      pintar();
+      pintar(); if (st.dbEstado === 'ok') setTimeout(subirPendentes, 1500);
     }, e => { clearTimeout(tm); st.dbEstado = 'erro'; st.dbDetalle = (e?.code || '') + ' ' + (e?.message || ''); pintar(); });
   } catch(e){ st.dbEstado = 'non'; pintar(); }
 }
@@ -157,7 +226,7 @@ const xaInstalado = () => matchMedia('(display-mode: standalone)').matches || na
 const podeInstalar = () => publico && !xaInstalado();
 let avisoInstalar = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); avisoInstalar = e; });
-addEventListener('appinstalled', () => { avisoInstalar = null; if (st.vista === '') pintar(); });
+addEventListener('appinstalled', () => { avisoInstalar = null; if (st.vista === 'inicio') pintar(); });
 if (publico && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 async function instalar(){
   if (avisoInstalar){ const e = avisoInstalar; avisoInstalar = null; e.prompt(); try { await e.userChoice; } catch(_){} return; }
@@ -304,10 +373,9 @@ function verFase(n){
       <p>${esc(f.historia)}</p>
       ${miña ? `<p class="mellor">A túa mellor marca: <b>${miña.p} puntos</b></p>` : ''}
     </aside>
-    <div class="marco"><button class="sair" id="sair" aria-label="Saír do xogo">✕ Saír</button><button class="son-bt" id="son-bt" type="button" aria-label="Son acendido ou apagado">${!NP.son || NP.son.activo() ? '🔊' : '🔇'}</button><div id="xogo" class="xogo"></div></div>
+    <div class="marco"><button class="sair" id="sair" aria-label="Saír do xogo">✕ Saír</button><div id="xogo" class="xogo"></div></div>
   </main>`;
   $('#cambiar').onclick = () => escoller();
-  $('#son-bt').onclick = e => { const on = NP.son ? NP.son.alternar() : false; e.currentTarget.textContent = on ? '🔊' : '🔇'; };
   intro(n);
 }
 /* modos de xogo opcionais dunha fase (p. ex. «Sen tempo» na 7): o xogo declara .modos e o escollido gárdase */
@@ -322,9 +390,10 @@ function intro(n){
   }
   const dobre = !!(NP.xogos2d && NP.xogos2d[n]);   // fases que se poden xogar en 2D ou en 3D (perspectiva isométrica)
   const xg = () => vistaDe(n) === '2d' && dobre ? NP.xogos2d[n] : NP.xogos[n];
+  const tactil = matchMedia('(pointer: coarse)').matches;   // no móbil non fan falta as teclas
   const nv0 = () => NIVEIS.find(v => v.id === st.nivel) || NIVEIS[1];
   const nv = () => { const v = nv0(); return Object.assign({}, v, {txt: (xg().niveis || {})[v.id] || v.txt}); };
-  const modos = NP.xogos[n].modos, axTxt = () => (xg().axuda || '') + (modos && (NP.xogos[n].axudaModos || {})[modoDe(n)] ? '<br><br>' + NP.xogos[n].axudaModos[modoDe(n)] : '');
+  const modos = NP.xogos[n].modos, axTxt = () => (tactil ? (xg().axuda || '').replace(/(<br>)*\s*<b>Teclado:<\/b>[^<]*/g, '') : xg().axuda || '') + (modos && (NP.xogos[n].axudaModos || {})[modoDe(n)] ? '<br><br>' + NP.xogos[n].axudaModos[modoDe(n)] : '');
   el.innerHTML = `<div class="tela"><div class="escenario" style="background-image:url(${NPF.url(n)})">${corpo(fam.id, 'gran')}</div><h2>${esc(f.titulo)}</h2>
     <div class="dialogo"><p id="axuda-txt">${axTxt()}</p></div>
     ${modos ? `<fieldset class="niveis vistas"><legend>Modo</legend>
@@ -337,12 +406,20 @@ function intro(n){
       ${NIVEIS.map(v => `<label><input type="radio" name="nivel" value="${v.id}" ${v.id === st.nivel ? 'checked' : ''}><span>${v.nome}<small>×${String(v.mult).replace('.', ',')}</small></span></label>`).join('')}
     </fieldset>
     <p class="peq" id="nivel-txt">${esc(nv().txt)} · os puntos multiplícanse por ${String(nv().mult).replace('.', ',')}</p>
+    <p class="peq conta-sorp" id="conta-sorp" hidden></p>
+    <p class="peq mellor-pe">📱 Esta proba vese mellor co móbil de pé.</p>
     <button class="boton" id="comezar">Comezar ▶</button></div>`;
-  el.querySelectorAll('input[name=vista]').forEach(r => r.onchange = () => { LS.set('np-vista-' + n, r.value); $('#axuda-txt').innerHTML = xg().axuda || ''; $('#nivel-txt').textContent = `${nv().txt} · os puntos multiplícanse por ${String(nv().mult).replace('.', ',')}`; });
+  /* aviso só cando esta partida non contaría para a sorpresa final */
+  const conta = () => { const F = sorpresa().fases[n - 1], p = $('#conta-sorp'); let t = '';
+    if (!F.ok && fam.xoga && st.xogador && st.xogador !== fam.id) t = `🔒 Para a sorpresa final, esta proba ten que superala ${esc(fam.nome)}.`;
+    else if (!F.ok && st.nivel === 'facil') t = '🔒 Para a sorpresa final hai que superala en Normal ou Difícil.';
+    p.innerHTML = t; p.hidden = !t; };
+  conta();
+  el.querySelectorAll('input[name=vista]').forEach(r => r.onchange = () => { LS.set('np-vista-' + n, r.value); $('#axuda-txt').innerHTML = axTxt(); conta(); $('#nivel-txt').textContent = `${nv().txt} · os puntos multiplícanse por ${String(nv().mult).replace('.', ',')}`; });
   el.querySelectorAll('input[name=modo]').forEach(r => r.onchange = () => { LS.set('np-modo-' + n, r.value); $('#axuda-txt').innerHTML = axTxt(); });
-  el.querySelectorAll('input[name=nivel]').forEach(r => r.onchange = () => { st.nivel = r.value; LS.set('np-nivel', st.nivel); $('#nivel-txt').textContent = `${nv().txt} · os puntos multiplícanse por ${String(nv().mult).replace('.', ',')}`; });
+  el.querySelectorAll('input[name=nivel]').forEach(r => r.onchange = () => { st.nivel = r.value; LS.set('np-nivel', st.nivel); conta(); $('#nivel-txt').textContent = `${nv().txt} · os puntos multiplícanse por ${String(nv().mult).replace('.', ',')}`; });
   $('#comezar').onclick = () => {
-    if (!st.xogador){ escoller(() => intro(n)); return; }
+    if (!st.xogador){ escoller(() => comezar(n)); return; }
     comezar(n);
   };
   $('#comezar').focus();
@@ -351,7 +428,7 @@ function intro(n){
 /* instalada na pantalla de inicio: xa ocupa toda a pantalla, e así o navegador non amosa o aviso de «saír da pantalla completa» */
 const instalada = () => { try { return matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true; } catch(e){ return false; } };
 function modoXogo(on){
-  document.body.classList.toggle('xogando', on);
+  document.body.classList.toggle('xogando', on); desperto(on);
   const m = document.querySelector('.marco'); let pediu = false;
   if (on){
     if (!instalada() && !document.fullscreenElement) try { const r = m && m.requestFullscreen ? m.requestFullscreen({navigationUI: 'hide'}) : null; if (r){ pediu = true; if (r.catch) r.catch(() => {}); } } catch(e){}
@@ -365,16 +442,18 @@ function comezar(n){
   if (NP.son){ NP.son.desbloquear(); NP.son.parar(); }
   const pediu = !document.body.classList.contains('xogando') && modoXogo(true);
   let espera = null;
-  $('#sair').onclick = () => { if (NP.son) NP.son.parar(); if (espera){ clearInterval(espera); espera = null; } if (st.xogo){ st.xogo.stop(); st.xogo = null; } modoXogo(false); intro(n); };
+  botonSair(false);
+  $('#sair').onclick = () => { if (st.xogo){ pausar(); return; } if (espera){ clearInterval(espera); espera = null; } pechaXogo(); modoXogo(false); intro(n); };
   /* ao entrar en pantalla completa, o navegador amosa uns segundos o seu aviso para saír (non se pode quitar):
      facemos unha conta atrás curta para que desapareza antes de que comece a fase */
   if (pediu){ let k = 3; const fam0 = FAM.find(x => x.fase === n);
     el.innerHTML = `<div class="conta-fs"><p>${esc(fam0 ? fam0.nome : '')}, preparad${fam0 && ['veronica', 'atenea', 'aurita', 'sofia', 'iris', 'isa', 'aurea'].includes(fam0.id) ? 'a' : 'o'}?</p><b>${k}</b></div>`;
-    if (NP.son) NP.son.fx('conta'); espera = setInterval(() => { k--; const b = el.querySelector('.conta-fs b'); if (k > 0){ if (b) b.textContent = k; if (NP.son) NP.son.fx('conta'); return; } clearInterval(espera); espera = null; if (document.body.classList.contains('xogando')) arranca(n, el); }, 700);
+    if (NP.son) NP.son.fx('conta'); espera = setInterval(() => { k--; const b = el.querySelector('.conta-fs b'); if (k > 0){ if (b) b.textContent = k; if (NP.son) NP.son.fx('conta'); return; } clearInterval(espera); espera = null; if (document.body.classList.contains('xogando') && el.isConnected) arranca(n, el); }, 700);
     return; }
   arranca(n, el);
 }
 function arranca(n, el){
+  const ses = st.sesion = (st.sesion || 0) + 1;
   if (NP.son){ NP.son.fx('vai'); NP.son.musica(n); }
   const nivel = NIVEIS.find(v => v.id === st.nivel) || NIVEIS[1];
   st.xogo = (vistaDe(n) === '2d' && NP.xogos2d && NP.xogos2d[n] ? NP.xogos2d[n] : NP.xogos[n])(el, {
@@ -383,22 +462,27 @@ function arranca(n, el){
     /* para as ligazóns entre fases: se algún familiar xa superou a fase m */
     feita: m => XOGADORES.some(x => fasesDe(x.id)['f' + m]),
     fin: async res => {
-      st.xogo = null;
+      if (ses !== st.sesion) return;   // xa se saíra da proba
+      st.xogo = null; limpaPausa(); botonSair(false);
       if (NP.son){ NP.son.parar(); NP.son.fx(res.ok ? 'vitoria' : 'derrota'); }
+      /* gárdase xa, antes da escena final: se alguén pecha o xogo mentres a ve, os puntos non se perden */
+      const antes = sorpresa().todas, base = res.puntos, pts = Math.round((res.puntos || 0) * nivel.mult);
+      const gardado = (async () => { const bi = res.bi != null && n === 7 ? await gardarBI(Math.round(res.bi * nivel.mult), nivel.id) : null; return {bi, r: res.ok ? await gardar(n, pts, nivel.id) : null}; })();
       if (res.ok && NP.final && !st.sinFinal){ try { await NP.final(el, n, res); } catch (e){ console.error(e); } }
+      const G = await gardado; if (ses !== st.sesion) return;
       let msg = '';
       if (res.bi != null && n === 7){
-        const pts = Math.round(res.bi * nivel.mult), r = await gardarBI(pts, nivel.id);
-        if (r){ res.detalle = (res.detalle || []).concat([`Marca da familia (Nivel ${nivel.nome}, × ${String(nivel.mult).replace('.', ',')}): ${pts}`, r.nova_coroa ? '👑 Tes a mellor marca da familia: levas a coroa na portada!' : r.coroa ? '👑 Segues coa coroa da portada!' : r.nova ? 'Nova mellor marca túa!' : `A túa mellor marca: ${r.mellor}`]); }
+        const pb = Math.round(res.bi * nivel.mult), r = G.bi;
+        if (r){ res.detalle = (res.detalle || []).concat([`Marca da familia (Nivel ${nivel.nome}, × ${String(nivel.mult).replace('.', ',')}): ${pb}`, r.nova_coroa ? '👑 Tes a mellor marca da familia: levas a coroa na portada!' : r.coroa ? '👑 Segues coa coroa da portada!' : r.nova ? 'Nova mellor marca túa!' : `A túa mellor marca: ${r.mellor}`]); }
         else if (!st.xogador) res.detalle = (res.detalle || []).concat(['Elixe quen xoga na portada para optar á coroa 👑']);
       }
       if (res.ok){
-        res.base = res.puntos; res.puntos = Math.round(res.puntos * nivel.mult);
+        res.base = base; res.puntos = pts;
         res.detalle = [`Nivel ${nivel.nome}: ${res.base} × ${String(nivel.mult).replace('.', ',')}`].concat(res.detalle || []);
-        const antes = sorpresa().todas;
-        const r = await gardar(n, res.puntos, nivel.id);
         res.desbloquea = !antes && sorpresa().todas;
-        msg = { gardado: 'Gardado no marcador familiar.', 'sen-mellora': 'Non superaches a túa mellor marca.', 'sen-permiso': 'Gardado neste dispositivo (sen permiso para escribir no marcador familiar).', erro: 'Gardado neste dispositivo; o marcador familiar non respondeu.', local: 'Gardado neste dispositivo.', 'local-mellor': 'Gardado neste dispositivo.' }[r] || '';
+        msg = { gardado: 'Gardado no marcador familiar.', 'sen-mellora': 'Non superaches a túa mellor marca.', 'sen-permiso': 'Gardado neste dispositivo (sen permiso para escribir no marcador familiar).', pendente: 'Gardado neste dispositivo; subirase ao marcador familiar cando haxa conexión.', local: 'Gardado neste dispositivo.', 'local-mellor': 'Gardado neste dispositivo.' }[G.r] || '';
+        const So = sorpresa(), F = So.fases[n - 1], fm = FAM.find(x => x.fase === n);
+        res.sorp = So.todas ? '' : !F.ok ? (fm.xoga && st.xogador !== fm.id ? `🔒 Para a sorpresa final, esta proba ten que superala ${fm.nome}.` : '🔒 Para a sorpresa final, supéraa en Normal ou Difícil.') : `✨ Sorpresa final: ${So.n} de 12.${12 - So.n <= 5 ? ' ' + (So.n === 11 ? 'Falta a proba' : 'Faltan as probas') + ' de ' + So.fases.filter(f => !f.ok).map(f => f.nome).join(', ') + '.' : ''}`;
       }
       const fam = FAM.find(x => x.fase === n);
       el.innerHTML = `<div class="tela">${res.ok ? '<p class="selo">Superada!</p>' : '<p class="selo mal">Ai, ai, ai…</p>'}
@@ -407,17 +491,16 @@ function arranca(n, el){
         <div class="dialogo"><h2>${esc(res.titulo)}</h2>
         ${res.ok ? `<p class="grande">${res.puntos} pts</p>` : ''}
         <ul class="det">${(res.detalle || []).map(d => `<li>${esc(d)}</li>`).join('')}</ul></div>
-        ${msg ? `<p class="peq">${esc(msg)}</p>` : ''}
+        ${msg ? `<p class="peq">${esc(msg)}</p>` : ''}${res.sorp ? `<p class="peq conta-sorp">${esc(res.sorp)}</p>` : ''}
         <div class="botons"><button class="boton" id="outra">Volver tentar</button><a class="boton sec" href="#">Ao calendario</a></div></div>`;
       $('#outra').onclick = () => comezar(n);
       $('#outra').focus();
       if (res.desbloquea && window.NPI){ el.querySelector('.botons').insertAdjacentHTML('afterbegin', '<a class="boton ouro" href="#sorpresa" id="ver-sorp">✨ Sorpresa final desbloqueada!</a>'); $('#ver-sorp').onclick = () => NPI.prearmar(); setTimeout(() => { if (st.vista === 'fase' + n && !st.xogo) location.hash = 'sorpresa'; }, 3500); }
     }
   });
+  botonSair(true); if (document.hidden) pausar();
   /* a franxa dos avisos non queda baleira: entre aviso e aviso lembra o obxectivo da fase */
-  const fx = el.querySelector('.faixa2'), ax = ((vistaDe(n) === '2d' && NP.xogos2d && NP.xogos2d[n]) || {}).axuda || (NP.xogos[n] || {}).axuda || '';
-  const ob = /Obxectivo:<\/b>\s*([^<]+)/.exec(ax);
-  if (fx && ob) { const t = ob[1].trim().replace(/\.$/, ''); fx.dataset.obx = '🎯 ' + t[0].toUpperCase() + t.slice(1); }
+  const fx = el.querySelector('.faixa2'), ob = obxectivo(n); if (fx && ob) fx.dataset.obx = '🎯 ' + ob;
 }
 function pintar(){
   if (document.querySelector('.modal')) return;
@@ -429,12 +512,12 @@ function pintar(){
   }
 }
 function ruta(){
-  if (NP.son) NP.son.parar();
-  if (st.xogo){ st.xogo.stop(); st.xogo = null; }
+  pechaXogo();
   if (document.body.classList.contains('xogando')) modoXogo(false);
   const h = location.hash.slice(1);
   if (window.NPI && NPI.aberta() && h !== 'intro') NPI.pechar(true);
   const m = /^fase-(\d{1,2})$/.exec(h);
+  desperto(h === 'intro' || h === 'sorpresa');
   window.scrollTo(0, 0);
   if (m){ st.vista = 'fase' + m[1]; verFase(+m[1]); }
   else if (h === 'marcador'){ st.vista = 'marcador'; verMarcador(); }

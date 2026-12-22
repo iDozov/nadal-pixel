@@ -359,8 +359,8 @@ NP.xogos[7] = function(cont, api){
     r.push(frases.some(f => /marisco/.test(f)) ? 'Marisco de calidade, coma sempre en Cambados 🦀' : '😍😍😍'); return r; };
   function finXogada(){
     S.combo = 0;
-    if (!ST && S.fi >= frases.length){ S.fase = 'fin'; setTimeout(() => rematar(true), 3600); return; }
-    if (!ST && S.bat <= 0){ S.fase = 'fin'; aviso('O móbil quedou sen batería!', 'mal', 3); fala('iris', 'Nooon! Apagouse!', 2); setTimeout(() => rematar(false), 1500); return; }
+    if (!ST && S.fi >= frases.length){ S.fase = 'fin'; NP.espera(() => rematar(true), 3600); return; }
+    if (!ST && S.bat <= 0){ S.fase = 'fin'; aviso('O móbil quedou sen batería!', 'mal', 3); fala('iris', 'Nooon! Apagouse!', 2); NP.espera(() => rematar(false), 1500); return; }
     if (!ST && S.bat === Math.ceil(N.bat * .2)){ aviso('Batería baixa! Quedan ' + S.bat + ' xogadas', 'mal', 2.4); }
     const xog = S.ultimaFoiXogada; S.ultimaFoiXogada = false;
     if (xog){ if (S.calma > 0){ S.calma--; if (!S.calma) fala('iris', 'Rematou a merenda… ollo!', 1.4); } else S.conta--; }
@@ -395,16 +395,16 @@ NP.xogos[7] = function(cont, api){
     S.pista = null; S.sel = null; S.fase = 'cae';
     if (S.caidas % 12 === 0) gana('abanear'); if (S.caidas % 20 === 0) gana('aviao');
     /* cada 15 tandas, novo nivel: cae todo máis rápido pero gañas un comodín ao chou */
-    const nv = 1 + Math.floor(S.caidas / 15); if (nv > S.nivelST){ S.nivelST = nv; S.nivelT = 1.6; aviso(`Nivel ${nv}! Agora caen máis rápido`, 'mal', 2); setTimeout(() => { if (!S.fin) gana(['arbore', 'merenda', 'abanear', 'aviao'][nv % 4]); }, 2000); }
+    const nv = 1 + Math.floor(S.caidas / 15); if (nv > S.nivelST){ S.nivelST = nv; S.nivelT = 1.6; aviso(`Nivel ${nv}! Agora caen máis rápido`, 'mal', 2); NP.espera(() => { if (!S.fin) gana(['arbore', 'merenda', 'abanear', 'aviao'][nv % 4]); }, 2000); }
   }
   /* prevé onde vai caer a seguinte tanda, para debuxar as fichas pantasma */
   function prever(){ const n = Math.min(5, 2 + (S.caidas + 1 > 8) + (S.caidas + 1 > 20) + (S.caidas + 1 > 40)), ocos = c => grade.filter(L2 => !L2[c]).length;
     S.proxC = Array.from({length: COLS}, (_, c) => c).filter(c => !grade[0][c]).map(c => [c, Math.random() * (1 + ocos(c))]).sort((a, b) => b[1] - a[1]).slice(0, n).map(q => q[0]); }
-  function festa(){ S.festaT = 10; S.racha = 0; aviso('🎉 FESTA DE NADAL! Puntos dobres e as fichas caen máis amodo', 'ben', 2.4); fala('iris', 'Festa!', 1.2); setTimeout(() => fala('leo', 'Bieeen!', 1), 300); S.sacude = .3;
+  function festa(){ S.festaT = 10; S.racha = 0; aviso('🎉 FESTA DE NADAL! Puntos dobres e as fichas caen máis amodo', 'ben', 2.4); fala('iris', 'Festa!', 1.2); NP.espera(() => fala('leo', 'Bieeen!', 1), 300); S.sacude = .3;
     S.flot.push({x: L.bx + L.cs * COLS / 2, y: L.by + L.cs * FILAS * .4, txt: 'FESTA!', t: 1.4, t0: 1.4, big: true, cor: '#ff7ad0'}); }
   function abreAgasallo(r, c){ const k = ['arbore', 'merenda', 'abanear', 'aviao'][Math.random() * 4 | 0], [fx, fy] = celXY(r, c);
     for (let i = 0; i < 16; i++){ const a = i / 16 * 6.283; S.parts.push({x: c + .5, y: r + .5, vx: Math.cos(a) * 4, vy: Math.sin(a) * 4 - 2, t: 1, t0: 1, cor: ['#ffd23a', '#ff5a5a', '#ffffff'][i % 3]}); }
-    S.flot.push({x: fx + L.cs / 2, y: fy, txt: '🎁 ' + COM[k].ic, t: 1.3, t0: 1.3, big: true, cor: '#ffd23a'}); S.pts += 60; fala('leo', 'Un agasallo!', 1.2); setTimeout(() => gana(k), 300); }
+    S.flot.push({x: fx + L.cs / 2, y: fy, txt: '🎁 ' + COM[k].ic, t: 1.3, t0: 1.3, big: true, cor: '#ffd23a'}); S.pts += 60; fala('leo', 'Un agasallo!', 1.2); NP.espera(() => gana(k), 300); }
   /* comodíns que se gañan ao avanzar: abanear o móbil (nivela as columnas) e o modo avión (non entra nada uns segundos) */
   const COM = {abanear: {ic: '📳', nome: 'Abanear', max: 3}, aviao: {ic: '✈️', nome: 'Modo avión', max: 2}, arbore: {ic: '🎄', nome: 'Árbore', max: 2}, merenda: {ic: '🍪', nome: 'Merenda de Leo', max: 2}};
   function gana(k){ if (S.com[k] >= COM[k].max) return; S.com[k]++; aviso(`Novo comodín: ${COM[k].ic} ${COM[k].nome}! Tócao arriba no móbil cando o precises`, 'ben', 2.4);
@@ -414,7 +414,7 @@ NP.xogos[7] = function(cont, api){
     if (k === 'abanear'){ /* Iris abanea o móbil: as fichas das columnas altas saltan ás máis baixas */
       for (let n = 0; n < 80; n++){ const hs2 = Array.from({length: COLS}, (_, c) => grade.filter(L2 => L2[c]).length); let A = 0, B = 0; for (let c = 1; c < COLS; c++){ if (hs2[c] > hs2[A]) A = c; if (hs2[c] < hs2[B]) B = c; }
         if (hs2[A] - hs2[B] <= 1) break; const ra = FILAS - hs2[A], p = grade[ra][A]; if (!movible(p)) break; grade[ra][A] = null; grade[FILAS - 1 - hs2[B]][B] = p; p.vy = -6; }
-      S.sacude = .8; fala('iris', 'Abanea, abanea!', 1.4); setTimeout(() => fala('leo', 'Terremotooo!', 1.2), 400); S.pista = null; S.sel = null; S.fase = 'cae'; }
+      S.sacude = .8; fala('iris', 'Abanea, abanea!', 1.4); NP.espera(() => fala('leo', 'Terremotooo!', 1.2), 400); S.pista = null; S.sel = null; S.fase = 'cae'; }
     else if (k === 'aviao'){ S.aviaoT = 12; fala('iris', 'Modo avión: que non entre nada!', 1.6); aviso('✈️ Modo avión: 12 segundos sen caer fichas', 'ben', 2); }
     else if (k === 'arbore'){ /* a árbore de Nadal leva todas as fichas da cor que máis hai, cun raio de luces */
       const cont = {}; for (const L2 of grade) for (const p of L2) if (xusto(p)) cont[p.t] = (cont[p.t] || 0) + 1; const tt2 = +Object.keys(cont).sort((a, b) => cont[b] - cont[a])[0]; if (isNaN(tt2)){ S.com[k]++; return; }
@@ -426,8 +426,8 @@ NP.xogos[7] = function(cont, api){
       S.pista = null; S.sel = null; aplicaLimpa(set); }
   }
   function perder(){
-    S.fase = 'fin'; S.cheo = -2; S.sacude = .6; aviso('O móbil encheuse de fichas! Xa non cabe ningunha máis', 'mal', 3); fala('iris', 'Non me cabe nada máis!', 2); setTimeout(() => fala('leo', 'Ala, mamá!', 1.4), 600);
-    setTimeout(() => rematar(false), 2200);
+    S.fase = 'fin'; S.cheo = -2; S.sacude = .6; aviso('O móbil encheuse de fichas! Xa non cabe ningunha máis', 'mal', 3); fala('iris', 'Non me cabe nada máis!', 2); NP.espera(() => fala('leo', 'Ala, mamá!', 1.4), 600);
+    NP.espera(() => rematar(false), 2200);
   }
 
   /* ---- WhatsApps doutras persoas ---- */
@@ -435,12 +435,12 @@ NP.xogos[7] = function(cont, api){
     if (!S.msxOrde.length) S.msxOrde = N.quen.slice().sort(() => Math.random() - .5);
     const id = S.msxOrde.shift(), m = MSX[id];
     S.notif = {id, m, t: 0, dur: 8, bloq: m.ef === 'bloq' ? 2.6 : .5}; S.lidos++; S.sacude = .35;
-    setTimeout(() => fala('iris', m.iris, 2), 700);
+    NP.espera(() => fala('iris', m.iris, 2), 700);
     if (m.ef === 'trasnada' && !S.calma) S.conta = Math.min(S.conta, 1);
-    if (m.ef === 'bat' && ST){ S.caT = Math.min(S.caT, .4); setTimeout(() => { if (!S.fin) aviso('Iris mándalle un audio a Áurea… e mentres, caen máis fichas!', 'mal', 2.4); }, 400); }
+    if (m.ef === 'bat' && ST){ S.caT = Math.min(S.caT, .4); NP.espera(() => { if (!S.fin) aviso('Iris mándalle un audio a Áurea… e mentres, caen máis fichas!', 'mal', 2.4); }, 400); }
     else if (m.ef === 'bat'){ const q = api.nivel === 'facil' ? 1 : 2; S.bat = Math.max(1, S.bat - q); hud(); }
     if (m.ef === 'lixo'){ S.lixo += ' vale bicos'; S.vale = true; hud(); }
-    if (m.efTxt && !(ST && m.ef === 'bat')) setTimeout(() => { if (!S.fin) aviso(m.efTxt, m.ef === 'bloq' ? '' : 'mal', 2.4); }, 400);
+    if (m.efTxt && !(ST && m.ef === 'bat')) NP.espera(() => { if (!S.fin) aviso(m.efTxt, m.ef === 'bloq' ? '' : 'mal', 2.4); }, 400);
   }
   const NOT = {};
   const notifRect = () => { const n = S.notif; if (!n) return null; const a = Math.min(1, n.t / .25, Math.max(0, (n.dur - n.t) / .25)), h = L.cs * 2.6; return {x: L.bx - 2, y: L.by + 2 - (1 - a) * (h + 10), w: L.cs * COLS + 4, h}; };
@@ -456,7 +456,7 @@ NP.xogos[7] = function(cont, api){
         if (S.fi >= frases.length){ const ps = posdata(); if (ps) S.chat.push({txt: ps}); finais().forEach((txt, i) => S.respQ.push({t: 1.2 + i * .7, txt, quen: SOCIAS[(i + 1) % SOCIAS.length]})); }
         if (S.fi < frases.length) { aviso('Mensaxe enviada ✓✓ Imos coa seguinte!', 'ben', 1.8); fala('iris', ['Unha menos!', 'Enviada!', 'Seguimos!', 'Xa queda menos!'][rnd(4)], 1.2); }
         else { aviso('Mensaxe completa enviada a AGUADE ✓✓', 'ben', 3); fala('iris', 'Feito! E sen que me pintasen a cara!', 2.2); }
-        if (ST && S.fi >= frases.length){ S.fi = 0; S.roldas++; S.pts += 300; gana('abanear'); if (S.roldas % 2 === 0) gana('aviao'); setTimeout(() => { if (!S.fin){ aviso(`Felicitación completa (${S.roldas})! Agora outra para as socias novas…`, 'ben', 2.6); fala('iris', 'E agora a das socias novas!', 1.6); } }, 2600); } }
+        if (ST && S.fi >= frases.length){ S.fi = 0; S.roldas++; S.pts += 300; gana('abanear'); if (S.roldas % 2 === 0) gana('aviao'); NP.espera(() => { if (!S.fin){ aviso(`Felicitación completa (${S.roldas})! Agora outra para as socias novas…`, 'ben', 2.6); fala('iris', 'E agora a das socias novas!', 1.6); } }, 2600); } }
     }
     hud();
   }
@@ -466,8 +466,8 @@ NP.xogos[7] = function(cont, api){
     const tipos = N.trasnadas, t1 = S.prox || tipos[rnd(tipos.length)], lista = [t1]; S.prox = tipos[rnd(tipos.length)];
     if (Math.random() < N.dobre){ const t2 = DI[t1].quen === 'leo' ? 'iogur' : 'cera'; lista.push(t2); }
     S.fase = 'trasnada'; S.anim = {lista, t: 0, dur: 1.3}; S.trasnadas++;
-    const d = DI[lista[0]]; fala(d.quen, d.neno[rnd(d.neno.length)], 1.4); setTimeout(() => fala('iris', d.iris[rnd(d.iris.length)], 1.8), 350);
-    if (lista[1]){ const d2 = DI[lista[1]]; setTimeout(() => fala(d2.quen, d2.neno[rnd(d2.neno.length)], 1.3), 500); }
+    const d = DI[lista[0]]; fala(d.quen, d.neno[rnd(d.neno.length)], 1.4); NP.espera(() => fala('iris', d.iris[rnd(d.iris.length)], 1.8), 350);
+    if (lista[1]){ const d2 = DI[lista[1]]; NP.espera(() => fala(d2.quen, d2.neno[rnd(d2.neno.length)], 1.3), 500); }
     for (const tipo of lista) lanza(tipo);
   }
   const libres = () => { const L = []; for (let r = 0; r < FILAS; r++) for (let c = 0; c < COLS; c++){ const p = grade[r][c]; if (p && p.t >= 0 && p.t < 6 && !p.sp && !p.cub && !p.cera) L.push([r, c]); } return L.sort(() => Math.random() - .5); };
@@ -481,7 +481,7 @@ NP.xogos[7] = function(cont, api){
       S.voos.push({x0: de[0], y0: de[1], r: r0 + 1, c: c0 + 1, t: 0, dur: .8, img: 'man', fin: () => { const L = []; for (let r = r0; r < r0 + 3; r++) for (let c = c0; c < c0 + 3; c++){ const p = grade[r][c]; if (p && p.t >= 0 && p.t < 6 && !p.sp) L.push(p); }
         const ts = L.map(p => p.t).sort(() => Math.random() - .5); L.forEach((p, i) => { p.t = ts[i]; p.nace = .3; }); S.lixo += LIXO[rnd(LIXO.length)]; hud(); }}); }
   }
-  function merenda(){ S.calma = N.calma + 1; S.conta = N.cada; S.frenadas++; setTimeout(() => { fala('leo', 'Ñam ñam!', 1.3); fala('atenea', 'Ñaaam!', 1.3); }, 200); fala('iris', 'Merenda! A comer caladiños', 1.6); }
+  function merenda(){ S.calma = N.calma + 1; S.conta = N.cada; S.frenadas++; NP.espera(() => { fala('leo', 'Ñam ñam!', 1.3); fala('atenea', 'Ñaaam!', 1.3); }, 200); fala('iris', 'Merenda! A comer caladiños', 1.6); }
 
   /* ---- efectos ---- */
   const raias = [];
@@ -971,16 +971,16 @@ NP.xogos[7] = function(cont, api){
     const dt = Math.min(.05, last ? (ts - last) / 1000 : 0); last = ts;
     if (!pausa) actualizar(dt);
     try { debuxar(ts / 1000); } catch (e){ console.error(e); }
-    raf = requestAnimationFrame(loop);
+    raf = NP.cadro(loop);
   }
   function limpar(){ run = false; cancelAnimationFrame(raf); roP.disconnect(); removeEventListener('resize', encaixar); document.removeEventListener('visibilitychange', vis); }
   enche(); S.fase = 'inicio';
   if (window.__debug) window.__f7 = {S, get grade(){ return grade; }, busca, pedeTroca, usaCom: k => usaCom(k), tiras: () => tiras(), frases, N, L, pecha: pechaNotif, icos};
   aviso(ST ? 'Batería infinita: fai filas de tres antes de que o móbil se encha de fichas!' : 'Fai filas de tres iguais para escribir a mensaxe!', '', 3.2);
-  setTimeout(() => fala('iris', 'A ver se mando isto antes de que…', 1.8), 900);
-  setTimeout(() => fala('leo', 'Mamá, mira!', 1.2), 2600);
+  NP.espera(() => fala('iris', 'A ver se mando isto antes de que…', 1.8), 900);
+  NP.espera(() => fala('leo', 'Mamá, mira!', 1.2), 2600);
   if (ST){ $h('h-frase').previousElementSibling.textContent = 'Enviadas'; $h('h-bat').previousElementSibling.textContent = 'Batería'; }
-  hud(); raf = requestAnimationFrame(loop);
+  hud(); raf = NP.cadro(loop);
   return {stop: limpar};
 };
 NP.xogos[7].modos = [{id: 'normal', nome: 'Mensaxe', txt: 'coa batería'}, {id: 'sentempo', nome: 'Batería infinita', txt: 'ata que se encha'}];

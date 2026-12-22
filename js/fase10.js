@@ -232,7 +232,7 @@ NP.xogos[10] = function(cont, api){
   const FROIT = {z: zDe('cambados', .32), pedido: false, feito: false}; pon(Math.floor((FROIT.z + 2200) / SEG), FROITARIA, 1.6, 2600);
   /* WhatsApps da familia: [quen, onde, texto, botóns, efecto] */
   const WAS = [
-    {id: 'iris', nome: 'Iris', z: zDe('pontevedra', .3), txt: '🎤 Audio de Iris (3:42)', r: ['Escoitar', 'Despois'], fx: [() => { S.ocupado = 4.5; S.pts += 40; di('adrian', 'Agarda, que é un audio de Iris...', 2.5); setTimeout(() => !S.fin && di('iris', '...e Alfonso xa me dixo que chega tarde, como sempre! Bicos!', 2.8), 4200); }, () => di('adrian', 'Despois escóitoo, que agora vou de copiloto.', 2.2)]},
+    {id: 'iris', nome: 'Iris', z: zDe('pontevedra', .3), txt: '🎤 Audio de Iris (3:42)', r: ['Escoitar', 'Despois'], fx: [() => { S.ocupado = 4.5; S.pts += 40; di('adrian', 'Agarda, que é un audio de Iris...', 2.5); NP.espera(() => !S.fin && di('iris', '...e Alfonso xa me dixo que chega tarde, como sempre! Bicos!', 2.8), 4200); }, () => di('adrian', 'Despois escóitoo, que agora vou de copiloto.', 2.2)]},
     {id: 'aurea', nome: 'Áurea', z: zDe('ponte', .5), txt: 'Pasade pola Confitería Montse a recoller a tarta de almendra! Xa está encargada.', r: ['Paramos', 'Non dá tempo'], fx: [() => { FROIT.pedido = true; di('veronica', 'Vale, paramos na Montse, na Avenida de Galicia.', 2.4); }, () => di('adrian', 'Non dá tempo, Áurea! Sentímolo!', 2.2)]},
     {id: 'sofia', nome: 'Sofía', z: zDe('meis', .7), txt: 'Canto vos falta? Teño moita fame!', r: ['Xa case estamos', 'Come un polvorón'], fx: [() => { S.pts += 20; }, () => { S.pts += 20; di('adrian', 'Sofía di que xa non quedan polvoróns... que os comeu Leo!', 2.6); }]},
   ];
@@ -291,14 +291,14 @@ NP.xogos[10] = function(cont, api){
   function avisar(){
     if (S.fase !== 'xogo') return;
     if (S.ocupado > 0){ di('adrian', 'Agarda, que estou co audio!', 1.4); return; }
-    bAv.classList.add('on'); setTimeout(() => bAv.classList.remove('on'), 160);
+    bAv.classList.add('on'); NP.espera(() => bAv.classList.remove('on'), 160);
     const zc = S.z;
     /* radar á vista? */
     const R = RADARES.find(R => !R.feito && !R.avisado && R.z > zc && R.z - zc < (R.mobil ? S.v * 2.6 + 1500 : R.z - R.zs + S.v * 2.2) * N.xanela);
     const xeoOk = XEO.on && !XEO.avisado, alfOk = ALF.on && !ALF.avisado && ALF.t > .3 && !ALF.pasou;
     if (S.manda > 0){ di('veronica', 'Que si, que si... Manda quen conduce!', 1.8); S.avisos++; return; }
     if (R){ R.avisado = true; const bo = !R.mobil && zc < R.zs + 600; S.pts += bo ? 90 : 60; S.avisos++; S.aviso = 1.2;
-      di('adrian', R.mobil ? 'Radar móbil á dereita!' : bo ? 'Radar! Radar! Que vén radar!' : 'Ollo, o radar!', 1.6); setTimeout(() => !S.fin && di('veronica', ch(['Vale, vale, xa freo.', 'Uf, grazas!', 'Visto!']), 1.6), 900); pop(bo ? '+90' : '+60', '#9affc0'); return; }
+      di('adrian', R.mobil ? 'Radar móbil á dereita!' : bo ? 'Radar! Radar! Que vén radar!' : 'Ollo, o radar!', 1.6); NP.espera(() => !S.fin && di('veronica', ch(['Vale, vale, xa freo.', 'Uf, grazas!', 'Visto!']), 1.6), 900); pop(bo ? '+90' : '+60', '#9affc0'); return; }
     if (xeoOk){ XEO.avisado = true; S.pts += 70; di('adrian', 'Ollo, a furgoneta de Guillermo esvara!', 1.8); pop('+70', '#9affc0'); return; }
     if (alfOk){ ALF.avisado = true; S.pts += 70; di('adrian', 'Vén alguén facendo ráfagas! Déixao pasar!', 1.8); pop('+70', '#9affc0'); return; }
     S.nerv += 9; S.pts = Math.max(0, S.pts - 10); di('veronica', ch(['Onde?! Non me asustes!', 'Adrián! Non hai nada!', 'Ai, que susto me deches!']), 1.8);
@@ -314,7 +314,7 @@ NP.xogos[10] = function(cont, api){
       if (S.nerv < 20){ di('veronica', 'Agora non, que me mancho!', 1.6); return; }
       S.polv--; S.nerv -= 26; di('veronica', 'Mmm... grazas, Adrián.', 1.8); cont.querySelector('[data-c="polvoron"] i').textContent = S.polv; return; }
     if (k === 'broma'){ if (S.bromaT > 0){ di('veronica', 'Outra? Agarda un pouco...', 1.4); return; } S.bromaT = 10; di('adrian', ch(BROMAS), 2.8);
-      setTimeout(() => { if (S.fin) return; if (Math.random() < .62){ S.nerv -= 18; di('veronica', ch(['Hahaha! Que parvo!', 'Jajaja, ai, para!', 'Hahaha, boa esa!']), 1.8); } else { S.nerv += 6; di('veronica', ch(['Adrián, non estou para bromas.', 'Moi malo...', 'Ufff...']), 1.8); } }, 2600); }
+      NP.espera(() => { if (S.fin) return; if (Math.random() < .62){ S.nerv -= 18; di('veronica', ch(['Hahaha! Que parvo!', 'Jajaja, ai, para!', 'Hahaha, boa esa!']), 1.8); } else { S.nerv += 6; di('veronica', ch(['Adrián, non estou para bromas.', 'Moi malo...', 'Ufff...']), 1.8); } }, 2600); }
   }
   function elixe(d){
     if (S.fase !== 'xogo') return; const C = CRUCES.find(C => !C.feito && C.z - S.z < S.v * 7 + 3000 && C.z > S.z); if (!C) return;
@@ -358,7 +358,7 @@ NP.xogos[10] = function(cont, api){
 
   function comeza(dous){
     S.dosX = dous; modoEl.hidden = true; pad.classList.toggle('dous', dous); S.fase = 'conta'; S.contaT = 3.2;
-    di('adrian', 'Ola, Vero! Grazas por vir a buscarme!', 2.4); setTimeout(() => !S.fin && di('veronica', 'Sube, sube, que imos tarde! Ti lévame o móbil.', 2.6), 2300);
+    di('adrian', 'Ola, Vero! Grazas por vir a buscarme!', 2.4); NP.espera(() => !S.fin && di('veronica', 'Sube, sube, que imos tarde! Ti lévame o móbil.', 2.6), 2300);
     encaixar();
   }
 
@@ -440,7 +440,7 @@ NP.xogos[10] = function(cont, api){
     for (const R of RADARES){ if (R.feito || R.z > S.z) continue; R.feito = true;
       const kmh = S.v * KMH;
       if (kmh > R.lim * 1.06){ S.multas++; S.flash = .5; S.nerv += 28; S.pts = Math.max(0, S.pts - 100); pop('MULTA! −100', '#ff8a7a'); S.banner = {txt: `FLASH! ${Math.round(kmh)} km/h nun ${R.lim}`, t: 1.8, cor: '#ffd23a'};
-        setTimeout(() => !S.fin && di('veronica', ch(['Adrián!! Non me avisaches!', 'Unha multa! Isto vai na túa conta!', 'Pero ti non estabas atento?']), 2.2), 600); }
+        NP.espera(() => !S.fin && di('veronica', ch(['Adrián!! Non me avisaches!', 'Unha multa! Isto vai na túa conta!', 'Pero ti non estabas atento?']), 2.2), 600); }
       else if (!R.avisado) S.pts += 20; }
     /* --- cruces do GPS --- */
     const C = CRUCES.find(C => !C.feito && C.z > S.z);
@@ -449,7 +449,7 @@ NP.xogos[10] = function(cont, api){
     for (const C of CRUCES){ if (C.feito || C.z > S.z) continue; C.feito = true; gpsEl.hidden = true; gpsEl.querySelectorAll('button').forEach(b => b.classList.remove('sel'));
       let e = C.elixe || (Math.random() < .5 ? -1 : 1); if (!C.elixe) di('veronica', 'Por onde era?! Bueno, por aquí!', 1.8);
       if (e === C.ok){ S.pts += C.elixe ? 80 : 20; if (C.elixe) pop('+80', '#9affc0'); }
-      else { S.pen += 4; S.nerv += 20; S.recalc = 2.6; S.banner = {txt: 'RECALCULANDO… +4 min', t: 2.4, cor: '#ffb04a'}; setTimeout(() => !S.fin && di('veronica', ch(['Adrián! Por aí non era!', 'Agora toca dar a volta na rotonda...']), 2.2), 400); } }
+      else { S.pen += 4; S.nerv += 20; S.recalc = 2.6; S.banner = {txt: 'RECALCULANDO… +4 min', t: 2.4, cor: '#ffb04a'}; NP.espera(() => !S.fin && di('veronica', ch(['Adrián! Por aí non era!', 'Agora toca dar a volta na rotonda...']), 2.2), 400); } }
     /* --- xeo e a furgoneta de Guillermo --- */
     if (!XEO.feito && !XEO.on && XEO.z - S.z < 16000){ XEO.on = true; for (let i = cars.length - 1; i >= 0; i--){ const o = cars[i]; if (o.vd > 0 && o.x > 0 && Math.abs(o.z - XEO.z) < 1500) cars.splice(i, 1); } cars.push(XEO.car = {z: XEO.z, x: .5, v: 0, sp: FURGO, w: 0, furgo: true}); }
     if (XEO.on && !XEO.feito){ const c = XEO.car; c.v = L * .55; c.wv = c.wv || 0;
@@ -466,7 +466,7 @@ NP.xogos[10] = function(cont, api){
       if (ALF.t > 6 && !ALF.avisado && !ALF.retira && ALF.n < ALFZ.length - 1){ ALF.retira = true; a.vd = L * .5; S.nerv += 15; S.treme = .25; di('veronica', ch(['Que pesado o das luces! Non me deixa conducir tranquila!', 'Pois agora non me aparto!']), 2.2); pop('Alfonso non pasou', '#ffb0a0'); }
       if (ALF.retira){ if (ALF.t > 11){ ALF.on = false; ALF.retira = false; ALF.n++; ALF.z = Math.max(ALFZ[ALF.n], S.z + 9000); ALF.t = 0; ALF.avisado = false; ALF.susto = false; ALF.pasou = false; const i = cars.indexOf(a); if (i >= 0) cars.splice(i, 1); } }
       else if (ALF.t > 6 && !ALF.avisado && !ALF.susto){ ALF.susto = true; S.nerv += 25; S.pen += 1; S.treme = .4; di('veronica', 'Ai! Quen é ese das luces?! Xa vou, xa vou!', 2.2); if (!S.dosX) S.xT = .5; ALF.avisado = true; }
-      if (!ALF.pasou && a.z > S.z + 300){ ALF.pasou = true; setTimeout(() => !S.fin && di('alfonso', ALF.susto ? 'Perdón, Vero! Vou tarde, xa llo dixen a Iris!' : 'Grazas, rapaces! Vou tarde, xa llo dixen a Iris!', 2.6), 400); }
+      if (!ALF.pasou && a.z > S.z + 300){ ALF.pasou = true; NP.espera(() => !S.fin && di('alfonso', ALF.susto ? 'Perdón, Vero! Vou tarde, xa llo dixen a Iris!' : 'Grazas, rapaces! Vou tarde, xa llo dixen a Iris!', 2.6), 400); }
       if (ALF.t > 16 || (ALF.pasou && a.z > S.z + 12000)){ ALF.on = false; ALF.feito = true; } }
     /* --- Confitería Montse --- */
     if (FROIT.pedido && !FROIT.feito && S.z > FROIT.z - 300){ FROIT.feito = true; S.parado = 3; S.pen += 3; S.limons = true; S.pts += 100; pop('Tarta! +100', '#fff27a'); S.banner = {txt: 'Parada na Confitería Montse (+3 min)', t: 2.4, cor: '#fff27a'}; di('adrian', 'Vimos pola tarta de almendra de Áurea!', 2.2); }
@@ -488,7 +488,7 @@ NP.xogos[10] = function(cont, api){
     S.banner = {txt: ok ? 'Chegamos á cea!' : 'Chegamos tarde…', t: 4, cor: ok ? '#9affc0' : '#ff8a7a'};
     di(ok ? 'veronica' : 'aurea', ok ? 'Ves, Adrián? Manda quen conduce!' : 'Xa vos estabamos esperando! A cea está fría!', 3);
     if (ok && S.limons){ try { localStorage.setItem('np-f10-tarta', '1'); } catch (_){} }
-    setTimeout(() => rematar(ok), 3000); }
+    NP.espera(() => rematar(ok), 3000); }
 
   /* ================= DEBUXAR ================= */
   /* anoitece durante a viaxe: ás 20:15 xa é solpor e, cara ás 20:50, noite pechada */
@@ -814,12 +814,12 @@ NP.xogos[10] = function(cont, api){
     if (!run) return;
     const dt = Math.min(.05, last ? (ts - last) / 1000 : 0); last = ts;
     try { if (!pausa) actualizar(dt); debuxar(ts / 1000); } catch (e){ console.error(e); if (!S.erroVisto){ S.erroVisto = true; di('adrian', 'Erro: ' + (e && e.message || e), 9); } }
-    raf = requestAnimationFrame(loop);
+    raf = NP.cadro(loop);
   }
   function limpar(){ run = false; cancelAnimationFrame(raf); roP.disconnect(); removeEventListener('resize', encaixar); removeEventListener('keydown', kd); removeEventListener('keyup', ku); document.removeEventListener('visibilitychange', vis); }
   if (window.__debug) window.__f10 = {S, cars, RADARES, CRUCES, XEO, ALF, FROIT, WAS, segs, META, avisar, calma, elixe, respondeWA, comeza, inp, get wa(){ return waAct; }};
   hud();
-  raf = requestAnimationFrame(loop);
+  raf = NP.cadro(loop);
   return {stop: limpar};
 };
 NP.xogos[10].axuda = '<b>Obxectivo:</b> chegar a Trivi a tempo, sen multas e coa Verónica tranquila (e coa tarta, se a piden).<br><b>Como:</b> preme AVISAR cos radares, coa furgoneta no xeo e coas ráfagas de Alfonso. No GPS, preme a frecha boa. Responde aos WhatsApps e calma a Verónica coa radio, os polvoróns e as bromas.<br><b>2 xogadores:</b> un conduce e o outro leva o móbil.<br><b>Teclado:</b> Z (avisar), frechas (GPS), R (radio), P (polvorón), B (broma), 1 e 2 (responder).';

@@ -205,7 +205,7 @@ NP.xogos[6] = function(cont, api){
         if (pel && !S.peluche){ S.peluche = o.o; marca('peluche'); S.pts += 60; fala('sofia', 'Ven comigo, ' + o.o.n.replace(/^(o|a) /, '') + '!', 1.6); }
         else if (!pel && !S.libro){ S.libro = o.o; marca('libro'); S.pts += 60; aviso('Na maleta: «' + o.o.L.t + '»', 'ben', 2); }
         else { marca('extra'); S.pts += 90; fala('sofia', pel ? 'E ti tamén vés, ' + o.o.n.replace(/^(o|a) /, '') + '!' : 'Outro libro, por se acaso!', 1.6); aviso('Aínda cabía unha cousa máis! +90', 'ben', 2); }
-        if (S.extras.length === 2 && !S.avisouExtra){ S.avisouExtra = true; setTimeout(() => !S.fin && S.extras.length === 2 && aviso('Aínda queda sitio para un peluche ou un libro máis (se queres)', '', 2.4), 1600); } }
+        if (S.extras.length === 2 && !S.avisouExtra){ S.avisouExtra = true; NP.espera(() => !S.fin && S.extras.length === 2 && aviso('Aínda queda sitio para un peluche ou un libro máis (se queres)', '', 2.4), 1600); } }
       if (completa() && !S.avisouPechar){ S.avisouPechar = true; aviso('Xa está todo! Toca a maleta para pechala', 'ben', 3); fala('sofia', 'Listo! Agora a pechar a maleta!', 2); }
       return;
     }
@@ -239,7 +239,7 @@ NP.xogos[6] = function(cont, api){
   function pecharMaleta(){
     S.fin = 'case'; S.pechar = true; aviso('Maleta pechada! Isidro xa está na porta', 'ben', 3);
     fala('isidro', 'Moi ben, Sofía! Imos, que nos agarda a tía Áurea!', 2.8);
-    fala('sofia', 'Xa estou!', 1.5); setTimeout(() => rematar(true), 2600);
+    fala('sofia', 'Xa estou!', 1.5); NP.espera(() => rematar(true), 2600);
   }
 
   function actualizar(dt){
@@ -295,7 +295,7 @@ NP.xogos[6] = function(cont, api){
     const fr = S.t / N.tempo, marcas = [.2, .4, .58, .72, .84, .93];
     if (S.chamada < marcas.length && fr >= marcas[S.chamada]){ const quen = 'isidro', di = S.chamada === 2 ? 'Remataches? Vai chegar mamá de volta e temos que marchar!' : ISI_DI[(S.chamada > 2 ? S.chamada - 1 : S.chamada) % 5]; fala(quen, di, 2.4); S.chamada++; S.portaT = 1; }
     if (S.portaT > 0) S.portaT -= dt;
-    if (S.t >= N.tempo){ S.fin = 'case'; fala('isidro', 'Sofía! Aínda non fixeches a maleta?! Ai, ai, ai… imos tarde!', 2.8); aviso('Isidro entrou e a maleta está sen facer…', 'mal', 3); setTimeout(() => rematar(false), 2600); }
+    if (S.t >= N.tempo){ S.fin = 'case'; fala('isidro', 'Sofía! Aínda non fixeches a maleta?! Ai, ai, ai… imos tarde!', 2.8); aviso('Isidro entrou e a maleta está sen facer…', 'mal', 3); NP.espera(() => rematar(false), 2600); }
     hud();
   }
   function hud(){
@@ -533,12 +533,12 @@ NP.xogos[6] = function(cont, api){
     const dt = Math.min(.05, last ? (ts - last) / 1000 : 0); last = ts;
     if (!pausa) actualizar(dt);
     debuxar(ts / 1000);
-    raf = requestAnimationFrame(loop);
+    raf = NP.cadro(loop);
   }
   function limpar(){ run = false; cancelAnimationFrame(raf); roP.disconnect(); removeEventListener('resize', encaixar); removeEventListener('keydown', kd); removeEventListener('keyup', kd); document.removeEventListener('visibilitychange', vis); }
   aviso('Fai a maleta! Toca a roupa que foxe, os peluches que asoman e os libros que voan', '', 3.4);
-  setTimeout(() => fala('sofia', 'A roupa está viva!', 1.6), 1200);
-  hud(); raf = requestAnimationFrame(loop);
+  NP.espera(() => fala('sofia', 'A roupa está viva!', 1.6), 1200);
+  hud(); raf = NP.cadro(loop);
   return {stop: limpar};
 };
 NP.xogos[6].axuda = '<b>Obxectivo:</b> facer a maleta antes de que entre Isidro.<br><b>Como:</b> toca o chan para camiñar e as cousas para ir por elas. Arrincona a roupa, colle os peluches cando asomen e dálles unha patada aos libros que voan.<br><b>Na maleta:</b> toda a roupa da lista, un peluche, un libro e, se cabe, unha cousa máis (puntos extra). Despois, toca a maleta para pechala.';

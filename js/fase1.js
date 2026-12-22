@@ -202,9 +202,19 @@ NP.xogos[1] = function(cont, api){
     for (let i = 0; i < 70; i++){ const x = rr() * 144 * X | 0, y = rr() * 64 * X | 0; q.fillStyle = '#3e8a34'; q.fillRect(x, y, 2, 6); q.fillRect(x + 3, y - 2, 2, 8); q.fillRect(x + 6, y, 2, 6); q.fillStyle = '#7ac868'; q.fillRect(x + 3, y - 2, 2, 2); }
     for (let i = 0; i < 26; i++){ const x = rr() * 144 * X | 0, y = rr() * 64 * X | 0, c = ['#ffffff', '#f6d23c', '#ff9ac0', '#b8a0ff'][i % 4]; q.fillStyle = c; q.fillRect(x, y, 4, 4); q.fillStyle = '#f6c21c'; q.fillRect(x + 1, y + 1, 2, 2); } });
   const CEBRAS = [170, 470, 4720, 5020];
+  /* as beiras da pantalla, fóra do lenzo, seguen a mesma herba: móvese coa estrada e aclara co amencer */
+  const urlH = HERBA.toDataURL(); let corB = '';
+  function beiras(){
+    const cw = pant.clientWidth, lw = lenzo.offsetWidth; if (cw - lw < 3) return;
+    const e = lw / W, k = Math.max(0, Math.min(1, (S.min - 40) / 20)), n = .66 * Math.pow(1 - k, 1.15) + .04;
+    const c = `rgba(${Math.round(lerpN(8, 60, k))},${Math.round(lerpN(14, 44, k))},${Math.round(lerpN(44, 70, k))},${n.toFixed(2)})`, st = pant.style;
+    if (c + lw !== corB){ corB = c + lw; st.backgroundImage = `linear-gradient(${c},${c}),url(${urlH})`; st.backgroundSize = `auto,${144 * e}px ${64 * e}px`; st.imageRendering = 'pixelated'; }
+    st.backgroundPosition = `0 0,${(cw - lw) / 2}px ${(pant.clientHeight - lenzo.offsetHeight) / 2 + (S.d % 64) * e}px`;
+  }
   const zonaV = d => limite(d);
 
   function debuxar(t){
+    beiras();
     const sy = o => PY - (o - S.d);
     const shake = S.golpeT > 0 ? (Math.random() * 3 - 1.5) : 0;
     g.setTransform(X, 0, 0, X, 0, 0); g.imageSmoothingEnabled = false; g.save(); g.translate(Math.round(shake * X) / X, 0);
@@ -548,7 +558,7 @@ NP.xogos[1] = function(cont, api){
   }
   function rematar(ok, motivo){
     if (S.fin) return; S.fin = true;
-    setTimeout(() => {
+    NP.espera(() => {
       limpar();
       if (!ok){
         const extra = S.multas >= 3 ? `<div class="multa" role="img" aria-label="Boletín de multa de broma cun corazón">
@@ -572,7 +582,7 @@ NP.xogos[1] = function(cont, api){
     const dt = Math.min(0.05, last ? (t - last) / 1000 : 0); last = t;
     if (!pausa && !S.fin) actualizar(dt, t / 1000);
     debuxar(t / 1000);
-    raf = requestAnimationFrame(loop);
+    raf = NP.cadro(loop);
   }
   function limpar(){
     run = false; cancelAnimationFrame(raf);
@@ -581,7 +591,7 @@ NP.xogos[1] = function(cont, api){
     roP.disconnect(); removeEventListener('resize', encaixar);
   }
   aviso('Cruceta arriba para acelerar. Ollo cos límites!');
-  raf = requestAnimationFrame(loop);
+  raf = NP.cadro(loop);
   return {stop: limpar};
 };
 NP.xogos[1].axuda = '<b>Obxectivo:</b> chegar a Caldas antes das 8:00.<br><b>Como:</b> coa cruceta, arriba acelera, abaixo frea e esquerda e dereita xiran.<br><b>Ollo:</b> respecta o límite nos radares (tres multas e acabouse) e nas obras (50). Os cafés dan puntos.<br><b>Teclado:</b> frechas (Z acelera e X frea).';

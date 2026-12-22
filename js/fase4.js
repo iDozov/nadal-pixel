@@ -662,16 +662,16 @@ const XOGO = F5 => function(cont, api){
     /* entregas */
     if (F5){ const e = S.entregas[0]; if (!e.feito && Math.hypot(e.x - van.x, e.y - van.y) < 26){
       if (!patr.perdida){ if (!S.saudos.porta || S.t - S.saudos.porta > 4){ S.saudos.porta = S.t; aviso('Coa patrulla detrás non podemos entrar! Dá unha volta para despistala', 'mal', 2.2); globo([urlsCara('aurita', 'berro', 'bolsoArriba')], 'Aquí non! Que nos ven!', 1.6, 'm2'); } }
-      else { e.feito = true; S.fin = 'case'; globo([urlsCara('aurita', 'risa'), urlsCara('patrucha', 'risa'), urlsCara('moncha', 'risa')], 'Centolas para a cea!', 1.8); aviso('Chegastes a Castrelo coas centolas!', 'ben', 2); setTimeout(() => rematar(true), 1400); } } }
+      else { e.feito = true; S.fin = 'case'; globo([urlsCara('aurita', 'risa'), urlsCara('patrucha', 'risa'), urlsCara('moncha', 'risa')], 'Centolas para a cea!', 1.8); aviso('Chegastes a Castrelo coas centolas!', 'ben', 2); NP.espera(() => rematar(true), 1400); } } }
     for (const e of (F5 ? [] : S.entregas)) if (!e.feito && Math.hypot(e.x - van.x, e.y - van.y) < 26 && Math.abs(van.v) < 70){
       e.feito = true; const n = S.entregas.filter(q => q.feito).length;
       S.pts += 150 + Math.round(S.xeo * 2); S.voos.push({x0: van.x, y0: van.y, x1: e.bx, y1: e.by + 10, t: 0});
       globo([urlsCara('guillermo', 'risa'), [saco().toDataURL()]], e.k === 'trivi' ? 'Xeo para a cea de NoiteBoa!' : e.k === 'torre' ? 'Ata a torre chega o xeo!' : FRASES[(n - 1) % FRASES.length], 1.8);
       aviso(`Entregado no ${e.nome}! (${n}/${S.entregas.length})`, 'ben', 1.8); hud();
-      if (n === S.entregas.length){ setTimeout(() => rematar(true), 1400); S.fin = 'case'; }
+      if (n === S.entregas.length){ NP.espera(() => rematar(true), 1400); S.fin = 'case'; }
     }
     for (const v of S.voos) v.t += dt * 1.8; S.voos = S.voos.filter(v => v.t < 1);
-    if (globoA){ globoA.t -= dt; if (globoA.t <= 0){ const ga = globoA; ga.el.classList.remove('on'); clearInterval(ga.iv); setTimeout(() => ga.el.remove(), 250); globoA = null; } }
+    if (globoA){ globoA.t -= dt; if (globoA.t <= 0){ const ga = globoA; ga.el.classList.remove('on'); clearInterval(ga.iv); NP.espera(() => ga.el.remove(), 250); globoA = null; } }
     if (avisoT > 0){ avisoT -= dt; if (avisoT <= 0) $h('h-aviso').className = 'aviso'; }
     if ((S.t * 4 | 0) !== ((S.t - dt) * 4 | 0)) hud();
   }
@@ -1161,7 +1161,7 @@ const XOGO = F5 => function(cont, api){
 
   function rematar(ok){
     if (S.fin === true) return; S.fin = true;
-    setTimeout(() => {
+    NP.espera(() => {
       limpar();
       if (F5){
         if (!ok){ api.fin({ok: false, titulo: 'A patrulla pillou as centolas!', detalle: ['Patrucha tiña que botarlles máis roupa…', `Golpes: ${S.golpes}`]}); return; }
@@ -1182,7 +1182,7 @@ const XOGO = F5 => function(cont, api){
     const dt = Math.min(0.05, last ? (t - last) / 1000 : 0); last = t;
     S.dtC = dt; const q0 = performance.now(); if (!pausa && !S.fin) actualizar(dt); const q1 = performance.now();
     debuxar(t / 1000); if (window.__debug){ const T = window.__tp || (window.__tp = {a: 0, d: 0, n: 0}); T.a += q1 - q0; T.d += performance.now() - q1; T.n++; }
-    raf = requestAnimationFrame(loop);
+    raf = NP.cadro(loop);
   }
   function limpar(){
     run = false; cancelAnimationFrame(raf); roP.disconnect(); removeEventListener('resize', encaixar); removeEventListener('keydown', kd); removeEventListener('keyup', kd);
@@ -1190,7 +1190,7 @@ const XOGO = F5 => function(cont, api){
   }
   aviso(F5 ? 'Despista a patrulla botándolle roupa e logo leva as centolas a Castrelo!' : 'Arrastra o dedo cara a onde queres ir e segue os puntos amarelos!', '', 3.2);
   hud();
-  raf = requestAnimationFrame(loop);
+  raf = NP.cadro(loop);
   return {stop: limpar};
 };
 NP.xogos[4] = XOGO(false);   // (o modo F5 deste motor xa non se usa: a fase 5 vai en js/fase5.js)

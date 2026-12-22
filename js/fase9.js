@@ -268,7 +268,7 @@ const fase9 = vista => function(cont, api){
     const c = preto(); if (!c){ S.falaI = {txt: S.modo === 'columna' ? 'Ese xa o abrín!' : ch(['Aquí non hai nada.', 'Hai que achegarse a un capacho.']), t: 1.4}; return; }
     c.aberto = true; c.popT = 1.75; c.abaneoT = .5; S.abreT = .8; if (S.modo !== 'columna') S.f = c.x >= S.x ? 1 : -1;
     S.falaI = {txt: ch(['A ver, a ver...', 'Que haberá aquí?', 'Ai, que nervios!', 'Este, este...', 'Por favor, por favor...']), t: .9};
-    setTimeout(() => revela(c), 380);
+    NP.espera(() => revela(c), 380);
   }
   /* collera un obxecto agochado */
   function colle(o){
@@ -276,11 +276,11 @@ const fase9 = vista => function(cont, api){
     if (o.tipo === 'chave'){ const pend = caps.filter(c => c.cousa === 'limon' && !c.aberto); S.marcado = S.alvo && !S.alvo.aberto ? S.alvo : ch(pend) || null;
       S.falaI = {txt: 'Unha chave torcida! Mira: marca un capacho en amarelo!', t: 2.4}; S.objT = {tipo: 'chave', t: 1.4}; }
     else { S.chama = 2.4; S.objT = {tipo: 'mechero', t: 2.4}; S.falaI = {txt: 'Un mechero! A ver se alumea algo...', t: 1.6};
-      setTimeout(() => { if (S.fin) return; const L = [[2.2, 9.3], [11.4, 5.6], [3.8, 3.2], [9.0, 3.0], [7.4, 2.4], [2.4, 5.2], [11.2, 9.4], [7.6, 8.8], [4.0, 9.4], [3.2, 6.4]].filter(([x, y]) => !choca(x, y) && Math.hypot(x - S.x, y - S.y) > 1.6);
+      NP.espera(() => { if (S.fin) return; const L = [[2.2, 9.3], [11.4, 5.6], [3.8, 3.2], [9.0, 3.0], [7.4, 2.4], [2.4, 5.2], [11.2, 9.4], [7.6, 8.8], [4.0, 9.4], [3.2, 6.4]].filter(([x, y]) => !choca(x, y) && Math.hypot(x - S.x, y - S.y) > 1.6);
         const [x, y] = ch(L) || [2.2, 9.3]; LIMON_CHAN = {x, y, t: 0}; S.falaI = {txt: 'Alí! Un limón no chan!', t: 2}; pop('LIMÓN!', x, y, .5, '#fff27a'); }, 1300); }
   }
   function collerLimonChan(){ const l = LIMON_CHAN; LIMON_CHAN = null; S.limons++; S.pts += 150; S.celebra = 1.2; pop('+150', l.x, l.y, 1, '#fff27a'); S.falaI = {txt: 'Outro limón!', t: 1.3}; hud();
-    if (S.limons >= N.limons) setTimeout(gana, 500); }
+    if (S.limons >= N.limons) NP.espera(gana, 500); }
   /* a chave da luz da columna: apaga a bodega e Aurita, ás escuras, volve subir dous chanzos */
   const veInterruptor = () => S.modo === 'columna' && Math.abs(dAng(S.phi, 0)) < .55;
   function interruptor(){
@@ -288,7 +288,7 @@ const fase9 = vista => function(cont, api){
     if (S.luzUsada){ S.falaI = {txt: 'Mellor non, que Aurita xa se enfadou...', t: 1.8}; return; }
     S.luzUsada = true; S.escuro = 5.5; S.subeT = 1.2; S.abreT = .35; S.paso = Math.max(0, S.paso - 2); S.pasoT = N.paso * 1.6; hud();
     S.falaI = {txt: 'Clic!', t: 1}; di('Ai! Quen apagou a luz? Non vexo nada! Volvo arriba!', 3, false);
-    setTimeout(() => { if (!S.fin) di('Xa está, xa acendín a luz. Onde iamos?', 2.4, false); }, 5600);
+    NP.espera(() => { if (!S.fin) di('Xa está, xa acendín a luz. Onde iamos?', 2.4, false); }, 5600);
   }
   /* despois de remexer no capacho, aparece o que hai dentro */
   function revela(c){
@@ -296,21 +296,21 @@ const fase9 = vista => function(cont, api){
     const co = COUSAS[c.cousa];
     if (S.marcado === c) S.marcado = null;
     if (c.cousa === 'limon'){ S.limons++; S.pts += 150; S.celebra = 1.2; pop('+150', c.x, c.y, 1, '#fff27a'); S.falaI = {txt: 'Un limón!', t: 1.3}; hud();
-      setTimeout(() => { if (S.fin) return; if (S.limons >= N.limons) gana(); else { di(ch(co.di), 2, false); setTimeout(() => { if (!S.fin) pistaNova(); }, 1900); } }, 500); return; }
+      NP.espera(() => { if (S.fin) return; if (S.limons >= N.limons) gana(); else { di(ch(co.di), 2, false); NP.espera(() => { if (!S.fin) pistaNova(); }, 1900); } }, 500); return; }
     S.erros++;
     if (c.cousa === 'cartos'){ S.cartos = true; S.pts += 150; pop('+150', c.x, c.y, 1, '#9affc0'); S.falaI = {txt: 'Uns cartiños!', t: 1.4}; }
     else { S.pts = Math.max(0, S.pts - 30); pop('-30', c.x, c.y, 1, '#ff9a9a'); }
-    if (c.cousa === 'galina'){ if (S.modo === 'columna') saeColumna(); S.sustoT = 1.2; S.falaI = null; setTimeout(() => { S.falaI = {txt: 'Aaaai! Que susto!', t: 1.6}; }, 50); gal.on = true; gal.x = c.x + (c.dx || .1) * .3; gal.y = c.y + (c.dy || .1) * .3; gal.t = 0; gal.vx = (Math.random() - .5) * 4; gal.vy = 2; S.porta = 1; for (let i = 0; i < 14; i++) PLUMAS.push({x: c.x, y: c.y, z: .6, vx: (Math.random() - .5) * 2.5, vy: (Math.random() - .5) * 2.5, vz: Math.random() * 2.4, t: 1.8}); }
+    if (c.cousa === 'galina'){ if (S.modo === 'columna') saeColumna(); S.sustoT = 1.2; S.falaI = null; NP.espera(() => { S.falaI = {txt: 'Aaaai! Que susto!', t: 1.6}; }, 50); gal.on = true; gal.x = c.x + (c.dx || .1) * .3; gal.y = c.y + (c.dy || .1) * .3; gal.t = 0; gal.vx = (Math.random() - .5) * 4; gal.vy = 2; S.porta = 1; for (let i = 0; i < 14; i++) PLUMAS.push({x: c.x, y: c.y, z: .6, vx: (Math.random() - .5) * 2.5, vy: (Math.random() - .5) * 2.5, vz: Math.random() * 2.4, t: 1.8}); }
     di(ch(co.di), 2.6, false);
     if (N.pena && S.paso < NPASOS - 1){ S.pasoT = Math.min(S.pasoT, .25); }
-    setTimeout(() => { if (!S.fin && S.alvo && !S.alvo.aberto) di(`${ch(['Que non, home!', 'Ese non!', 'Escoita!'])} ${desc(S.alvo, S.tipo)[0].toUpperCase() + desc(S.alvo, S.tipo).slice(1)}.`, 4); }, 2700);
+    NP.espera(() => { if (!S.fin && S.alvo && !S.alvo.aberto) di(`${ch(['Que non, home!', 'Ese non!', 'Escoita!'])} ${desc(S.alvo, S.tipo)[0].toUpperCase() + desc(S.alvo, S.tipo).slice(1)}.`, 4); }, 2700);
   }
   /* ao saír, Isidro queda no lado da columna que dá cara a quen xoga, para que "abaixo" o afaste dela */
   function saeColumna(){ S.modo = 'sala'; S.saiT = .9; S.anda = 0;
     for (const a of [ISO ? Math.PI / 4 : Math.PI / 2 - .2, S.phi, S.phi + .6, S.phi - .6]) for (const r of [1.95, 2.2, 2.5]){ const x = COL.x + Math.cos(a) * r, y = COL.y + Math.sin(a) * r; if (!choca(x, y)){ S.x = x; S.y = y; S.f = Math.cos(a) >= 0 ? 1 : -1; return; } } }
-  function gana(){ if (S.fin) return; S.fin = true; S.fase = 'gana'; S.celebra = 3; di('Ves? Ao lado da columna, como che dixen!', 3.5); setTimeout(() => rematar(true), 3200); }
+  function gana(){ if (S.fin) return; S.fin = true; S.fase = 'gana'; S.celebra = 3; di('Ves? Ao lado da columna, como che dixen!', 3.5); NP.espera(() => rematar(true), 3200); }
   function perde(){ if (S.fin) return; S.fin = true; S.fase = 'perde'; if (S.modo === 'columna') saeColumna(); S.verTodo = true; S.anda = 0; S.abreT = 0;
-    di('Tanto estudiar para nada!', 3); setTimeout(() => { S.falaI = {txt: 'Santa pasiensia!', t: 2.2}; }, 1700); setTimeout(() => rematar(false), 4400); }
+    di('Tanto estudiar para nada!', 3); NP.espera(() => { S.falaI = {txt: 'Santa pasiensia!', t: 2.2}; }, 1700); NP.espera(() => rematar(false), 4400); }
 
   /* ---------- entrada: mando e botóns ---------- */
   const inp = {dx: 0, dy: 0, kx: 0, ky: 0};
@@ -339,7 +339,7 @@ const fase9 = vista => function(cont, api){
     for (const c of caps){ if (c.popT > 0) c.popT -= dt; if (c.abaneoT > 0) c.abaneoT -= dt; }
     for (const p of POPS) p.t -= dt; for (let i = POPS.length - 1; i >= 0; i--) if (POPS[i].t <= 0) POPS.splice(i, 1);
     for (const p of PLUMAS){ p.t -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z = Math.max(0, p.z + p.vz * dt); p.vz -= 2 * dt; p.vx *= .97; p.vy *= .97; } for (let i = PLUMAS.length - 1; i >= 0; i--) if (PLUMAS[i].t <= 0) PLUMAS.splice(i, 1);
-    if (S.fase === 'intro'){ if (S.faseT > 1.2){ S.fase = 'xogo'; di('Isidro! Tráeme os limóns, que están no capacho ao lado da columna!', 4); setTimeout(() => { if (!S.fin) pistaNova(); }, 4200); } return; }
+    if (S.fase === 'intro'){ if (S.faseT > 1.2){ S.fase = 'xogo'; di('Isidro! Tráeme os limóns, que están no capacho ao lado da columna!', 4); NP.espera(() => { if (!S.fin) pistaNova(); }, 4200); } return; }
     if (S.fase !== 'xogo'){ S.zoom += ((S.modo === 'columna' ? 1 : 0) - S.zoom) * Math.min(1, dt * 7); if (S.zoom < .02) S.zoom = 0; return; }
     /* Aurita baixa */
     S.pasoT -= dt;
@@ -898,12 +898,12 @@ const fase9 = vista => function(cont, api){
     if (!run) return;
     const dt = Math.min(.05, last ? (ts - last) / 1000 : 0); last = ts;
     try { if (!pausa) actualizar(dt); debuxar(ts / 1000); } catch (e){ console.error(e); if (!S.erroVisto){ S.erroVisto = true; S.pista = 'Erro: ' + (e && e.message || e); } }
-    raf = requestAnimationFrame(loop);
+    raf = NP.cadro(loop);
   }
   function limpar(){ run = false; cancelAnimationFrame(raf); roP.disconnect(); removeEventListener('resize', encaixar); removeEventListener('keydown', kd); removeEventListener('keyup', ku); document.removeEventListener('visibilitychange', vis); }
   if (window.__debug) window.__f9 = {OC: OCULTOS, get LC(){ return LIMON_CHAN; }, S, caps, inp, abrir, ITEM, GALINA, PLUMA, outraPista, gal, ESC, get U(){ return U; }, vistaDe, pistaNova};
   hud();
-  raf = requestAnimationFrame(loop);
+  raf = NP.cadro(loop);
   return {stop: limpar};
 };
 NP.xogos[9] = fase9('3d');

@@ -585,12 +585,12 @@ NP.xogos[12] = function(cont, api){
   }
   let run = true, raf = 0, last = 0;
   function loop(ts){ if (!run) return; const dt = Math.min(.05, last ? (ts - last) / 1000 : 0); last = ts;
-    try { if (!pausa) actualizar(dt); if (run) debuxar(ts / 1000); } catch (e){ console.error(e); } raf = requestAnimationFrame(loop); }
+    try { if (!pausa) actualizar(dt); if (run) debuxar(ts / 1000); } catch (e){ console.error(e); } raf = NP.cadro(loop); }
   function limpar(){ run = false; cancelAnimationFrame(raf); roP.disconnect(); removeEventListener('resize', encaixar); removeEventListener('keydown', kd); removeEventListener('keyup', ku); document.removeEventListener('visibilitychange', vis); }
   if (window.__debug) window.__f12 = {S, AG, todos, superAtenea, CUARTOS, PORTAS, accion, actualizar, guia, plan, N, inp, get perto(){ return perto(); }};
   aviso('Papá Noel pasou durante a cea! Atopa todos os agasallos antes da sobremesa.', '', 3.6);
   fala('leo', 'Atopareite, Papá Noel!', 2.6);
-  hud(); raf = requestAnimationFrame(loop);
+  hud(); raf = NP.cadro(loop);
   return {stop: limpar};
 };
 NP.xogos[12].axuda = '<b>Obxectivo:</b> levar todos os agasallos á árbore da sala antes da sobremesa.<br><b>Como:</b> achégate aos mobles e preme o azul para buscar (as escintilas dan pistas). Nunha porta, o azul ou a frecha arriba entra ou sae.<br><b>Ollo:</b> se te chaman para comer, volve á túa cadeira ou agóchate mantendo o vermello.<br><b>Teclado:</b> frechas, Z (azul) e X (vermello).';

@@ -403,7 +403,7 @@ NP.xogos[5] = function(cont, api){
           S.pos -= 160 * SEG; S.voltas++; aviso('Patrucha aínda non ten todo no bolso! Outra volta buscando aparcamento…', 'mal', 2.4); fala('patrucha', 'Agarda, que non atopo ' + nomeCousa(S.pend[0] || S.cousas.find(c => !c.ok)?.k || 'carteira') + '!', 1.8);
           S.cousas.forEach(c => { if (!c.ok) c.t = Math.min(c.t, 1); });
         } else { chegadaPraza(); }
-      } else { S.fin = 'case'; aviso('Chegastes a Orégano coas centolas!', 'ben', 2.4); fala('aurita', 'Centolas para a cea!', 2); fala('patrucha', 'E que tranquiliño foi todo!', 2); setTimeout(() => rematar(true), 1600); }
+      } else { S.fin = 'case'; aviso('Chegastes a Orégano coas centolas!', 'ben', 2.4); fala('aurita', 'Centolas para a cea!', 2); fala('patrucha', 'E que tranquiliño foi todo!', 2); NP.espera(() => rematar(true), 1600); }
     }
     if (S.parte === 1 && S.reloxo >= 13 * 60){ aviso('Pecharon a praza! Sen centolas…', 'mal', 3); return rematar(false, 'praza'); }
     hud();
@@ -762,7 +762,7 @@ NP.xogos[5] = function(cont, api){
   let pausa = false; const vis = () => { pausa = document.hidden; }; document.addEventListener('visibilitychange', vis);
   function rematar(ok, por){
     if (S.fin === true) return; S.fin = true;
-    setTimeout(() => {
+    NP.espera(() => {
       limpar();
       if (!ok){ api.fin({ok: false, titulo: {praza: 'Pecharon a praza de abastos!', cuneta: 'Moncha meteu o coche na cuneta!', pol: 'A patrulla pillou a lagosta!', lagosta: 'Aurita ensinoulles a lagosta… e a patrulla mandounas parar!'}[por] || 'Ai, ai, ai…',
         detalle: por === 'lagosta' ? ['Cando Aurita saque a lagosta, tócaa para que a garde', `Trastes que acertaron: ${S.acertos}`] : por === 'pol' ? ['Patrucha tiña que botarlles máis trastes…', `Trastes que acertaron: ${S.acertos}`] : [`Sustos: ${S.sustos}`, `Cousas no bolso: ${S.bolso.length} de ${N.cousas}`]}); return; }
@@ -776,12 +776,12 @@ NP.xogos[5] = function(cont, api){
     const dt = Math.min(0.05, last ? (t - last) / 1000 : 0); last = t;
     if (!pausa && !S.fin) actualizar(dt); else if (S.fin === 'case'){ S.pos += S.v * dt * .4; }
     debuxar(t / 1000);
-    raf = requestAnimationFrame(loop);
+    raf = NP.cadro(loop);
   }
   function limpar(){ run = false; cancelAnimationFrame(raf); roP.disconnect(); removeEventListener('resize', encaixar); removeEventListener('keydown', kd); document.removeEventListener('visibilitychange', vis); falas.remove(); }
   aviso('Ida á praza: vixía a Moncha, bérralle aos tolos que adiantan e axuda a Patrucha co bolso', '', 3.4);
   hud(); botons();
-  raf = requestAnimationFrame(loop);
+  raf = NP.cadro(loop);
   return {stop: limpar};
 };
 NP.xogos[5].axuda = '<b>Ida, ata a praza de Cambados:</b> toca «Moncha!» cando se despiste e «Berrar!» cando se poña vermello ao adiantarvos. Toca as cousas que voan para metelas no bolso e recolle os trastes do aro morado: serán a munición da volta.<br><b>Volta, a Orégano:</b> a patrulla vai detrás. Toca «Lanzar!» cando estea enriba da marca verde do espello.<br><b>Teclado:</b> Z (Moncha), X (Aurita) e C (Patrucha).';

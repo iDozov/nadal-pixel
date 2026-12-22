@@ -773,7 +773,7 @@ NP.xogos[2] = function(cont, api){
   }
   function rematar(ok){
     if (S.fin) return; S.fin = true;
-    setTimeout(() => {
+    NP.espera(() => {
       limpar();
       if (!ok){ api.fin({ok: false, titulo: 'Son as 8:30 e aínda non saíron de casa!', detalle: [`Almorzo de Leo: ${Math.round(leo.prog)}%`, `Atenea vestida: ${Math.round(ate.prog)}%`]}); return; }
       const sobra = Math.max(0, FIN - S.min);
@@ -789,7 +789,7 @@ NP.xogos[2] = function(cont, api){
     const dt = Math.min(0.05, last ? (t - last) / 1000 : 0); last = t;
     if (!pausa && !S.fin) actualizar(dt);
     debuxar(t / 1000);
-    raf = requestAnimationFrame(loop);
+    raf = NP.cadro(loop);
   }
   function limpar(){
     run = false; cancelAnimationFrame(raf);
@@ -798,7 +798,7 @@ NP.xogos[2] = function(cont, api){
     roP.disconnect(); removeEventListener('resize', encaixar);
   }
   aviso('Leo está cos coches e Atenea gateando! A traballar!');
-  raf = requestAnimationFrame(loop);
+  raf = NP.cadro(loop);
   return {stop: limpar};
 };
 NP.xogos[2].axuda = '<b>Obxectivo:</b> saír pola porta ás 8:30 cos dous nenos listos.<br><b>Como:</b> toca onde ten que ir Alfonso. Toca un neno para collelo e o seu sitio para deixalo: Leo almorza na mesa e Atenea vístese no cambiador, con Alfonso ao seu carón.<br><b>Ollo:</b> Atenea tira cousas e Leo escápase. Toca o que estea tirado para recollelo e, ao rematar, toca a porta.';

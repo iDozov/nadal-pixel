@@ -29,7 +29,7 @@ window.NP_FB = (async () => {
         e => cbErro && cbErro(erro(e)))
     }),
     doc: ruta => ({
-      set: async datos => { try { await F.setDoc(F.doc(fs, ruta), datos); } catch(e){ throw erro(e); } }
+      set: async datos => { try { await F.setDoc(F.doc(fs, ruta), datos, {merge: true});   /* merge: nunca borra as fases gardadas desde outro móbil */ } catch(e){ throw erro(e); } }
     })
   };
 })().catch(e => { console.warn('Firebase non dispoñible', e); return null; });

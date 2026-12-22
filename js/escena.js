@@ -318,6 +318,6 @@ NPE.montar = (cv) => {
     debuxar(cv, calma ? 0 : performance.now() / 1000);
   };
   ro = new ResizeObserver(axustar); ro.observe(cv); axustar();
-  if (!calma){ let last = 0; const loop = (t) => { if (!cv.isConnected) return; if (t - last > 120){ last = t; debuxar(cv, t / 1000); } raf = requestAnimationFrame(loop); }; raf = requestAnimationFrame(loop); }
+  if (!calma){ let last = 0; const loop = (t) => { if (!cv.isConnected) return; if (t - last > 120 && !(window.NPI && NPI.aberta())){ last = t; debuxar(cv, t / 1000); } raf = requestAnimationFrame(loop); }; raf = requestAnimationFrame(loop); }
 };
 }

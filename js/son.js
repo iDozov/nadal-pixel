@@ -7,12 +7,13 @@
   let ac = null, mast, mus, fxb, rev, ruidoB = null, timer = null, tema = null, tSeg = 0, paso = 0, motor = null, falaT = 0, numTema = 0;
 
   /* ---------- motor de audio ---------- */
+  let enPausa = false;
   function ini(){
-    if (ac){ if (ac.state === 'suspended') ac.resume(); return true; }
+    if (ac){ if (ac.state === 'suspended' && !enPausa) ac.resume(); return true; }
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return false;
     try { ac = new C(); } catch (e){ return false; }
     grafo();
-    document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) ac.suspend(); else if (on) ac.resume(); });
+    document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) ac.suspend(); else if (on && !enPausa) ac.resume(); });
     return true;
   }
   function grafo(){
@@ -194,6 +195,8 @@
     desbloquear(){ ini(); },
     musica(n){ if (!ini()) return; pararMusica(); const T = TEMAS[n]; if (!T) return; tema = T; numTema = n; paso = 0; tSeg = ac.currentTime + .08; programar(); timer = setInterval(programar, 30);
       mus.gain.cancelScheduledValues(ac.currentTime); mus.gain.setValueAtTime(.0001, ac.currentTime); mus.gain.linearRampToValueAtTime(.42 * (T.vol || 1), ac.currentTime + .8); },
+    /* pausa do xogo: conxela música, motor e efectos tal como están */
+    pausa(v){ enPausa = v; if (ac) try { v ? ac.suspend() : on && ac.resume(); } catch (e){} },
     parar(){ pararMusica(); pararMotor(); },
     fx,
     aviso(cls){ fx(cls === 'ben' ? 'ben' : cls === 'mal' ? 'mal' : 'info'); },

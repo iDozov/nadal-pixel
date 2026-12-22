@@ -187,8 +187,7 @@ table.marc{width:100%;border-collapse:collapse}
 .pantalla{position:relative;line-height:0}
 .pantalla canvas{width:100%;height:auto;image-rendering:pixelated;display:block;aspect-ratio:288/480}
 /* modo xogo: a consola ocupa a pantalla, centrada */
-.sair{display:none}.son-bt{display:none}
-body.xogando .son-bt{display:inline-flex;align-items:center;justify-content:center;position:absolute;z-index:31;top:calc(max(10px,env(safe-area-inset-top)) + 54px);right:max(10px,env(safe-area-inset-right));width:40px;height:40px;padding:0;font-size:18px;background:rgba(255,244,214,.88);border:3px solid var(--lin);border-radius:50%;box-shadow:0 2px 0 var(--lin);cursor:pointer}
+.sair{display:none}
 body.xogando{overflow:hidden}
 body.xogando .marco{position:fixed;inset:0;z-index:30;margin:0;border-radius:0;display:flex;justify-content:center;align-items:stretch;
   padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
@@ -201,7 +200,16 @@ body.xogando .sair{display:inline-flex;align-items:center;position:absolute;z-in
   border:3px solid var(--lin);border-radius:8px;box-shadow:0 3px 0 var(--lin);cursor:pointer}
 .lenzo{position:relative;width:100%}
 .lenzo canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
-body.xogando .hud{padding-right:96px}
+body.xogando .hud{padding-right:62px}
+body.xogando .sair.pz{width:46px;height:46px;min-height:0;padding:0;justify-content:center;font-size:20px;line-height:1}
+body.xogando .sair.pz::before{content:'';width:16px;height:18px;background:linear-gradient(90deg,var(--ink) 0 6px,transparent 6px 10px,var(--ink) 10px)}
+.pausa{position:absolute;inset:0;z-index:40;display:grid;place-items:center;padding:14px;background:rgba(14,10,24,.72);overflow:auto}
+.pausa .caixa{display:flex;flex-direction:column;gap:12px;width:min(100%,340px);text-align:center}
+.pausa .caixa h2,.pausa .caixa p{margin:0}.pausa .boton{width:100%;justify-content:center}
+.niveis:not(.vistas){flex-wrap:nowrap}.niveis:not(.vistas) label{flex:0 1 104px;min-width:0}.niveis:not(.vistas) span{min-width:0}
+@media (pointer:coarse) and (orientation:portrait){.marco:has(#comezar) .xogo{overflow:visible}#comezar{position:sticky;bottom:14px;z-index:3;box-shadow:0 5px 0 var(--lin),0 0 0 6px rgba(20,28,60,.85)}}
+.conta-sorp{color:#ffd98a;font-weight:700}.mellor-pe{display:none}
+@media (orientation:landscape) and (max-height:500px){.mellor-pe{display:block}.pausa .caixa{width:min(100%,560px);display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}.pausa .caixa h2,.pausa .caixa p{grid-column:1/-1}}
 @media (max-height:640px){body.xogando .pad{min-height:84px}body.xogando .ruta{padding:3px 8px}body.xogando .hud{padding-top:4px;padding-bottom:4px}body.xogando .hud .lim span{width:38px;height:38px;font-size:14px}}
 @media (min-width:900px){body.xogando .xogo{width:min(100%,520px)}}
 .lenzo{container-type:inline-size}
@@ -237,7 +245,7 @@ body.xogando .hud{padding-right:96px}
 .faixa2{position:relative}
 .faixa2[data-obx]::before{content:attr(data-obx);position:absolute;inset:6px 10px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:15px;font-weight:700;line-height:1.25;color:#f6e6c2;opacity:0;transition:opacity .3s;pointer-events:none}
 .faixa2[data-obx]:not(:has(.aviso.on))::before{opacity:.9}
-@media (orientation:portrait){body.xogando .faixa2 .aviso{margin-right:38px}body.xogando .faixa2[data-obx]::before{right:50px}body.xogando .lenzo .aviso{right:50px}}
+
 .hud4{grid-template-columns:auto 1fr auto;gap:12px}.hud4 .xeo .barra{display:block;width:100%;height:16px;border-radius:4px}.hud4 .xeo .barra i{transition:width .2s}
 .hud3{grid-template-columns:auto auto auto auto;gap:10px;justify-content:start}
 .obx{display:flex;gap:4px}.obx img{width:30px;height:30px;padding:2px;background:#e8dcc0;border:2px solid var(--lin);border-radius:6px;filter:grayscale(1) opacity(.45)}.obx img.si{filter:none;background:#bdf0b0}
@@ -562,6 +570,10 @@ body.xogando .final-esc{height:100%;min-height:0;flex:1}
 .intro-tocar{position:absolute;font-size:24px}
 .intro-fin{position:absolute;bottom:max(18px,6vh);display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
 .intro-fin[hidden],.intro-tocar[hidden]{display:none}
+@media (orientation:landscape) and (max-height:600px){.b8 small{letter-spacing:.3px;font-size:10px}body.xogando .pad8 .botons8{gap:10px;margin-right:6px}body.xogando .faixa2 .aviso{font-size:15px;overflow-wrap:anywhere;hyphens:auto}}
+body.xogando .hud:has(.lim){grid-template-columns:auto 1fr auto auto;gap:12px}
+body.xogando .hud10,body.xogando .hud9,body.xogando .hud7{gap:16px}
+@media (max-width:400px){body.xogando .hud:has(.lim){gap:8px}body.xogando .hud:has(.lim) small{font-size:13px}}
 </style>
 </head>
 <body>
@@ -569,24 +581,24 @@ body.xogando .final-esc{height:100%;min-height:0;flex:1}
 <script src="js/personaxes.js?v=20261221u"></script>
 <script src="js/animacions.js?v=20261221a"></script>
 <script src="js/fondos.js?v=20261221a"></script>
-<script src="js/escena.js?v=20261221a"></script>
-<script src="js/firebase.js?v=20261221a"></script>
-<script src="js/core.js?v=20261221t"></script>
-<script src="js/son.js?v=20261221u"></script>
-<script src="js/fase1.js?v=20261221s"></script>
-<script src="js/fase2.js?v=20261221s"></script>
-<script src="js/fase3.js?v=20261221u"></script>
-<script src="js/fase2_2d.js?v=20261221s"></script>
-<script src="js/fase3_2d.js?v=20261221s"></script>
-<script src="js/fase4.js?v=20261221t"></script>
-<script src="js/fase5.js?v=20261221s"></script>
-<script src="js/fase6.js?v=20261221s"></script>
-<script src="js/fase7.js?v=20261221s"></script>
-<script src="js/fase8.js?v=20261221s"></script>
-<script src="js/fase9.js?v=20261221s"></script>
-<script src="js/fase10.js?v=20261221s"></script>
-<script src="js/fase11.js?v=20261221s"></script>
-<script src="js/fase12.js?v=20261221s"></script>
+<script src="js/escena.js?v=20261222a"></script>
+<script src="js/firebase.js?v=20261222a"></script>
+<script src="js/core.js?v=20261222a"></script>
+<script src="js/son.js?v=20261222a"></script>
+<script src="js/fase1.js?v=20261222a"></script>
+<script src="js/fase2.js?v=20261222a"></script>
+<script src="js/fase3.js?v=20261222a"></script>
+<script src="js/fase2_2d.js?v=20261222a"></script>
+<script src="js/fase3_2d.js?v=20261222a"></script>
+<script src="js/fase4.js?v=20261222a"></script>
+<script src="js/fase5.js?v=20261222a"></script>
+<script src="js/fase6.js?v=20261222a"></script>
+<script src="js/fase7.js?v=20261222a"></script>
+<script src="js/fase8.js?v=20261222a"></script>
+<script src="js/fase9.js?v=20261222a"></script>
+<script src="js/fase10.js?v=20261222a"></script>
+<script src="js/fase11.js?v=20261222a"></script>
+<script src="js/fase12.js?v=20261222a"></script>
 <script src="js/finais.js?v=20261221a"></script>
 <script src="js/busto3d.js?v=20261221a"></script>
 <script src="js/intro.js?v=20261221a"></script>
