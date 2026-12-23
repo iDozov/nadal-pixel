@@ -1626,13 +1626,44 @@ function cocheNegro(k, tt, b){
     const gi = g.createLinearGradient(0, 98, 0, 222); gi.addColorStop(0, '#2a2026'); gi.addColorStop(1, '#4a3a38'); g.fillStyle = gi; g.fillRect(hx, 98, dwid, 124);
     g.fillStyle = '#5a4a46'; g.beginPath(); g.roundRect(hx + 4, 168, dwid - 8, 54, 6); g.fill();
     g.restore();
-    /* Aurita inclínase cara á porta: enteira, só a tapa o marco de abaixo */
-    g.save(); g.beginPath(); g.rect(hx - 14, 60, dwid + 30, 162); g.clip(); g.globalAlpha = clamp(ab * 1.4);
-    pbCorpo(bustoA('aurita', {expr: k > 1.7 ? 'decidida' : 'sorpresa', mira: -1, contraluz: '#fff4d8'}, tt), hx + 52, 162 - ab * 6, .62, 226); g.restore();
+    /* Aurita sentada no asento de atrás, de cintura para arriba; ao abrirse a porta xira e saca as pernas para baixar */
+    const T = NPR.T.aurita, pe = eo((k - 1) / .7), Bx = T.baixo, Bs = esc(Bx, .3);
+    g.save(); g.beginPath(); g.rect(hx - 14, 60, dwid + 30, 140); g.clip(); g.globalAlpha = clamp(ab * 1.4);
+    pbCorpo(bustoA('aurita', {expr: k > 1.7 ? 'decidida' : 'sorpresa', mira: -1, contraluz: '#fff4d8'}, tt), hx + 52, 146 - ab * 4, .6, 200); g.restore();
+    /* colo: as coxas sobre o asento, cara á porta */
+    g.globalAlpha = clamp(ab * 1.4);
+    { const gl = g.createLinearGradient(0, 190, 0, 208); gl.addColorStop(0, Bx); gl.addColorStop(1, Bs); g.fillStyle = gl; g.beginPath(); g.roundRect(hx + 22, 190, 58, 18, 8); g.fill(); g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(hx + 22, 188, 58, 3); }
+    /* soleira da porta */
     { const gsl = g.createLinearGradient(0, 208, 0, 222); gsl.addColorStop(0, '#2a2a34'); gsl.addColorStop(1, '#0c0c12'); g.fillStyle = gsl; g.fillRect(hx, 208, dwid, 14); g.fillStyle = 'rgba(220,226,238,.6)'; g.fillRect(hx, 208, dwid, 1.4); }
-    /* o bastón asoma pola porta, en alto coma unha espada */
-    const ub = eo((k - 1.5) / .7); if (ub > 0){ g.save(); g.beginPath(); g.rect(0, 0, W, 208); g.clip(); g.save(); g.translate(hx + 80, 194); g.rotate(lerp(.9, .35, ub)); g.lineCap = 'round'; g.strokeStyle = '#3a1218'; g.lineWidth = 6; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -88); g.stroke(); g.strokeStyle = '#7a2a34'; g.lineWidth = 4; g.stroke(); g.fillStyle = '#f2c14e'; g.beginPath(); g.arc(0, -10, 3.4, 0, TAU); g.fill(); g.restore();
-      puno(hx + 80, 194, .4, .55, NPR.T.aurita.skin); g.restore(); if (ub > .9){ estrela(hx + 80 + Math.sin(.35) * 88, 194 - Math.cos(.35) * 88, 9, '#ffffff'); } } }
+    /* pernas que baixan ata o chan da praza, cos zapatos */
+    if (pe > 0){ const L = 40 * pe;
+      g.fillStyle = 'rgba(20,14,10,.3)'; g.beginPath(); g.ellipse(hx + 52, 252, 22 * pe, 3.5, 0, 0, TAU); g.fill();
+      for (const [x0, dx] of [[hx + 38, -3], [hx + 62, 3]]){ const gp = g.createLinearGradient(x0 - 7, 0, x0 + 7, 0); gp.addColorStop(0, Bs); gp.addColorStop(.45, Bx); gp.addColorStop(1, Bs);
+        g.fillStyle = gp; g.beginPath(); g.roundRect(x0 - 7, 200, 14, 10 + L, 6); g.fill();
+        if (pe > .7){ const y = 210 + L; g.fillStyle = T.zap; g.beginPath(); g.ellipse(x0 + dx + 2, y, 9, 4.6, 0, 0, TAU); g.fill(); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x0 + dx - 7, y + 2, 18, 2.4); } } }
+    g.globalAlpha = 1;
+    /* brazos: os dous saen dos ombros. A man esquerda descansa no colo; a dereita colle o bastón e érgueo coma unha espada */
+    { const ub = eo((k - 1.5) / .7), Sk = T.skin, Tp = T.top, al = clamp(ab * 1.4), cy = 146 - ab * 4, sh = 27, sy = cy + 34;
+      const manga = (x0, y0, x1, y1, x2, y2) => { g.lineCap = 'round'; g.lineJoin = 'round';
+        g.strokeStyle = esc(Tp, .25); g.lineWidth = 10; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+        g.strokeStyle = Tp; g.lineWidth = 8; g.stroke();
+        g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x0 - 2, y0); g.lineTo(x1 - 2, y1); g.stroke(); };
+      g.save(); g.globalAlpha = al;
+      /* esquerda: do ombro ao colo, coa man aberta enriba da coxa */
+      { const ox = hx + 52 - sh, ex = ox - 2, ey = sy + 22, wx = hx + 38, wy = 197;
+        manga(ox, sy, ex, ey, wx, wy); manAberta(wx + 5, wy + 1, PI / 2 + .25, .5, Sk, true); }
+      /* dereita: en repouso no colo ao principio; despois o cóbado dóbrase e o puño sobe co bastón */
+      { const ox = hx + 52 + sh, ex = ox + lerp(2, 12, ub), ey = sy + lerp(22, 17, ub), wx = lerp(hx + 70, ox + 20, ub), wy = lerp(197, sy - 6, ub);
+        const rb = lerp(1.2, .35, ub);
+        if (ub > 0){ /* bastón polo medio do puño, que non baixa da soleira */
+          g.save(); g.beginPath(); g.rect(0, 0, W, 208); g.clip(); g.save(); g.translate(wx, wy); g.rotate(rb); g.lineCap = 'round';
+          g.strokeStyle = '#3a1218'; g.lineWidth = 6; g.beginPath(); g.moveTo(0, 22); g.lineTo(0, -80); g.stroke(); g.strokeStyle = '#7a2a34'; g.lineWidth = 4; g.stroke();
+          g.fillStyle = '#f2c14e'; g.beginPath(); g.arc(0, -10, 3.2, 0, TAU); g.fill(); g.restore(); g.restore(); }
+        const dx = ex - wx, dy = ey - wy, rp = Math.atan2(-dx, dy);
+        puno(wx, wy, rp, .36, Sk);
+        const L = Math.hypot(dx, dy), fx = wx + dx / L * 7, fy = wy + dy / L * 7; manga(ox, sy, ex, ey, fx, fy);
+        if (ub > .9){ estrela(wx + Math.sin(rb) * 80, wy - Math.cos(rb) * 80, 9, '#ffffff'); } }
+      g.restore(); } }
   if (ab < .02){ g.strokeStyle = 'rgba(0,0,0,.7)'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(hx + dwid - 4, 152); g.lineTo(hx + dwid - 8, 220); g.stroke(); g.fillStyle = '#c8ccd6'; g.fillRect(hx + 70, 168, 12, 3); }
   else { /* folla da porta: trapecio que se achega á cámara ao abrirse */
     const d = new Path2D(); d.moveTo(hx, 98); d.lineTo(hx + ow, 98 - oo); d.lineTo(hx + ow, 222 + oo * 1.3); d.lineTo(hx, 222); d.closePath();

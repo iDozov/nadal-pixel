@@ -613,7 +613,7 @@ body.xogando .hud10,body.xogando .hud9,body.xogando .hud7{gap:16px}
 <script src="js/fase12.js?v=20261223a"></script>
 <script src="js/finais.js?v=20261221a"></script>
 <script src="js/busto3d.js?v=20261221a"></script>
-<script src="js/intro.js?v=20261223c"></script>
+<script src="js/intro.js?v=20261223d"></script>
 <script>{ /* primeiro recupera os personaxes xa debuxados noutra visita (como moito 600 ms de espera) */
   let feito = false; const vai = () => { if (feito) return; feito = true; NP.iniciar(); setTimeout(() => NPR.gardarSprites && NPR.gardarSprites(), 6000); };
   (window.NPR && NPR.restaurar ? NPR.restaurar() : Promise.resolve()).then(vai, vai); setTimeout(vai, 600); }</script>
