@@ -1580,19 +1580,75 @@ function accAlfonso(b, k){
   puno(318, 82, -.25, 1.4, NPR.T.alfonso.skin); chaves(326, 62, Math.sin(tt * 4) * .25 - .3, 1.5); estrela(340, 52, 7, '#ffffff', .6 + .4 * Math.sin(tt * 10));
   difusion(.2);
 }
+/* o coche negro de Aurita aparcado na praza, de lado: Moncha ao volante; ábrese a porta de atrás e asoma Aurita co bastón */
+function cocheNegro(k, tt, b){
+  const ab = eo((k - .4) / 1.2), z = 1 + k * .02;
+  g.save(); g.translate(W / 2, 200); g.scale(z, z); g.translate(-W / 2, -200);
+  /* chan da praza (lousas) e sombra do coche */
+  { const gs = g.createLinearGradient(0, 248, 0, H); gs.addColorStop(0, '#a8987e'); gs.addColorStop(1, '#8a7a64'); g.fillStyle = gs; g.fillRect(-20, 248, W + 40, 40);
+    g.strokeStyle = 'rgba(60,40,20,.18)'; g.lineWidth = 1; for (let x = -20; x < W + 20; x += 34){ g.beginPath(); g.moveTo(x, 248); g.lineTo(x - 20, H + 10); g.stroke(); }
+    g.fillStyle = 'rgba(20,14,10,.35)'; g.beginPath(); g.ellipse(240, 258, 210, 10, 0, 0, TAU); g.fill(); }
+  const X0 = 42, X1 = 438;
+  /* rodas */
+  const roda = cx => { g.fillStyle = '#0a0a0e'; g.beginPath(); g.arc(cx, 236, 27, 0, TAU); g.fill();
+    const gr = g.createRadialGradient(cx - 4, 232, 2, cx, 236, 15); gr.addColorStop(0, '#f2f4f8'); gr.addColorStop(.6, '#9aa0ac'); gr.addColorStop(1, '#5a606c'); g.fillStyle = gr; g.beginPath(); g.arc(cx, 236, 14, 0, TAU); g.fill();
+    g.strokeStyle = 'rgba(40,44,54,.6)'; g.lineWidth = 1.4; for (let a = 0; a < 5; a++){ const an = a / 5 * TAU; g.beginPath(); g.moveTo(cx + Math.cos(an) * 4, 236 + Math.sin(an) * 4); g.lineTo(cx + Math.cos(an) * 12, 236 + Math.sin(an) * 12); g.stroke(); } };
+  /* habitáculo: cristais (por detrás da carrozaría) */
+  const cab = new Path2D(); cab.moveTo(118, 150); cab.lineTo(168, 102); cab.quadraticCurveTo(176, 96, 190, 96); cab.lineTo(318, 96); cab.quadraticCurveTo(334, 96, 344, 106); cab.lineTo(378, 150); cab.closePath();
+  g.fillStyle = '#121218'; g.fill(cab);
+  g.save(); g.clip(cab);
+  const vg = g.createLinearGradient(0, 96, 0, 150); vg.addColorStop(0, '#8aa8c8'); vg.addColorStop(1, '#3a4a60'); g.fillStyle = vg; g.fillRect(100, 90, 300, 64);
+  /* Moncha ao volante, detrás do cristal */
+  g.save(); g.globalAlpha = .85; pbCorpo(bustoA('moncha', {expr: 'decidida', mira: -1}, tt), 200, 136, .5, 160); g.restore();
+  g.fillStyle = 'rgba(200,225,255,.28)'; g.beginPath(); g.moveTo(150, 150); g.lineTo(200, 96); g.lineTo(222, 96); g.lineTo(172, 150); g.fill(); g.beginPath(); g.moveTo(300, 150); g.lineTo(346, 96); g.lineTo(356, 96); g.lineTo(310, 150); g.fill();
+  g.restore();
+  /* columnas entre cristais */
+  g.fillStyle = '#16161e'; g.fillRect(236, 96, 8, 56); g.beginPath(); g.moveTo(340, 102); g.lineTo(378, 150); g.lineTo(364, 150); g.lineTo(330, 104); g.fill();
+  /* carrozaría negra brillante */
+  const car = new Path2D(); car.moveTo(X0 + 6, 214); car.quadraticCurveTo(X0, 168, X0 + 30, 160); car.lineTo(118, 150); car.lineTo(378, 150); car.quadraticCurveTo(X1 - 10, 154, X1 - 4, 176); car.quadraticCurveTo(X1 + 4, 206, X1 - 8, 222); car.lineTo(X0 + 6, 222); car.closePath();
+  { const gc = g.createLinearGradient(0, 150, 0, 224); gc.addColorStop(0, '#4a4c5a'); gc.addColorStop(.18, '#1e1f28'); gc.addColorStop(.6, '#0c0c12'); gc.addColorStop(1, '#1a1a22'); g.fillStyle = gc; g.fill(car); }
+  /* reflexo do ceo e da fachada na chapa, que corre devagar */
+  g.save(); g.clip(car); const rx = (tt * 30) % 520 - 40;
+  g.fillStyle = 'rgba(190,215,250,.22)'; g.fillRect(X0, 160, X1 - X0, 5); g.fillStyle = 'rgba(255,240,220,.12)'; g.fillRect(X0, 186, X1 - X0, 3);
+  g.fillStyle = 'rgba(255,255,255,.16)'; g.beginPath(); g.moveTo(rx, 152); g.lineTo(rx + 22, 152); g.lineTo(rx - 8, 224); g.lineTo(rx - 30, 224); g.fill(); g.restore();
+  /* ocos das rodas e rodas */
+  g.fillStyle = '#060608'; for (const cx of [112, 368]){ g.beginPath(); g.arc(cx, 236, 33, PI, 0); g.fill(); } roda(112); roda(368);
+  /* cromados, faros e piloto */
+  g.fillStyle = '#c8ccd6'; g.fillRect(X0 + 4, 210, 50, 4); g.fillRect(X1 - 50, 210, 46, 4); g.fillStyle = 'rgba(220,226,238,.7)'; g.fillRect(150, 182, 180, 1.6);
+  g.fillStyle = '#fff6d8'; g.beginPath(); g.ellipse(X0 + 12, 176, 7, 5, -.2, 0, TAU); g.fill(); g.save(); g.globalCompositeOperation = 'lighter'; brillo(X0 + 10, 176, 18, '#fff0c0', .5); g.restore();
+  g.fillStyle = '#c82028'; g.beginPath(); g.roundRect(X1 - 12, 168, 8, 16, 3); g.fill();
+  /* porta dianteira (liñas) e retrovisor */
+  g.strokeStyle = 'rgba(0,0,0,.7)'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(152, 152); g.lineTo(150, 220); g.moveTo(240, 152); g.lineTo(240, 220); g.stroke();
+  g.fillStyle = '#2a2a34'; g.fillRect(226, 166, 10, 3); g.fillStyle = '#16161e'; g.beginPath(); g.roundRect(150, 142, 16, 12, 4); g.fill();
+  /* porta traseira: ábrese cara á cámara sobre a bisagra dianteira e deixa ver a Aurita no asento */
+  const hx = 242, dwid = 96, ow = dwid * Math.cos(ab * 1.25), oo = ab * 16;
+  if (ab > 0){ g.save(); g.beginPath(); g.rect(hx, 98, dwid, 124); g.clip();
+    const gi = g.createLinearGradient(0, 98, 0, 222); gi.addColorStop(0, '#2a2026'); gi.addColorStop(1, '#4a3a38'); g.fillStyle = gi; g.fillRect(hx, 98, dwid, 124);
+    g.fillStyle = '#5a4a46'; g.beginPath(); g.roundRect(hx + 4, 168, dwid - 8, 54, 6); g.fill();
+    g.restore();
+    /* Aurita inclínase cara á porta: enteira, só a tapa o marco de abaixo */
+    g.save(); g.beginPath(); g.rect(hx - 14, 60, dwid + 30, 162); g.clip(); g.globalAlpha = clamp(ab * 1.4);
+    pbCorpo(bustoA('aurita', {expr: k > 1.7 ? 'decidida' : 'sorpresa', mira: -1, contraluz: '#fff4d8'}, tt), hx + 52, 162 - ab * 6, .62, 226); g.restore();
+    { const gsl = g.createLinearGradient(0, 208, 0, 222); gsl.addColorStop(0, '#2a2a34'); gsl.addColorStop(1, '#0c0c12'); g.fillStyle = gsl; g.fillRect(hx, 208, dwid, 14); g.fillStyle = 'rgba(220,226,238,.6)'; g.fillRect(hx, 208, dwid, 1.4); }
+    /* o bastón asoma pola porta, en alto coma unha espada */
+    const ub = eo((k - 1.5) / .7); if (ub > 0){ g.save(); g.beginPath(); g.rect(0, 0, W, 208); g.clip(); g.save(); g.translate(hx + 80, 194); g.rotate(lerp(.9, .35, ub)); g.lineCap = 'round'; g.strokeStyle = '#3a1218'; g.lineWidth = 6; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -88); g.stroke(); g.strokeStyle = '#7a2a34'; g.lineWidth = 4; g.stroke(); g.fillStyle = '#f2c14e'; g.beginPath(); g.arc(0, -10, 3.4, 0, TAU); g.fill(); g.restore();
+      puno(hx + 80, 194, .4, .55, NPR.T.aurita.skin); g.restore(); if (ub > .9){ estrela(hx + 80 + Math.sin(.35) * 88, 194 - Math.cos(.35) * 88, 9, '#ffffff'); } } }
+  if (ab < .02){ g.strokeStyle = 'rgba(0,0,0,.7)'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(hx + dwid - 4, 152); g.lineTo(hx + dwid - 8, 220); g.stroke(); g.fillStyle = '#c8ccd6'; g.fillRect(hx + 70, 168, 12, 3); }
+  else { /* folla da porta: trapecio que se achega á cámara ao abrirse */
+    const d = new Path2D(); d.moveTo(hx, 98); d.lineTo(hx + ow, 98 - oo); d.lineTo(hx + ow, 222 + oo * 1.3); d.lineTo(hx, 222); d.closePath();
+    const gd = g.createLinearGradient(hx, 0, hx + Math.max(ow, 1), 0); gd.addColorStop(0, ab > .05 ? '#20212a' : '#1a1b24'); gd.addColorStop(1, ab > .05 ? '#3a3c48' : '#141520'); g.fillStyle = gd; g.fill(d);
+    g.save(); g.clip(d); const yv = 98 - oo * .5; g.fillStyle = ab > .05 ? 'rgba(150,180,215,.55)' : 'rgba(120,150,190,.0)'; g.beginPath(); g.moveTo(hx + 4, 102); g.lineTo(hx + ow - 6, yv + 4); g.lineTo(hx + ow - 6, 148); g.lineTo(hx + 4, 150); g.fill();
+    g.fillStyle = 'rgba(220,226,238,.7)'; g.fillRect(hx, 182, ow, 1.6); g.restore();
+    g.fillStyle = '#c8ccd6'; g.fillRect(hx + ow * .78, 168 + oo * .2, Math.max(2, 12 * Math.cos(ab)), 3);
+    g.strokeStyle = 'rgba(0,0,0,.7)'; g.lineWidth = 1.4; g.stroke(d); }
+  g.restore();
+  if (k > 2.1) radiais(hx + 50, 150, 40, b, 'rgba(255,255,255,.5)', 70);
+}
 function accAurita(b, k){
   const tt = b * BT;
   praza(tt);
-  if (k < 1.6){ const ab = eo(k / 1.1);
-    g.fillStyle = '#16161c'; g.beginPath(); g.roundRect(-30, 120, 560, 200, 30); g.fill();
-    g.fillStyle = 'rgba(160,190,230,.35)'; g.fillRect(-30, 130, 560, 3); g.fillStyle = '#c8ccd8'; g.fillRect(-30, 196, 560, 2.5);
-    const dw = 220 * Math.cos(ab * 1.15), dx = 140;
-    g.fillStyle = '#0e0e14'; g.fillRect(dx, 110, 220, 160);
-    g.fillStyle = '#22222a'; g.beginPath(); g.moveTo(dx, 110); g.lineTo(dx + dw, 110 - ab * 20); g.lineTo(dx + dw, 270 + ab * 20); g.lineTo(dx, 270); g.fill();
-    g.fillStyle = 'rgba(200,220,255,.25)'; const sx = dx + ((tt * 300) % 240) * (dw / 220); g.beginPath(); g.moveTo(sx, 112); g.lineTo(sx + 16, 112); g.lineTo(sx - 10, 268); g.lineTo(sx - 26, 268); g.fill();
-    g.fillStyle = '#c8ccd8'; g.fillRect(dx + dw * .8, 186, 18 * Math.max(.2, Math.cos(ab)), 4);
-    if (k > .9) radiais(250, 180, 30, b, 'rgba(255,255,255,.6)', 90);
-    return; }
+  if (k < 3.2){ cocheNegro(k, tt, b); return; }
+  k -= 1.6;   /* o plano das tres conserva os seus tempos */
   pbCorpo(bustoA('moncha', {vento: .2, ...xp(k, [[0, 'sorpresa'], [2.6, 'risa']]), mira: 1, contraluz: '#fff4d8'}, tt), 96, 168 + Math.sin(tt * 3) * 2, 1.05, H + 10);
   pbCorpo(bustoA('patrucha', {vento: .2, ...xp(k, [[0, 'panico'], [2.2, 'alegre']]), mira: -.6, contraluz: '#fff4d8'}, tt), 446, 168 + Math.sin(tt * 3 + 1) * 2, 1, H + 10);
   pb(bustoA('aurita', {vento: .3, ...xp(k, [[0, 'decidida'], [3.2, 'risa']]), brillo: null, contraluz: '#fff4d8'}, tt), 230, 130, 1.6);
@@ -1950,7 +2006,7 @@ const CARTELA = 7;   /* 7 tempos = 2,8 s: entrada en 0,6 s e 2,2 s quieta para l
 const FAMI = [
   {id: 'veronica', A: 5.5, acc: (b, k) => k < 3.5 ? esc5(30 + k) : dentroCoche(30 + k, 33.5), nome: 'VERÓNICA', sub: 'O longo camiño ao traballo', num: 1, c1: '#f07a4a', c2: '#ffd35a', c3: '#7a1e10', reloxo: [8, 0], fx: [[2, .9, .3], [3.5, .8, .2]], imp: [[2, 3]], son: 'radar'},
   {id: 'alfonso', corte: 1.8, acc: accAlfonso, nome: 'ALFONSO', sub: 'Sairemos da casa?', num: 2, c1: '#3aa878', c2: '#d8f4e0', c3: '#0e4a2e', reloxo: [8, 30], fx: [[1.8, .45, .2]], imp: [[1.65, 3]]},
-  {id: 'aurita', corte: 1.6, acc: accAurita, nome: 'AURITA', sub: 'Tres na carretera', num: 5, reloxo: [11, 30], c1: '#c8306a', c2: '#ffd0e0', c3: '#5a0a2a', fx: [[1.6, .45, .2]], imp: [[.9, 2]]},
+  {id: 'aurita', A: 6.5, corte: 3.2, acc: accAurita, nome: 'AURITA', sub: 'Tres na carretera', num: 5, reloxo: [11, 30], c1: '#c8306a', c2: '#ffd0e0', c3: '#5a0a2a', fx: [[3.2, .45, .2]], imp: [[2.1, 2]]},
   {id: 'guillermo', corte: 1.8, acc: accGuillermo, nome: 'GUILLERMO', sub: 'Reparto a tempo', num: 4, reloxo: [5, 30], c1: '#3a6ad8', c2: '#d8e6ff', c3: '#0e2a6a', fx: [[1.8, .45, .2]], imp: [[1.15, 5]]},
   {id: 'atenea', corte: 2, acc: accAtenea, nome: 'ATENEA', sub: 'A pequena evasión', num: 3, c1: '#e86aa8', c2: '#fff0f8', c3: '#6a1040', reloxo: [4, 0], fx: [[2, .45, .3]], imp: [[2, 3]]},
   {id: 'iris', corte: 2, acc: accIris, nome: 'IRIS', sub: 'O WhatsApp do Nadal', num: 7, reloxo: [5, 45], c1: '#4ab0e0', c2: '#e8f8ff', c3: '#0a3a5a', fx: [[2, .45, .2]], imp: [[2, 2]]},
