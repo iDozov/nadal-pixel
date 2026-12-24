@@ -150,7 +150,7 @@ function sorpresa(){
   return {fases, n, todas: n === fases.length, total: fases.reduce((a, f) => a + f.p, 0)};
 }
 /* VISTA PREVIA TEMPORAL: mentres sexa true, a sorpresa final pódese ver aínda que non estea desbloqueada (poñer a false antes do 24) */
-const SORP_PREVIA = true;
+const SORP_PREVIA = false;
 function verSorpresa(){ const S = sorpresa(), pc = Math.round(S.n / 12 * 100);
   const estado = f => f.ok ? `<em class="ok">✓ ${f.xoga ? 'Superada' : 'Por ' + esc(f.por[0]) + (f.por.length > 1 ? ' +' + (f.por.length - 1) : '')}</em><i>${f.dificil ? 'Difícil' : 'Normal'} · ${f.p} pts</i>`
     : f.facil ? `<em class="medio">Só en Fácil</em><i>falta en Normal</i>` : `<em>Falta</em><i>${f.xoga ? 'xoga ' + esc(f.nome) : 'pode xogala calquera'}</i>`;
