@@ -54,6 +54,17 @@ const LS = {
   get(k, d){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e){ return d; } },
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
 };
+/* Tempada: ao cambiala, cada dispositivo borra a súa copia local dos puntos (o marcador compartido bórrase en Firebase).
+   Consérvanse as preferencias (nivel, son, vista, quen xoga). */
+const TEMPADA = 'noiteboa-2026';
+try {
+  if (localStorage.getItem('np-tempada') !== TEMPADA){
+    for (const k of Object.keys(localStorage)){
+      if (k === 'np-local' || k === 'np-bi' || k === 'np-f10-tarta' || k.startsWith('np-f7-sentempo-')) localStorage.removeItem(k);
+    }
+    localStorage.setItem('np-tempada', TEMPADA);
+  }
+} catch(e){}
 const st = { nivel: LS.get('np-nivel', 'normal'), xogador: LS.get('np-xogador', null), local: LS.get('np-local', {}), marcador: {}, biLocal: LS.get('np-bi', {}), db: null, dbEstado: 'cargando', vista: '', xogo: null };
 if (st.xogador && !byId[st.xogador]?.xoga) st.xogador = null;
 
